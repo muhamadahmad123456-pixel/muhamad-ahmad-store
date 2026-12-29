@@ -457,14 +457,18 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <label class="block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdNameLabel">ناوی یاری (بە ئینگلیزی)</span>
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdNameLabel">ناوی یاری یان لینکی Xbox.com</span>
               <div class="flex gap-1.5">
-                <input id="newProdName" required dir="ltr" placeholder="Battlefield 6 / Halo Infinite"
+                <input id="newProdName" required dir="ltr" placeholder="Forza Horizon 5 or xbox.com link"
                   oninput="scheduleCoverSearch('new', this.value)"
                   class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
-                <button type="button" onclick="searchGameCovers('new', true)" title="Search official cover"
+                <button type="button" onclick="searchGameCovers('new', true)" title="Search Xbox Store"
                   class="h-10 px-3 rounded-xl xbox-soft-bg text-[#16a34a] border border-[#107C10]/30 hover:bg-[#107C10] hover:text-white text-xs font-bold shrink-0 transition cursor-pointer">
                   🔎
+                </button>
+                <button type="button" onclick="openXboxDotComSearch('new')" title="Open Xbox.com Search"
+                  class="h-10 px-2.5 rounded-xl bg-[#107C10] hover:bg-[#0e6b0e] text-white text-xs font-bold shrink-0 transition cursor-pointer flex items-center gap-1" dir="ltr">
+                  <span>Xbox.com</span><span>↗</span>
                 </button>
               </div>
             </label>
@@ -1446,7 +1450,7 @@
         monthsWord: 'مانگ',
         discountLabel: 'داشکاندنی',
         foundCount: '{n} بەرهەم دۆزرایەوە (هەموو نرخەکان بە د.ع)',
-        newProdNameLabel: 'ناوی یاری (بە ئینگلیزی)',
+        newProdNameLabel: 'ناوی یاری یان لینکی Xbox.com',
         newProdCatLabel: 'جۆر / پۆل',
         newProdConsoleLabel: 'ئامێر / کۆنسۆڵ',
         newProdOldPriceLabel: 'نرخی دوای تەواوبوونی داشکاندن (د.ع)',
@@ -1592,7 +1596,7 @@
         monthsWord: 'months',
         discountLabel: 'Save',
         foundCount: '{n} products found (prices in IQD)',
-        newProdNameLabel: 'Game Name (English)',
+        newProdNameLabel: 'Game Name or Xbox.com Link',
         newProdCatLabel: 'Category',
         newProdConsoleLabel: 'Console / Platform',
         newProdOldPriceLabel: 'Price After Sale Ends (IQD)',
@@ -2255,6 +2259,7 @@
             <span>${isEn() ? '✓ Delivery: 15–30 min' : '✓ گەیاندن: ١٥–٣٠ خولەک'}</span>
             <span>${isEn() ? '✓ Full warranty' : '✓ گەرەنتی تەواو'}</span>
             <span>${isEn() ? '✓ Kurdish & English support' : '✓ پاڵپشتی کوردی و ئینگلیزی'}</span>
+            ${p.xboxUrl ? `<a href="${esc(p.xboxUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-bold hover:underline inline-flex items-center gap-1" dir="ltr">Xbox.com ↗</a>` : ''}
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -3606,7 +3611,8 @@
     function scheduleCoverSearch(slot, query) {
       clearTimeout(coverSearchTimers[slot]);
       const q = (query || '').trim();
-      if (q.length < 3 || pickedManual[slot]) return;
+      if (q.length < 3) return;
+      if (pickedManual[slot] && !extractXboxProductId(q)) return;
       coverSearchTimers[slot] = setTimeout(() => {
         searchGameCovers(slot, false);
       }, 650);
@@ -3643,6 +3649,39 @@
       complete:   { label: 'Complete',   rank: 8, cls: 'bg-indigo-600 text-white' }
     };
 
+    function xboxSlugify(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/[®™©]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'game';
+    }
+
+    function buildXboxStoreUrl(title, pid) {
+      if (!pid) return '';
+      return `https://www.xbox.com/en-US/games/store/${xboxSlugify(title)}/${pid}`;
+    }
+
+    function extractXboxProductId(raw) {
+      const s = String(raw || '').trim();
+      const urlMatch = s.match(/xbox\.com\/[^?#]*\/games\/store\/[^/]+\/([A-Z0-9]{12})(?:[/?#]|$)/i);
+      if (urlMatch) return urlMatch[1].toUpperCase();
+      const anyXboxMatch = s.match(/microsoft\.com\/[^?#]*\/([A-Z0-9]{12})(?:[/?#]|$)/i);
+      if (anyXboxMatch) return anyXboxMatch[1].toUpperCase();
+      if (/^[A-Z0-9]{12}$/i.test(s) && /[0-9]/.test(s) && /[A-Z]/i.test(s)) return s.toUpperCase();
+      return '';
+    }
+
+    function openXboxDotComSearch(slot) {
+      const nameEl = document.getElementById(slot === 'new' ? 'newProdName' : 'editProdName');
+      const q = (nameEl?.value || '').trim();
+      const pid = extractXboxProductId(q);
+      const url = pid
+        ? `https://www.xbox.com/en-US/games/store/game/${pid}`
+        : (q ? `https://www.xbox.com/en-US/search/results?q=${encodeURIComponent(q)}` : 'https://www.xbox.com/en-US/games/all-games');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
     function isAddonOrJunk(title, query) {
       const t = (title || '').toLowerCase();
       const q = (query || '').toLowerCase();
@@ -3651,14 +3690,12 @@
         'treasure map', 'season pass', 'expansion', 'pre-order', 'bonus',
         'points', 'coins', 'credits', 'currency', 'vc ', 'pack', 'mount',
         'hat', 'skin', 'cosmetic', 'soundtrack', 'artbook', 'demo', 'trial',
-        'beta', 'lite', 'story mode only', 'content', ' + '
+        'beta', 'lite', 'story mode only', 'content', ' + ', 'kombat pack'
       ];
       for (const term of junkTerms) {
         if (t.includes(term) && !q.includes(term)) return true;
       }
-      // Reject bundles of multiple games
       if (t.includes('bundle') && !q.includes('bundle')) return true;
-      // Reject "Edition Content" etc.
       if (t.includes('edition content') && !q.includes('content')) return true;
       return false;
     }
@@ -3675,41 +3712,125 @@
       return 'standard';
     }
 
+    function normGameText(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/[®™©:–—\-.,'’]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escapeRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
     function titleMatchesQuery(title, query) {
-      const t = (title || '').toLowerCase().replace(/[®™:–—\-]/g, ' ').replace(/\s+/g, ' ').trim();
-      const q = (query || '').toLowerCase().replace(/[®™:–—\-]/g, ' ').replace(/\s+/g, ' ').trim();
-      if (!q) return true;
-      if (t.includes(q)) return true;
-      const words = q.split(' ').filter(Boolean);
-      return words.every(w => t.includes(w));
+      const nt = normGameText(title);
+      const nq = normGameText(query);
+      if (!nq) return true;
+      const words = nq.split(' ').filter(Boolean);
+      // Strict word-boundary match so "VI" does not match "Vice" and "1" does not match "11"
+      return words.every(w => new RegExp(`(?:^|\\s)${escapeRegex(w)}(?:\\s|$)`).test(nt));
+    }
+
+    function buildXboxHitFromProduct(prod, fallbackTitle) {
+      const lp = (prod.LocalizedProperties || [])[0] || {};
+      const title = lp.ProductTitle || fallbackTitle || 'Xbox Game';
+      const imgs = lp.Images || [];
+      let chosen = null;
+      for (const purp of ['BoxArt', 'FeaturePromotionalSquareArt', 'TitledHeroArt', 'SuperHeroArt']) {
+        const m = imgs.find(im => im.ImagePurpose === purp && im.Uri);
+        if (m) { chosen = m; break; }
+      }
+      if (!chosen) return null;
+      const edKey = detectEditionKey(title);
+      const meta = EDITION_META[edKey] || EDITION_META.standard;
+      const url = chosen.Uri.startsWith('http') ? chosen.Uri : 'https:' + chosen.Uri;
+      // Extract official USD price if available
+      let usdLabel = '';
+      for (const sku of (prod.DisplaySkuAvailabilities || [])) {
+        for (const av of (sku.Availabilities || [])) {
+          const p = av?.OrderManagementData?.Price;
+          if (p && (p.MSRP > 0 || p.ListPrice > 0)) {
+            if (p.MSRP > p.ListPrice && p.ListPrice > 0) {
+              usdLabel = `$${p.ListPrice.toFixed(2)} (was $${p.MSRP.toFixed(2)})`;
+            } else {
+              usdLabel = `$${(p.ListPrice || p.MSRP).toFixed(2)}`;
+            }
+            break;
+          }
+        }
+        if (usdLabel) break;
+      }
+      return {
+        pid: prod.ProductId,
+        title,
+        shortDesc: (lp.ShortDescription || '').trim().split('\n')[0].slice(0, 220),
+        xboxUrl: buildXboxStoreUrl(title, prod.ProductId),
+        usdLabel,
+        hd: url,
+        fallback: '',
+        editionKey: edKey,
+        editionLabel: meta.label,
+        editionCls: meta.cls,
+        tag: meta.label,
+        dim: chosen.Width && chosen.Height ? `${chosen.Width}×${chosen.Height}` : ''
+      };
+    }
+
+    async function fetchXboxProductById(pid) {
+      const prodUrl = `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${encodeURIComponent(pid)}&market=US&languages=en-us`;
+      const res = await fetch(prodUrl);
+      if (!res.ok) throw new Error('MS product ' + res.status);
+      const d = await res.json();
+      const prod = (d.Products || [])[0];
+      if (!prod) return [];
+      const hit = buildXboxHitFromProduct(prod, pid);
+      return hit ? [hit] : [];
     }
 
     async function searchXboxStoreCovers(query) {
-      const q = encodeURIComponent(query);
-      const suggestUrl = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&productFamilyNames=Games&query=${q}`;
-      const res = await fetch(suggestUrl);
-      if (!res.ok) throw new Error('MS suggest ' + res.status);
-      const data = await res.json();
+      const directPid = extractXboxProductId(query);
+      if (directPid) {
+        return fetchXboxProductById(directPid);
+      }
 
-      // Gather matching real game products and group by edition (1 best product per edition)
+      const words = query.trim().split(/\s+/).filter(Boolean);
+      const tryQueries = [query.trim()];
+      if (words.length >= 2) tryQueries.push(words.slice(0, -1).join(' '));
+      if (words.length >= 3) tryQueries.push(words.slice(0, 2).join(' '));
+      const uniqueQueries = [...new Set(tryQueries)];
+
       const byEdition = {};
       const seenIds = new Set();
-      for (const group of (data.Results || [])) {
-        for (const p of (group.Products || [])) {
-          const pid = p.ProductId;
-          const title = (p.Title || '').trim();
-          if (!pid || seenIds.has(pid)) continue;
-          seenIds.add(pid);
-          if (isAddonOrJunk(title, query)) continue;
-          if (!titleMatchesQuery(title, query)) continue;
 
-          const edKey = detectEditionKey(title);
-          const exactBoost = title.toLowerCase().includes('standard edition') ? 2 : (title.toLowerCase() === query.toLowerCase().trim() ? 3 : 0);
-          const cand = { pid, title, edKey, pref: exactBoost - title.length * 0.01 };
-          if (!byEdition[edKey] || cand.pref > byEdition[edKey].pref) {
-            byEdition[edKey] = cand;
+      for (const qTry of uniqueQueries) {
+        const suggestUrl = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&top=25&productFamilyNames=Games&query=${encodeURIComponent(qTry)}`;
+        const res = await fetch(suggestUrl);
+        if (!res.ok) continue;
+        const data = await res.json();
+
+        for (const group of (data.Results || [])) {
+          for (const p of (group.Products || [])) {
+            const pid = p.ProductId;
+            const title = (p.Title || '').trim();
+            if (!pid || seenIds.has(pid)) continue;
+            seenIds.add(pid);
+            if (isAddonOrJunk(title, query)) continue;
+            if (!titleMatchesQuery(title, query)) continue;
+
+            const edKey = detectEditionKey(title);
+            const nt = normGameText(title);
+            const nq = normGameText(query);
+            const exactBoost = nt === nq ? 4 : (nt.includes('standard edition') ? 3 : 0);
+            const pref = exactBoost - title.length * 0.01;
+            if (!byEdition[edKey] || pref > byEdition[edKey].pref) {
+              byEdition[edKey] = { pid, title, edKey, pref };
+            }
           }
         }
+        // Stop once we have solid matches from official Xbox Store
+        if (Object.keys(byEdition).length >= 2) break;
       }
 
       const selected = Object.values(byEdition)
@@ -3727,28 +3848,8 @@
       for (const cand of selected) {
         const prod = prodById[cand.pid];
         if (!prod) continue;
-        const lp = (prod.LocalizedProperties || [])[0] || {};
-        const title = lp.ProductTitle || cand.title;
-        const imgs = lp.Images || [];
-        // Prefer clean 1:1 square covers (PlayStation Store style): BoxArt -> FeaturePromotionalSquareArt -> TitledHeroArt
-        let chosen = null;
-        for (const purp of ['BoxArt', 'FeaturePromotionalSquareArt', 'TitledHeroArt', 'SuperHeroArt']) {
-          const m = imgs.find(im => im.ImagePurpose === purp && im.Uri);
-          if (m) { chosen = m; break; }
-        }
-        if (!chosen) continue;
-        const url = chosen.Uri.startsWith('http') ? chosen.Uri : 'https:' + chosen.Uri;
-        const meta = EDITION_META[cand.edKey] || EDITION_META.standard;
-        hits.push({
-          title,
-          hd: url,
-          fallback: '',
-          editionKey: cand.edKey,
-          editionLabel: meta.label,
-          editionCls: meta.cls,
-          tag: meta.label,
-          dim: chosen.Width && chosen.Height ? `${chosen.Width}×${chosen.Height}` : ''
-        });
+        const hit = buildXboxHitFromProduct(prod, cand.title);
+        if (hit) hits.push(hit);
       }
       return hits;
     }
@@ -3775,6 +3876,9 @@
           const meta = EDITION_META[edKey] || EDITION_META.standard;
           return {
             title: item.external || query,
+            shortDesc: '',
+            xboxUrl: `https://www.xbox.com/en-US/search/results?q=${encodeURIComponent(item.external || query)}`,
+            usdLabel: '',
             hd: urls.hd,
             fallback: urls.fallback,
             editionKey: edKey,
@@ -3787,6 +3891,7 @@
     }
 
     let lastCoverHits = { new: [], edit: [] };
+    const pickedXboxUrls = { new: '', edit: '' };
 
     function renderCoverHitsGrid(slot) {
       const resultsEl = document.getElementById(slot === 'new' ? 'newCoverSearchResults' : 'editCoverSearchResults');
@@ -3797,14 +3902,17 @@
       resultsEl.innerHTML = `
         <div class="flex flex-wrap gap-2.5">
           ${hits.map((h, i) => `
-            <button type="button" data-cover-idx="${i}" onclick="selectSearchedCover('${slot}', ${i}, true)"
-              class="cover-hit-btn group relative w-24 sm:w-28 shrink-0 rounded-xl overflow-hidden border-2 ${pickedImages[slot] === h.hd ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} hover:border-[#107C10] bg-[var(--card)] cursor-pointer text-start transition">
-              <div class="relative aspect-square w-full overflow-hidden bg-[var(--background)]">
-                <img src="${esc(h.hd)}" ${h.fallback ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(h.fallback)}';}"` : ''} alt="${esc(h.title)}" class="w-full h-full object-cover" loading="lazy" />
-                <span class="absolute top-1 start-1 px-1.5 py-0.5 rounded text-[10px] font-bold leading-none shadow ${esc(h.editionCls || 'bg-[#107C10] text-white')}" dir="ltr">${esc(h.editionLabel || h.tag || 'Standard')}</span>
-              </div>
-              <div class="px-1.5 py-1 text-[10px] font-semibold truncate text-[var(--foreground)]" dir="ltr">${esc(h.editionLabel || h.title)}</div>
-            </button>
+            <div class="w-24 sm:w-28 shrink-0 space-y-1">
+              <button type="button" data-cover-idx="${i}" onclick="selectSearchedCover('${slot}', ${i}, true)"
+                class="cover-hit-btn group relative w-full rounded-xl overflow-hidden border-2 ${pickedImages[slot] === h.hd ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} hover:border-[#107C10] bg-[var(--card)] cursor-pointer text-start transition">
+                <div class="relative aspect-square w-full overflow-hidden bg-[var(--background)]">
+                  <img src="${esc(h.hd)}" ${h.fallback ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(h.fallback)}';}"` : ''} alt="${esc(h.title)}" class="w-full h-full object-cover" loading="lazy" />
+                  <span class="absolute top-1 start-1 px-1.5 py-0.5 rounded text-[10px] font-bold leading-none shadow ${esc(h.editionCls || 'bg-[#107C10] text-white')}" dir="ltr">${esc(h.editionLabel || h.tag || 'Standard')}</span>
+                </div>
+                <div class="px-1.5 py-1 text-[10px] font-semibold truncate text-[var(--foreground)]" dir="ltr">${esc(h.editionLabel || h.title)}</div>
+              </button>
+              ${h.xboxUrl ? `<a href="${esc(h.xboxUrl)}" target="_blank" rel="noopener noreferrer" class="block text-center text-[10px] font-bold text-[#16a34a] hover:underline truncate" dir="ltr">${h.usdLabel ? esc(h.usdLabel) + ' • ' : ''}Xbox.com ↗</a>` : ''}
+            </div>
           `).join('')}
         </div>
       `;
@@ -3817,37 +3925,47 @@
       const q = (nameEl?.value || '').trim();
       const en = isEn();
       if (q.length < 2) {
-        if (force) showToast(en ? 'Type a game name first' : 'سەرەتا ناوی یارییەکە بنووسە');
+        if (force) showToast(en ? 'Type a game name or paste an Xbox.com link' : 'سەرەتا ناوی یاری یان لینکی Xbox.com بنووسە');
         return;
       }
       const seq = ++coverSearchSeq[slot];
+      const directPid = extractXboxProductId(q);
       if (statusEl) {
         statusEl.classList.remove('hidden');
-        statusEl.textContent = en ? `Searching all editions for "${q}"...` : `گەڕان بۆ هەموو ڤێرژنەکانی «${q}»...`;
+        statusEl.textContent = directPid
+          ? (en ? `Loading official Xbox.com game (${directPid})...` : `هێنانی زانیاری و وێنە لە Xbox.com (${directPid})...`)
+          : (en ? `Searching Xbox.com for "${q}"...` : `گەڕان لە ستۆری فەرمی Xbox.com بۆ «${q}»...`);
       }
       try {
         let hits = [];
         try { hits = await searchXboxStoreCovers(q); } catch {}
         if (seq !== coverSearchSeq[slot]) return;
-        if (!hits.length) {
+        if (!hits.length && !directPid) {
           try { hits = await searchCheapSharkFallback(q); } catch {}
         }
         if (seq !== coverSearchSeq[slot]) return;
         hits = hits.slice(0, 6);
         lastCoverHits[slot] = hits;
         if (!hits.length) {
-          if (statusEl) statusEl.textContent = en ? 'No official cover found — upload an image or paste a URL.' : 'وێنەی فەرمی نەدۆزرایەوە — وێنە باربکە یان لینک دابنێ.';
+          if (statusEl) statusEl.innerHTML = `${en ? 'Not found in autosuggest — ' : 'لە سێرچی خۆکار نەدۆزرایەوە — '} <a href="https://www.xbox.com/en-US/search/results?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-bold underline" dir="ltr">Xbox.com ↗</a>`;
           if (resultsEl) { resultsEl.innerHTML = ''; resultsEl.classList.add('hidden'); }
           return;
         }
         if (force || !pickedManual[slot]) {
           selectSearchedCover(slot, 0, false);
         }
+        // If user pasted an Xbox.com URL, auto-fill the clean game title & short English description
+        if (directPid && hits[0]) {
+          if (nameEl) nameEl.value = hits[0].title;
+          const descEnEl = document.getElementById(slot === 'new' ? 'newProdDescEn' : 'editProdDescEn');
+          if (descEnEl && !descEnEl.value.trim() && hits[0].shortDesc) descEnEl.value = hits[0].shortDesc;
+        }
         const edList = hits.map(h => h.editionLabel).join(' • ');
         if (statusEl) {
-          statusEl.textContent = en
-            ? `Found ${hits.length} edition(s): ${edList} — click to pick:`
-            : `${hits.length} ڤێرژن دۆزرایەوە (${edList}) — کلیک لە هەر کامیان بکە:`;
+          const searchUrl = `https://www.xbox.com/en-US/search/results?q=${encodeURIComponent(directPid ? hits[0].title : q)}`;
+          statusEl.innerHTML = `${en
+            ? `Found ${hits.length} edition(s) on Xbox Store (${esc(edList)}) — `
+            : `${hits.length} ڤێرژن لە Xbox.com دۆزرایەوە (${esc(edList)}) — `} <a href="${esc(searchUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-bold underline" dir="ltr">Xbox.com ↗</a>`;
         }
         renderCoverHitsGrid(slot);
       } catch {
@@ -3864,10 +3982,14 @@
       if (!h) return;
       pickedImages[slot] = h.hd;
       pickedFallbacks[slot] = h.fallback || '';
+      pickedXboxUrls[slot] = h.xboxUrl || '';
       const urlInput = document.getElementById(slot === 'new' ? 'newProdImageUrl' : 'editProdImageUrl');
       if (urlInput) urlInput.value = h.hd;
+      if (h.shortDesc) {
+        const descEnEl = document.getElementById(slot === 'new' ? 'newProdDescEn' : 'editProdDescEn');
+        if (descEnEl && !descEnEl.value.trim()) descEnEl.value = h.shortDesc;
+      }
       updateImagePreview(slot, h.title);
-      // Update highlight borders on thumbnails
       const resultsEl = document.getElementById(slot === 'new' ? 'newCoverSearchResults' : 'editCoverSearchResults');
       if (resultsEl) {
         resultsEl.querySelectorAll('.cover-hit-btn').forEach((btn) => {
@@ -3878,7 +4000,7 @@
           btn.classList.toggle('border-[var(--border)]', !active);
         });
       }
-      if (notify) showToast(isEn() ? `Selected cover: ${h.title}` : `وێنەی «${h.title}» دانرا`);
+      if (notify) showToast(isEn() ? `Selected ${h.editionLabel}: ${h.title}` : `ڤێرژنی ${h.editionLabel} دانرا: ${h.title}`);
     }
 
     function handleImageUpload(input, slot) {
@@ -3916,6 +4038,7 @@
     function clearPickedImage(slot) {
       pickedImages[slot] = '';
       pickedFallbacks[slot] = '';
+      pickedXboxUrls[slot] = '';
       pickedManual[slot] = false;
       const f = document.getElementById(slot === 'new' ? 'newProdImageFile' : 'editProdImageFile');
       const u = document.getElementById(slot === 'new' ? 'newProdImageUrl' : 'editProdImageUrl');
@@ -3941,6 +4064,7 @@
       editingProductId = id;
       pickedImages.edit = p.image || '';
       pickedFallbacks.edit = p.fallbackImage || '';
+      pickedXboxUrls.edit = p.xboxUrl || '';
       pickedManual.edit = Boolean(p.image);
       const curMode = !p.saleActive ? 'none' : (!p.saleEndsAt ? 'forever' : 'custom');
       const dtVal = p.saleEndsAt ? new Date(p.saleEndsAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
@@ -3952,6 +4076,7 @@
             <div class="flex gap-1.5">
               <input id="editProdName" required dir="ltr" value="${esc(p.name)}" oninput="scheduleCoverSearch('edit', this.value)" class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
               <button type="button" onclick="searchGameCovers('edit', true)" class="h-10 px-3 rounded-xl xbox-soft-bg text-[#16a34a] border border-[#107C10]/30 text-xs font-bold shrink-0 cursor-pointer">🔎</button>
+              <button type="button" onclick="openXboxDotComSearch('edit')" title="Open Xbox.com" class="h-10 px-2.5 rounded-xl bg-[#107C10] text-white text-xs font-bold shrink-0 cursor-pointer" dir="ltr">Xbox.com ↗</button>
             </div>
           </label>
           <div class="grid grid-cols-2 gap-2.5">
@@ -4046,6 +4171,7 @@
       p.showXboxBadge = document.getElementById('editProdXboxBadge')?.checked !== false;
       p.image = pickedImages.edit || '';
       p.fallbackImage = pickedFallbacks.edit || '';
+      p.xboxUrl = pickedXboxUrls.edit || p.xboxUrl || '';
       const durVal = document.getElementById('editProdSaleDuration').value;
       const customVal = document.getElementById('editProdCustomDate')?.value;
       const saleMeta = saleEndsFromDuration(durVal, customVal);
@@ -4106,6 +4232,7 @@
       const theme = preset ? preset.theme : palettes[Math.floor(Math.random() * palettes.length)];
       const image = pickedImages.new || (preset?.image || '');
       const fallbackImage = pickedFallbacks.new || '';
+      const xboxUrl = pickedXboxUrls.new || '';
       const showXboxBadge = document.getElementById('newProdXboxBadge')?.checked !== false;
       state.products.unshift({
         id: 'p-' + Date.now(),
@@ -4114,6 +4241,7 @@
         console: con,
         image,
         fallbackImage,
+        xboxUrl,
         showXboxBadge,
         oldPrice: oldP,
         price,
