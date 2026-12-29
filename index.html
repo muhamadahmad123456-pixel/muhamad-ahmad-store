@@ -119,6 +119,7 @@
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-1" id="mainNav" aria-label="سەرەکی">
         <button data-nav="store" onclick="navigate('store')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navStore">فرۆشگا</button>
+        <button data-nav="homeswitch" onclick="navigate('homeswitch')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navHomeSwitch">هۆم و سویچ</button>
         <button data-nav="gamepass" onclick="navigate('gamepass')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navGamePass">گەیم پاس</button>
         <button data-nav="giftcards" onclick="navigate('giftcards')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navGiftCards">گیفت کارت</button>
         <button data-nav="orders" onclick="navigate('orders')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navOrders">داواکارییەکانم</button>
@@ -245,6 +246,21 @@
         </div>
       </div>
 
+      <!-- Home & Switch Promo Strip (visible on mobile & desktop) -->
+      <button type="button" onclick="navigate('homeswitch')"
+        class="w-full p-4 rounded-2xl border border-[#107C10]/35 xbox-soft-bg hover:border-[#107C10] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-start transition cursor-pointer">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl xbox-btn flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm text-[var(--foreground)]" data-i18n="hsBannerTitle">هۆم و سویچ چییە؟ نزیکەی نیوەی پارەکەت بۆ دەگەڕێتەوە!</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5" data-i18n="hsBannerSub">بۆ نموونە MW4 لە جیاتی 95,000 د.ع بە نزیکەی نیوەی نرخەکەی — بە گەرەنتی ٧ ساڵ ئەزموون.</div>
+          </div>
+        </div>
+        <span class="px-3.5 py-2 rounded-xl xbox-btn text-xs font-bold shrink-0 self-start sm:self-center" data-i18n="hsBannerBtn">زیاتر بزانە</span>
+      </button>
+
       <!-- Search + Filter Bar -->
       <div id="catalogAnchor" class="space-y-3 scroll-mt-20">
         <div class="flex flex-col sm:flex-row gap-2.5">
@@ -339,6 +355,11 @@
         </div>
         <div id="faqList" class="divide-y divide-[var(--border)]"></div>
       </section>
+    </section>
+
+    <!-- ==================== VIEW: HOME & SWITCH EXPLAINER ==================== -->
+    <section id="view-homeswitch" class="hidden space-y-6 animate-in">
+      <div id="homeSwitchContent" class="space-y-6"></div>
     </section>
 
     <!-- ==================== VIEW: GAME PASS ==================== -->
@@ -496,9 +517,14 @@
                 class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm tabular-nums" />
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdPriceLabel">نرخی ئێستا / داشکاندن (د.ع)</span>
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdPriceLabel">نرخی ئەکاونتی خۆت / ئێستا (د.ع)</span>
               <input id="newProdPrice" type="number" min="1000" step="500" required value="25000" oninput="updatePricePreview('new')"
                 class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm font-bold text-[#16a34a] tabular-nums" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdNewAccPriceLabel">نرخی ئەکاونتی نوێ (ئارەزوومەندانە - د.ع)</span>
+              <input id="newProdNewAccPrice" type="number" min="1000" step="500" placeholder="خۆکار (بۆ نموونە +15%)"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm tabular-nums" />
             </label>
             <label class="block space-y-1 text-xs">
               <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdDurLabel">ماوەی داشکاندن</span>
@@ -652,6 +678,7 @@
     <div class="flex flex-wrap items-center justify-center gap-4">
       <a id="footerWhatsappLink" href="https://wa.me/9647704741165" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-semibold hover:underline" data-i18n="whatsapp">واتسئەپ</a>
       <a id="footerFacebookLink" href="https://www.facebook.com/share/1CFqJwNGrY/" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline" data-i18n="facebook">فەیسبووک</a>
+      <button type="button" onclick="navigate('homeswitch')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="navHomeSwitch">هۆم و سویچ</button>
       <button type="button" onclick="navigate('gamepass')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="navGamePass">گەیم پاس</button>
       <button type="button" onclick="navigate('orders')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="trackOrders">بەدواداچوونی داواکاری</button>
       <button type="button" onclick="navigate('admin')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="ownerPanel">پانێڵی خاوەن فرۆشگا</button>
@@ -779,14 +806,17 @@
       return (isEn() ? CATEGORY_LABELS_EN : CATEGORY_LABELS)[cat] || cat;
     }
     function getTierMeta(key) {
-      const base = DELIVERY_TIERS[key] || DELIVERY_TIERS.home;
-      if (!isEn()) return base;
-      const enMap = {
-        home: { label: 'Home Account (Cheapest)', note: 'Play on your own account — always guaranteed' },
-        private: { label: 'Private Account (Your Own)', note: 'Dedicated activation with separate email & password' },
-        code: { label: 'Official Redeem Code', note: 'Original 25-character code to redeem in Store' }
-      };
-      return { ...base, ...(enMap[key] || {}) };
+      if (DELIVERY_TIERS[key]) {
+        const base = DELIVERY_TIERS[key];
+        if (!isEn()) return base;
+        const enGame = {
+          own: { label: 'Activate on Your Own Account', note: 'We sign in and activate the game directly on your account with full warranty' },
+          new: { label: 'Send as a Brand-New Account', note: 'We create and send you a fresh dedicated Xbox account with the game' }
+        };
+        return { ...base, ...(enGame[key] || {}) };
+      }
+      const gpLbls = isEn() ? GP_TIER_LABELS.en : GP_TIER_LABELS.ckb;
+      return { label: gpLbls[key] || key, mult: 1.0, note: '' };
     }
     function getGpDurations() {
       return Array.isArray(state.gpDurations) && state.gpDurations.length ? state.gpDurations : DEFAULT_GP_DURATIONS;
@@ -803,6 +833,9 @@
       const plans = Array.isArray(state.gamePassPlans) && state.gamePassPlans.length ? state.gamePassPlans : GAME_PASS_PLANS;
       const durs = getGpDurations();
       return plans.map(plan => {
+        if (plan.id === 'gp-standard' && plan.name === 'Game Pass Standard') {
+          plan = { ...plan, name: 'Game Pass Premium', badge: plan.badge === 'مامناوەند' ? 'پریمیۆم' : plan.badge };
+        }
         const prices = { ...(plan.prices || {}) };
         durs.forEach(d => {
           if (!prices[d.id]) {
@@ -847,7 +880,7 @@
     }
 
     // ---------- DEFAULT DATA ----------
-    const STORAGE_KEY = 'muhamad_ahmad_xbox_store_v4';
+    const STORAGE_KEY = 'muhamad_ahmad_xbox_store_v5';
 
     const DEFAULT_SETTINGS = {
       storeName: 'Muhamad Ahmad',
@@ -1164,8 +1197,8 @@
       },
       {
         id: 'gp-standard',
-        name: 'Game Pass Standard',
-        badge: 'مامناوەند',
+        name: 'Game Pass Premium',
+        badge: 'پریمیۆم',
         popular: false,
         tagline: 'کتێبخانەی گەورەی یارییەکانی کۆنسۆڵ بە نرخێکی گونجاو',
         features: [
@@ -1199,10 +1232,24 @@
       'gp-standard': { '20d': { home: 6500, private: 9500, code: 14000, old: 16000 }, '2': { home: 16000, private: 24000, code: 34000, old: 40000 } }
     };
 
+    // Normal Game Purchase Tiers — ONLY 2 options requested by owner
     const DELIVERY_TIERS = {
-      home: { label: 'ئەکاونتی هۆم (هەرزانترین)', mult: 1.0, note: 'لەسەر ئەکاونتی خۆت یاری دەکەیت — هەمیشە گەرەنتی' },
-      private: { label: 'ئەکاونتی تایبەت (بە ناوی خۆت)', mult: 1.45, note: 'چالاککردنی تایبەت بە ئیمەیڵ و پاسۆردی جیا' },
-      code: { label: 'کۆدی ڕەسمی (Redeem Code)', mult: 2.1, note: 'کۆدی ٢٥ پیتی ئۆرجیناڵ بۆ چالاککردن لە ستۆر' }
+      own: {
+        label: 'بۆ ناو ئەکاونتی خۆت داخڵ دەکەین',
+        mult: 1.0,
+        note: 'یارییەکە ڕاستەوخۆ لەسەر ئەکاونتی خۆت چالاک دەکرێت بە گەرەنتی تەواو'
+      },
+      new: {
+        label: 'بە ئەکاونتی نوێ بۆت دەنێرین',
+        mult: 1.15,
+        note: 'ئەکاونتێکی نوێی تایبەت بە یارییەکە بە تەواوی کۆنترۆڵەوە بۆت دەنێردرێت'
+      }
+    };
+
+    // Game Pass Subscription Tiers
+    const GP_TIER_LABELS = {
+      ckb: { home: 'ئەکاونتی هۆم', private: 'ئەکاونتی خۆت (تایبەت)', code: 'کۆدی ڕەسمی' },
+      en: { home: 'Home Account', private: 'Own Account (Private)', code: 'Official Code' }
     };
 
     const CATEGORY_LABELS = {
@@ -1228,8 +1275,8 @@
 
     const FAQ_ITEMS = [
       {
-        q: 'جیاوازی نێوان ئەکاونتی هۆم و کۆدی ڕەسمی چییە؟',
-        a: 'کۆدی ڕەسمی ڕاستەوخۆ دەبێتە موڵکی ئەکاونتەکەت بە نرخێکی نزیک لە ستۆر. ئەکاونتی هۆم (Home Xbox) زۆر هەرزانترە و هێشتا دەتوانیت لەسەر ئەکاونتی سەرەکی خۆت یاری بکەیت و ئەچیڤمێنتەکان وەرگریت بە گەرەنتی تەواو.'
+        q: 'جیاوازی نێوان هۆم و سویچ چییە؟',
+        a: 'ئێمە کە ئەکاونتێک دروست دەکەین دەیدەینە ٢ کەس (یەک بە هۆم و ئەوی دیکە بە سویچ). سوودی ئەوەیە پارەیەکی زۆرت بۆ دەگەڕێنێتەوە — وەک یاری MW4 کە نزیکەی 95,000 د.ع ـە، بە هۆم یان سویچ نزیکەی نیوەی نرخەکەت بۆ دەگەڕێتەوە بە گەرەنتی ٧ ساڵ ئەزموون. سەیری بەشی «هۆم و سویچ» بکە!'
       },
       {
         q: 'چەند کاتی دەوێت تا یارییەکەم پێدەگات؟',
@@ -1318,7 +1365,7 @@
     };
 
     const FAQ_ITEMS_EN = [
-      { q: 'What is the difference between a Home Account and an Official Code?', a: 'An Official Code is redeemed permanently on your own account near store price. A Home Xbox Account is much cheaper and still lets you play on your main account with achievements and full warranty.' },
+      { q: 'What is Home & Switch?', a: 'We share one game account between 2 players (1 Home + 1 Switch). That saves nearly half the price — e.g. a 95,000 IQD game like MW4 costs around half with full warranty backed by 7 years of experience. Open the Home & Switch tab to learn more!' },
       { q: 'How long does delivery take?', a: 'After sending your payment receipt (FIB / FastPay / ZainCash), orders are usually delivered within 15 to 30 minutes.' },
       { q: 'Are accounts and Game Pass guaranteed?', a: 'Yes — we have 7 years of experience in Kurdistan. All games and subscriptions come with 100% warranty and full support.' },
       { q: 'How can I pay in Kurdistan?', a: 'You can pay via FIB, FastPay, ZainCash, AsiaPay, or Qi Card. All prices are clearly listed in Iraqi Dinar (IQD).' },
@@ -1328,7 +1375,7 @@
     const GP_PLAN_EN = {
       'gp-core': { badge: 'Budget', tagline: 'Online multiplayer plus 25+ curated console games', features: ['Online Multiplayer', '25+ popular games', 'Member discounts', 'Full-period warranty'] },
       'gp-ultimate': { badge: 'Best Seller', tagline: 'Best value: Console + PC + Online + EA Play', features: ['400+ Xbox & PC games', 'Day-one new releases', 'EA Play included (FC, Battlefield, NFS)', 'Online multiplayer + discounts + full warranty'] },
-      'gp-standard': { badge: 'Popular', tagline: 'Huge console game library at a great price', features: ['Hundreds of Xbox Series X|S & One games', 'Online Multiplayer', 'Full-period warranty', 'Delivery in 15–30 minutes'] }
+      'gp-standard': { badge: 'Premium', tagline: 'Huge console game library at a great price', features: ['Hundreds of Xbox Series X|S & One games', 'Online Multiplayer', 'Full-period warranty', 'Delivery in 15–30 minutes'] }
     };
 
     const STATUS_LABELS_EN = {
@@ -1343,6 +1390,11 @@
         promoLabel: 'کۆدی داشکاندن:',
         brandSub: 'ئێکس بۆکس ستۆر • د.ع (IQD)',
         navStore: 'فرۆشگا',
+        navHomeSwitch: 'هۆم و سویچ',
+        hsBannerTitle: 'هۆم و سویچ چییە؟ نزیکەی نیوەی پارەکەت بۆ دەگەڕێتەوە!',
+        hsBannerSub: 'بۆ نموونە MW4 لە جیاتی 95,000 د.ع بە نزیکەی نیوەی نرخەکەی — بە گەرەنتی ٧ ساڵ ئەزموون.',
+        hsBannerBtn: 'زیاتر بزانە',
+        newProdNewAccPriceLabel: 'نرخی ئەکاونتی نوێ (ئارەزوومەندانە - د.ع)',
         navGamePass: 'گەیم پاس',
         navGiftCards: 'گیفت کارت',
         navOrders: 'داواکارییەکانم',
@@ -1352,7 +1404,7 @@
         cart: 'سەبەتە',
         signIn: 'چوونەژوورەوە',
         heroTitle: 'یارییەکانی Xbox و گەیم پاس بە هەرزانترین نرخ لە کوردستان',
-        heroDesc: 'لە فەیسبووکەوە بەرەو ئەپی تایبەتی خۆمان! چیتر پێویست ناکات چاوەڕێی جواب بیت — یارییەکەت هەڵبژێرە، جۆری ئەکاونت یان کۆد دیاری بکە، و ڕاستەوخۆ بە دیناری عێراقی داوای بکە.',
+        heroDesc: 'لە فەیسبووکەوە بەرەو ئەپی تایبەتی خۆمان! یارییەکەت هەڵبژێرە: بۆ ناو ئەکاونتی خۆت داخڵ دەکەین یان بە ئەکاونتی نوێ بۆت دەنێرین — ڕاستەوخۆ بە دیناری عێراقی.',
         heroGpBtn: 'پاکێجەکانی گەیم پاس',
         heroBrowseBtn: 'سەیرکردنی هەموو یارییەکان',
         statYears: '7+ ساڵ',
@@ -1364,7 +1416,7 @@
         heroGpuSub: 'زیاتر لە 400 یاری + ئۆنلاین + EA Play',
         specialDiscount: 'داشکاندنی تایبەت',
         m1: '1 مانگ', m3: '3 مانگ', m6: '6 مانگ', m12: '12 مانگ',
-        heroPriceLabel: 'نرخی تایبەتی فرۆشگا (هۆم):',
+        heroPriceLabel: 'نرخی گەیم پاس (هۆم):',
         addToCart: 'زیادکردن بۆ سەبەتە',
         searchPh: 'گەڕان بەدوای یاری، FC 25، GTA، گەیم پاس...',
         allConsoles: 'هەموو ئامێرەکان',
@@ -1489,6 +1541,11 @@
         promoLabel: 'Promo Code:',
         brandSub: 'Xbox Store • IQD',
         navStore: 'Store',
+        navHomeSwitch: 'Home & Switch',
+        hsBannerTitle: 'What is Home & Switch? Save nearly half the price!',
+        hsBannerSub: 'Example: instead of 95,000 IQD for MW4, get it for ~half price with our 7-year guarantee.',
+        hsBannerBtn: 'Learn More',
+        newProdNewAccPriceLabel: 'New Account Price (Optional - IQD)',
         navGamePass: 'Game Pass',
         navGiftCards: 'Gift Cards',
         navOrders: 'My Orders',
@@ -1498,7 +1555,7 @@
         cart: 'Cart',
         signIn: 'Sign In',
         heroTitle: 'Xbox Games & Game Pass at the Best Prices in Kurdistan',
-        heroDesc: 'Pick your game, choose Home Account, Private Account, or Official Redeem Code, and order directly in Iraqi Dinar (IQD) with fast delivery.',
+        heroDesc: 'Pick your game — activated on your own account or delivered as a brand-new account — and order directly in Iraqi Dinar (IQD) with fast delivery.',
         heroGpBtn: 'Game Pass Plans',
         heroBrowseBtn: 'Browse All Games',
         statYears: '7+ Years',
@@ -1890,6 +1947,7 @@
       renderCategoryChips();
       renderCatalog();
       renderGiftCards();
+      renderHomeSwitch();
       renderGamePass();
       renderFaq();
       renderOrders();
@@ -1938,7 +1996,7 @@
     // ---------- NAVIGATION ----------
     function navigate(view) {
       currentView = view;
-      ['store', 'gamepass', 'giftcards', 'orders', 'admin'].forEach(v => {
+      ['store', 'homeswitch', 'gamepass', 'giftcards', 'orders', 'admin'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1954,6 +2012,7 @@
         }`;
       });
 
+      if (view === 'homeswitch') renderHomeSwitch();
       if (view === 'gamepass') renderGamePass();
       if (view === 'giftcards') renderGiftCards();
       if (view === 'orders') renderOrders();
@@ -2158,8 +2217,8 @@
       if (ev) ev.stopPropagation();
       const p = state.products.find(x => x.id === id);
       if (!p || !p.inStock) return;
-      const tierKey = p.category === 'giftcard' ? 'code' : 'home';
-      const tierLabel = p.category === 'giftcard' ? 'کۆدی ڕەسمی (US)' : DELIVERY_TIERS.home.label;
+      const tierKey = p.category === 'giftcard' ? 'code' : 'own';
+      const tierLabel = p.category === 'giftcard' ? (isEn() ? 'Official Code (US)' : 'کۆدی ڕەسمی (US)') : getTierMeta('own').label;
       addToCart({
         key: `${p.id}-${tierKey}`,
         productId: p.id,
@@ -2171,14 +2230,14 @@
     }
 
     // ---------- PRODUCT MODAL ----------
-    let modalTier = 'home';
+    let modalTier = 'own';
     let modalProductId = null;
 
     function openProductModal(id) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       modalProductId = id;
-      modalTier = p.category === 'giftcard' ? 'code' : 'home';
+      modalTier = p.category === 'giftcard' ? 'code' : 'own';
       renderProductModalContent();
       document.getElementById('productModal').classList.remove('hidden');
     }
@@ -2190,7 +2249,9 @@
     function tierPrice(product, tierKey) {
       const base = effectivePrice(product);
       if (product.category === 'giftcard') return base;
-      const raw = base * DELIVERY_TIERS[tierKey].mult;
+      if (tierKey === 'new' && product.newAccPrice > 0) return Math.round(Number(product.newAccPrice));
+      const mult = (DELIVERY_TIERS[tierKey] && DELIVERY_TIERS[tierKey].mult) || 1.0;
+      const raw = base * mult;
       return Math.round(raw / 500) * 500;
     }
 
@@ -2252,6 +2313,10 @@
                   `;
                 }).join('')}
               </div>
+              <button type="button" onclick="closeProductModal(); navigate('homeswitch');"
+                class="w-full py-2 px-3 rounded-xl border border-dashed border-[#107C10]/45 text-xs font-semibold text-[#16a34a] hover:xbox-soft-bg cursor-pointer transition">
+                ${isEn() ? 'Want half price? Learn about Home & Switch →' : 'دەتەوێت نزیکەی نیوەی نرخەکەت بۆ بگەڕێتەوە؟ هۆم و سویچ چییە؟ ←'}
+              </button>
             </div>
           `}
 
@@ -2285,7 +2350,7 @@
     function addFromModal(openCheckoutNow) {
       const p = state.products.find(x => x.id === modalProductId);
       if (!p || !p.inStock) return;
-      const tierLabel = p.category === 'giftcard' ? 'کۆدی ڕەسمی (US)' : DELIVERY_TIERS[modalTier].label;
+      const tierLabel = p.category === 'giftcard' ? (isEn() ? 'Official Code (US)' : 'کۆدی ڕەسمی (US)') : getTierMeta(modalTier).label;
       addToCart({
         key: `${p.id}-${modalTier}`,
         productId: p.id,
@@ -2299,6 +2364,170 @@
         checkoutStep = 'checkout';
         openCart();
       }
+    }
+
+
+    // ---------- HOME & SWITCH SECTION ----------
+    let hsCalcPrice = 95000;
+
+    function setHsCalcPreset(val) {
+      hsCalcPrice = val;
+      const inp = document.getElementById('hsFullPriceInput');
+      if (inp) inp.value = val;
+      updateHsCalc();
+    }
+
+    function updateHsCalc() {
+      const inp = document.getElementById('hsFullPriceInput');
+      const full = Math.max(5000, Math.round(Number(inp ? inp.value : hsCalcPrice) || 95000));
+      hsCalcPrice = full;
+      const half = Math.round((full * 0.5) / 500) * 500;
+      const homeEst = Math.round((full * 0.55) / 500) * 500;
+      const saved = Math.max(0, full - half);
+      const outFull = document.getElementById('hsOutFull');
+      const outHome = document.getElementById('hsOutHome');
+      const outSwitch = document.getElementById('hsOutSwitch');
+      const outSaved = document.getElementById('hsOutSaved');
+      if (outFull) outFull.textContent = fmtIQD(full);
+      if (outHome) outHome.textContent = '~ ' + fmtIQD(homeEst);
+      if (outSwitch) outSwitch.textContent = '~ ' + fmtIQD(half);
+      if (outSaved) outSaved.textContent = fmtIQD(saved);
+    }
+
+    function renderHomeSwitch() {
+      const wrap = document.getElementById('homeSwitchContent');
+      if (!wrap) return;
+      const en = isEn();
+      const waPhone = (state.settings.whatsapp || '').replace(/\D/g, '');
+      const waMsg = en
+        ? `Hello ${state.settings.storeName}, I want to ask about Home & Switch games!`
+        : `سڵاو ${state.settings.storeName}، پرسیارم هەیە لەسەر یاری بە هۆم و سویچ!`;
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`;
+
+      wrap.innerHTML = `
+        <!-- Hero Explainer -->
+        <div class="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)] relative">
+          <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 15% 20%, rgba(16,124,16,0.20), transparent 50%), radial-gradient(circle at 85% 80%, rgba(16,124,16,0.12), transparent 45%);"></div>
+          <div class="relative p-6 sm:p-8 space-y-4">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full xbox-soft-bg text-[#16a34a] text-xs font-bold">
+              ${en ? '7 Years Warranty & Trust' : '٧ ساڵ ئەزموون و گەرەنتی تەواو'}
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug">
+              ${en ? 'What is Home & Switch?' : 'هۆم یان سویچ چییە؟'}
+            </h1>
+            <p class="text-sm sm:text-base text-[var(--muted-foreground)] max-w-3xl leading-loose">
+              ${en
+                ? 'Many players ask what Home and Switch mean. When we create one game account, we split it between <strong>2 players</strong>: one gets <strong>Home</strong> and the other gets <strong>Switch</strong>. The biggest benefit is massive savings — for example, a game like <strong>MW4</strong> that normally costs around <strong>95,000 IQD</strong> drops to nearly <strong>half the price</strong> with Home or Switch! And as long as we are in business, it is fully guaranteed — backed by <strong>7 years</strong> of trusted experience.'
+                : 'زۆر کەس هەیە دەڵێت <strong>هۆم و سویچ چییە؟</strong> ئێمە کە ئەکاونتێک دروست دەکەین دەیدەینە <strong>٢ کەس</strong>، واتا یەکێک بە <strong>هۆم (Home)</strong> و ئەوی دیکە بە <strong>سویچ (Switch)</strong>. گەورەترین سوودی ئەو ڕێگایە ئەوەیە <strong>پارەیەکی زۆرت بۆ دەگەڕێنێتەوە</strong> — واتا یارییەک وەک <strong>MW4</strong> کە نرخەکەی نزیکەی <strong>٩٥ هەزارە</strong>، تۆ ئەگەر بە هۆم یان بە سویچ بیکڕیت <strong>نزیکەی نیوەی پارەکەت بۆ دەگەڕێتەوە!</strong> تا ئێمە لەم ئیشەدا بین زەمانی دەکەین، کە <strong>٧ ساڵە</strong> لەم بوارەدا ئیش دەکەین.'}
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5a] text-white text-sm font-bold transition">
+                ${en ? 'Ask on WhatsApp (Home / Switch)' : 'پرسیارکردن لە واتسئەپ (هۆم و سویچ)'}
+              </a>
+              <button type="button" onclick="navigate('store')" class="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-sm font-semibold cursor-pointer">
+                ${en ? 'Browse Regular Games' : 'گەڕانەوە بۆ لیستی یارییەکان'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home vs Switch Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl border-2 border-[#107C10]/40 bg-[var(--card)] p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xl font-extrabold">${en ? 'Home (Primary Slot)' : 'هۆم (Home Xbox)'}</h2>
+              <span class="px-2.5 py-1 rounded-lg xbox-btn text-xs font-bold">${en ? 'Most Popular' : 'باشترین هەڵبژاردن'}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+              ${en
+                ? 'One player sets the shared account as Home Xbox on their console and then plays every game directly on their own personal account.'
+                : 'یەکەم کەس ئەکاونتەکە دەکاتە هۆم لەسەر کۆنسۆڵەکەی و پاشان یارییەکە لەسەر ئەکاونتی سەرەکی خۆی دەکاتەوە.'}
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm">
+              <li class="flex gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${en ? 'Play on your own main profile & keep achievements' : 'لەسەر ئەکاونتی خۆت یاری دەکەیت (ئەچیڤمێنت و سەیڤی خۆت)'}</span></li>
+              <li class="flex gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${en ? 'Works both Offline and Online' : 'بێ ئینتەرنێت (Offline) و بە ئینتەرنێت (Online) کار دەکات'}</span></li>
+              <li class="flex gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${en ? 'Nearly 45% cheaper than full store price' : 'نزیکەی ٤٥٪ هەرزانتر لە نرخی تەواوی ستۆر'}</span></li>
+              <li class="flex gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${en ? 'Full warranty backed by 7 years experience' : 'گەرەنتی تەواو بە ئەزموونی ٧ ساڵ'}</span></li>
+            </ul>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xl font-extrabold">${en ? 'Switch (Secondary Slot)' : 'سویچ (Switch)'}</h2>
+              <span class="px-2.5 py-1 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold">${en ? 'Lowest Price' : 'هەرزانترین نرخ'}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+              ${en
+                ? 'The second player uses the shared account to launch the game while connected to the internet — getting the exact same game at the lowest price.'
+                : 'دووەم کەس لە ڕێگەی ئەکاونتە هاوبەشەکەوە (بە ئینتەرنێت) هەمان یاری دەکاتەوە بە کەمترین نرخ.'}
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm">
+              <li class="flex gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${en ? 'Saves nearly 50% (half the full price!)' : 'نزیکەی ٥٠٪ (نیوەی پارەکەت!) بۆ دەگەڕێنێتەوە'}</span></li>
+              <li class="flex gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${en ? 'Internet connection required while launching' : 'پێویستی بە ئینتەرنێت هەیە لە کاتی یاریکردن'}</span></li>
+              <li class="flex gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${en ? 'Same full game, graphics, updates & multiplayer' : 'هەمان یاری تەواو و نوێکردنەوە و ئۆنلاین'}</span></li>
+              <li class="flex gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${en ? 'Full warranty backed by 7 years experience' : 'گەرەنتی تەواو بە ئەزموونی ٧ ساڵ'}</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Visual 1 Account -> 2 Players Diagram + MW4 Price Savings Calculator -->
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold">${en ? 'Savings Calculator (Example: MW4 = 95,000 IQD)' : 'حاسیبەی گەڕاندنەوەی پارە (نموونە: MW4 = 95,000 د.ع)'}</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Enter any game’s full price to estimate Home & Switch savings.' : 'نرخی تەواوی هەر یارییەک بنووسە تا بزانیت چەندت بۆ دەگەڕێتەوە.'}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setHsCalcPreset(95000)" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer" dir="ltr">MW4 • 95k</button>
+              <button type="button" onclick="setHsCalcPreset(88000)" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer" dir="ltr">FC • 88k</button>
+              <button type="button" onclick="setHsCalcPreset(110000)" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer" dir="ltr">GTA VI • 110k</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <label class="block space-y-1 text-xs lg:col-span-4">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Full Game Price (IQD)' : 'نرخی تەواوی یارییەکە (د.ع)'}</span>
+              <input id="hsFullPriceInput" type="number" step="1000" min="5000" value="${hsCalcPrice}" oninput="updateHsCalc()"
+                class="w-full h-11 px-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-base font-bold tabular-nums" dir="ltr" />
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:col-span-8">
+              <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                <div class="text-xs text-[var(--muted-foreground)]">${en ? 'Full Price' : 'نرخی ئاسایی'}</div>
+                <div id="hsOutFull" class="text-sm sm:text-base font-bold line-through text-rose-500 mt-0.5 tabular-nums"></div>
+              </div>
+              <div class="p-3 rounded-xl border border-[#107C10]/40 xbox-soft-bg">
+                <div class="text-xs text-[var(--muted-foreground)]">${en ? 'Home (est.)' : 'هۆم (نزیکەی)'}</div>
+                <div id="hsOutHome" class="text-sm sm:text-base font-extrabold text-[#16a34a] mt-0.5 tabular-nums"></div>
+              </div>
+              <div class="p-3 rounded-xl border border-[#107C10] xbox-soft-bg">
+                <div class="text-xs text-[var(--muted-foreground)]">${en ? 'Switch (est.)' : 'سویچ (نزیکەی)'}</div>
+                <div id="hsOutSwitch" class="text-sm sm:text-base font-extrabold text-[#16a34a] mt-0.5 tabular-nums"></div>
+              </div>
+              <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                <div class="text-xs text-[var(--muted-foreground)]">${en ? 'You Save!' : 'بۆت دەگەڕێتەوە!'}</div>
+                <div id="hsOutSaved" class="text-sm sm:text-base font-extrabold text-amber-500 mt-0.5 tabular-nums"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1 Account Split Flow -->
+          <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs">
+            <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+              <div class="font-extrabold text-sm">${en ? '1 Official Account' : '١ ئەکاونتی فەرمی'}</div>
+              <div class="text-[var(--muted-foreground)] mt-1">${en ? 'Purchased cleanly by our store' : 'لەلایەن فرۆشگای خۆمان دروست دەکرێت'}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--card)] border border-[#107C10]/50">
+              <div class="font-extrabold text-sm text-[#16a34a]">${en ? 'Player 1 → HOME' : 'کەسی ١ ← هۆم (Home)'}</div>
+              <div class="text-[var(--muted-foreground)] mt-1">${en ? 'Plays on own account, offline OK' : 'ئەکاونتی خۆت + ئۆفلاین و ئۆنلاین'}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--card)] border border-[#107C10]/50">
+              <div class="font-extrabold text-sm text-[#16a34a]">${en ? 'Player 2 → SWITCH' : 'کەسی ٢ ← سویچ (Switch)'}</div>
+              <div class="text-[var(--muted-foreground)] mt-1">${en ? 'Plays online, ~50% savings' : 'ئینتەرنێت + نزیکەی ٥٠٪ هەرزانتر'}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      updateHsCalc();
     }
 
     // ---------- GAME PASS PAGE ----------
@@ -2345,21 +2574,21 @@
               <div class="text-xs text-[var(--muted-foreground)]">${isEn() ? 'Duration:' : 'ماوە:'} <strong class="text-[var(--foreground)]">${esc(findGpDurLabel(gpDuration))}</strong> ${pct > 0 ? `• ${esc(t('discountLabel'))} ${pct}%` : ''}</div>
               <div class="space-y-1.5 text-xs">
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                  <span>${isEn() ? 'Home Account' : 'ئەکاونتی هۆم'}</span>
+                  <span>${esc(getTierMeta('home').label)}</span>
                   <div class="flex items-center gap-2">
                     <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(pr.home)}</strong>
                     <button type="button" onclick="addGp('${plan.id}', 'home')" class="xbox-btn px-2.5 py-1 rounded-lg font-semibold cursor-pointer">${esc(t('buyBtn'))}</button>
                   </div>
                 </div>
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                  <span>${isEn() ? 'Private Account' : 'ئەکاونتی تایبەت'}</span>
+                  <span>${esc(getTierMeta('private').label)}</span>
                   <div class="flex items-center gap-2">
                     <strong class="text-sm tabular-nums">${fmtIQD(pr.private)}</strong>
                     <button type="button" onclick="addGp('${plan.id}', 'private')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-semibold cursor-pointer">${esc(t('buyBtn'))}</button>
                   </div>
                 </div>
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                  <span>${isEn() ? 'Official Code' : 'کۆدی ڕەسمی'}</span>
+                  <span>${esc(getTierMeta('code').label)}</span>
                   <div class="flex items-center gap-2">
                     <strong class="text-sm tabular-nums">${fmtIQD(pr.code)}</strong>
                     <button type="button" onclick="addGp('${plan.id}', 'code')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-semibold cursor-pointer">${esc(t('buyBtn'))}</button>
@@ -3082,6 +3311,53 @@
       }).join('');
     }
 
+    let adminGpDurId = '1';
+
+    function setAdminGpDur(durId) {
+      adminGpDurId = String(durId);
+      renderAdminGamePassEditor();
+    }
+
+    function quickAddGpPreset(ckb, enLbl) {
+      if (!hasPerm('editPrices')) return;
+      const durs = getGpDurations();
+      if (durs.some(d => d.labelEn.toLowerCase() === enLbl.toLowerCase() || d.labelCkb === ckb)) {
+        adminGpDurId = String(durs.find(d => d.labelEn.toLowerCase() === enLbl.toLowerCase() || d.labelCkb === ckb).id);
+        renderAdminGamePassEditor();
+        showToast(isEn() ? `"${enLbl}" already exists — selected it!` : `ماوەی «${ckb}» پێشتر هەیە و هەڵبژێردرا!`);
+        return;
+      }
+      const id = 'd-' + Date.now().toString(36);
+      state.gpDurations = structuredClone(durs);
+      state.gpDurations.push({ id, labelCkb: ckb, labelEn: enLbl, showInHero: false });
+      state.gamePassPlans = structuredClone(getGpPlans());
+      state.gamePassPlans.forEach(plan => {
+        const base = plan.prices['1'] || { home: 10000, private: 15000, code: 20000, old: 25000 };
+        plan.prices[id] = { ...base };
+      });
+      adminGpDurId = id;
+      logAdminAction(`Added GP duration preset: ${enLbl}`);
+      saveState();
+      selectHeroDuration(heroDuration);
+      renderGamePass();
+      renderAdminGamePassEditor();
+      showToast(isEn() ? `Added "${enLbl}"!` : `ماوەی «${ckb}» زیادکرا!`);
+    }
+
+    function updateGpPlanMeta(planId, field, val) {
+      if (!hasPerm('editPrices')) return;
+      const trimmed = (val || '').trim();
+      if (!trimmed) return;
+      state.gamePassPlans = structuredClone(getGpPlans());
+      const plan = state.gamePassPlans.find(p => p.id === planId);
+      if (!plan) return;
+      plan[field] = trimmed;
+      logAdminAction(`Updated ${planId} ${field} → ${trimmed}`);
+      saveState();
+      renderGamePass();
+      showToast(isEn() ? `Updated plan ${field}` : 'زانیاری پاکێج نوێکرایەوە');
+    }
+
     function renderAdminGamePassEditor() {
       const wrap = document.getElementById('adminGamePassEditor');
       if (!wrap) return;
@@ -3094,85 +3370,139 @@
       const en = isEn();
       const durs = getGpDurations();
       const plans = getGpPlans();
+      if (!durs.some(d => String(d.id) === String(adminGpDurId))) {
+        adminGpDurId = String(durs[0].id);
+      }
+      const curDur = durs.find(d => String(d.id) === String(adminGpDurId)) || durs[0];
+
       wrap.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
           <div>
-            <h3 class="text-base font-bold">${en ? 'Game Pass Durations & Price Editor (IQD)' : 'دەستکاری ماوەکان و نرخی Game Pass (د.ع)'}</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Add any duration (like 20 Days, 2 Months, 45 Days), rename labels, or edit prices immediately.' : 'هەر ماوەیەکت دەوێت زیادی بکە (وەک ٢٠ ڕۆژ، ٢ مانگ، ٤٥ ڕۆژ)، ناوی بگۆڕە، یان نرخەکان بە دڵی خۆت ڕێکبخە.'}</p>
+            <h3 class="text-lg font-extrabold">${en ? 'Game Pass Durations & Price Editor' : 'دەستکاری ماوەکان و نرخی Game Pass'}</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              ${en ? 'Pick a duration below to edit all 3 plans (Core • Ultimate • Premium) with clear, spacious inputs.' : 'ماوەیەک هەڵبژێرە لە خوارەوە تا نرخی هەرسێ پاکێج (Core • Ultimate • Premium) بە ئاسانی و جوانی بگۆڕیت.'}
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="quickAddGpPreset('١٠ ڕۆژ', '10 Days')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">+ ١٠ ڕۆژ</button>
+            <button type="button" onclick="quickAddGpPreset('٢٠ ڕۆژ', '20 Days')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">+ ٢٠ ڕۆژ</button>
+            <button type="button" onclick="quickAddGpPreset('٤٥ ڕۆژ', '45 Days')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">+ ٤٥ ڕۆژ</button>
+            <button type="button" onclick="quickAddGpPreset('2 مانگ', '2 Months')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">+ 2 مانگ</button>
           </div>
         </div>
 
-        <!-- Add New Custom Duration -->
-        <form onsubmit="handleAddGpDuration(event)" class="p-3.5 rounded-xl border border-[#107C10]/30 xbox-soft-bg grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+        <!-- Step 1: Duration Tabs + Selected Duration Actions -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              ${durs.map(d => {
+                const active = String(d.id) === String(curDur.id);
+                return `
+                  <button type="button" onclick="setAdminGpDur('${esc(d.id)}')"
+                    class="px-3.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+                      active ? 'xbox-btn border-[#107C10] shadow-sm' : 'border-[var(--border)] bg-[var(--background)] hover:border-[#107C10]'
+                    }">
+                    ${d.showInHero ? '<span title="Hero">★</span>' : ''}
+                    <span>${esc(getGpDurLabel(d))}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="toggleGpDurHero('${esc(curDur.id)}')"
+                class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${curDur.showInHero ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--background)]'}">
+                ${curDur.showInHero ? (en ? '★ In Home Hero' : '★ لە سەرەتای سایت') : (en ? '☆ Show in Hero' : '☆ پیشاندان لە سەرەتا')}
+              </button>
+              <button type="button" onclick="renameGpDuration('${esc(curDur.id)}')"
+                class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">
+                ✎ ${en ? 'Rename' : 'گۆڕینی ناو'}
+              </button>
+              ${durs.length > 1 ? `
+                <button type="button" onclick="deleteGpDuration('${esc(curDur.id)}')"
+                  class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold cursor-pointer">
+                  ✕ ${en ? 'Delete' : 'سڕینەوە'}
+                </button>` : ''}
+            </div>
+          </div>
+
+          <!-- Step 2: 3 Clean Spacious Plan Cards for the Selected Duration -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${plans.map(plan => {
+              const pr = plan.prices[curDur.id] || { home: 0, private: 0, code: 0, old: 0 };
+              const pct = discountPct(pr.old || pr.code, pr.home);
+              return `
+                <div class="rounded-2xl border ${plan.popular ? 'border-[#107C10] ring-1 ring-[#107C10]/25' : 'border-[var(--border)]'} bg-[var(--background)] p-4 space-y-3.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                      <input value="${esc(plan.name)}" dir="ltr" onchange="updateGpPlanMeta('${esc(plan.id)}', 'name', this.value)"
+                        title="${en ? 'Edit plan name' : 'گۆڕینی ناوی پاکێج'}"
+                        class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm font-extrabold" />
+                      <input value="${esc(plan.badge || '')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'badge', this.value)"
+                        placeholder="${en ? 'Badge label' : 'نیشانە (نموونە: پریمیۆم)'}"
+                        class="w-full h-7 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[#16a34a]" />
+                    </div>
+                    ${pct > 0 ? `<span class="px-2 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold shrink-0 tabular-nums">-${pct}%</span>` : ''}
+                  </div>
+
+                  <div class="text-xs font-semibold text-[var(--muted-foreground)] border-t border-[var(--border)] pt-2">
+                    ${en ? 'Prices for:' : 'نرخەکان بۆ ماوەی:'} <strong class="text-[var(--foreground)]">${esc(getGpDurLabel(curDur))}</strong>
+                  </div>
+
+                  <div class="space-y-2.5">
+                    <label class="block space-y-1 text-xs">
+                      <span class="font-bold text-[#16a34a]">${en ? 'Home Price (IQD)' : 'نرخی هۆم (د.ع)'}</span>
+                      <input type="number" step="500" min="500" value="${pr.home}"
+                        onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'home', this.value)"
+                        class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[#107C10]/50 focus:border-[#107C10] focus:outline-none text-sm font-extrabold text-[#16a34a] tabular-nums" dir="ltr" />
+                    </label>
+                    <label class="block space-y-1 text-xs">
+                      <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Own Account / Private (IQD)' : 'نرخی ئەکاونتی خۆت / تایبەت (د.ع)'}</span>
+                      <input type="number" step="500" min="500" value="${pr.private}"
+                        onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'private', this.value)"
+                        class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm font-bold tabular-nums" dir="ltr" />
+                    </label>
+                    <label class="block space-y-1 text-xs">
+                      <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Official Code (IQD)' : 'نرخی کۆدی ڕەسمی (د.ع)'}</span>
+                      <input type="number" step="500" min="500" value="${pr.code}"
+                        onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'code', this.value)"
+                        class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm font-bold tabular-nums" dir="ltr" />
+                    </label>
+                    <label class="block space-y-1 text-xs">
+                      <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Regular Price / Strikethrough (IQD)' : 'نرخی پێش داشکاندن / بەرز (د.ع)'}</span>
+                      <input type="number" step="500" min="500" value="${pr.old || pr.code}"
+                        onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'old', this.value)"
+                        class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-[var(--muted-foreground)] tabular-nums" dir="ltr" />
+                    </label>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Add Custom Duration Form -->
+        <form onsubmit="handleAddGpDuration(event)" class="p-4 rounded-xl border border-dashed border-[#107C10]/45 bg-[var(--background)] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <div class="sm:col-span-12 text-xs font-bold text-[#16a34a]">${en ? '+ Create a Custom Duration (any days or months)' : '+ زیادکردنی هەر ماوەیەکی نوێ بە دڵی خۆت'}</div>
           <label class="block space-y-1 text-xs sm:col-span-4">
-            <span class="font-bold text-[var(--foreground)]">${en ? 'Duration Name (Kurdish)' : 'ناوی ماوە (کوردی)'}</span>
-            <input id="newGpDurCkb" required placeholder="نموونە: ١٠ ڕۆژ / ٤٥ ڕۆژ / ٢ مانگ"
-              class="w-full h-9 px-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+            <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Kurdish Label' : 'ناوی ماوە (کوردی)'}</span>
+            <input id="newGpDurCkb" required placeholder="نموونە: ١٥ ڕۆژ / ٩ مانگ"
+              class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs" />
           </label>
           <label class="block space-y-1 text-xs sm:col-span-4">
-            <span class="font-bold text-[var(--foreground)]">${en ? 'Duration Name (English)' : 'ناوی ماوە (ئینگلیزی)'}</span>
-            <input id="newGpDurEn" dir="ltr" placeholder="e.g. 10 Days / 45 Days"
-              class="w-full h-9 px-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+            <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'English Label' : 'ناوی ماوە (ئینگلیزی)'}</span>
+            <input id="newGpDurEn" dir="ltr" placeholder="e.g. 15 Days / 9 Months"
+              class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs" />
           </label>
-          <label class="flex items-center gap-2 text-xs font-semibold sm:col-span-2 h-9 cursor-pointer">
+          <label class="flex items-center gap-2 text-xs font-semibold sm:col-span-2 h-10 cursor-pointer">
             <input id="newGpDurHero" type="checkbox" checked class="accent-[#107C10] w-4 h-4" />
             <span>${en ? 'Show in Hero' : 'سەرەتا'}</span>
           </label>
-          <button type="submit" class="sm:col-span-2 h-9 px-3 rounded-lg xbox-btn text-xs font-bold cursor-pointer">
+          <button type="submit" class="sm:col-span-2 h-10 px-3 rounded-xl xbox-btn text-xs font-bold cursor-pointer">
             ${en ? '+ Add' : '+ زیادکردن'}
           </button>
         </form>
-
-        <!-- Active Durations Strip (Rename / Hero Toggle / Delete) -->
-        <div class="flex flex-wrap gap-2">
-          ${durs.map(d => `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">
-              <span class="font-bold">${esc(d.labelCkb)}</span>
-              <span class="text-[var(--muted-foreground)]" dir="ltr">(${esc(d.labelEn)})</span>
-              <button type="button" onclick="toggleGpDurHero('${esc(d.id)}')" title="${en ? 'Show on Home Hero' : 'پیشاندان لە سەرەتای سایت'}"
-                class="px-1.5 py-0.5 rounded ${d.showInHero ? 'xbox-soft-bg text-[#16a34a] font-bold' : 'text-[var(--muted-foreground)]'} cursor-pointer">★</button>
-              <button type="button" onclick="renameGpDuration('${esc(d.id)}')" title="${en ? 'Rename' : 'گۆڕینی ناو'}"
-                class="text-[#16a34a] hover:underline font-semibold cursor-pointer">✎</button>
-              ${durs.length > 1 ? `<button type="button" onclick="deleteGpDuration('${esc(d.id)}')" title="${en ? 'Delete duration' : 'سڕینەوەی ماوە'}"
-                class="text-rose-500 hover:underline font-bold cursor-pointer">✕</button>` : ''}
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          ${plans.map(plan => `
-            <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5">
-              <div class="font-bold text-sm" dir="ltr">${esc(plan.name)}</div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-xs">
-                  <thead class="text-[var(--muted-foreground)]">
-                    <tr>
-                      <th class="py-1 text-start">${en ? 'Dur' : 'ماوە'}</th>
-                      <th class="py-1 text-start">${en ? 'Home' : 'هۆم'}</th>
-                      <th class="py-1 text-start">${en ? 'Priv' : 'تایبەت'}</th>
-                      <th class="py-1 text-start">${en ? 'Code' : 'کۆد'}</th>
-                      <th class="py-1 text-start">${en ? 'Old' : 'بەرز'}</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-[var(--border)]">
-                    ${durs.map(d => {
-                      const pr = plan.prices[d.id] || { home: 0, private: 0, code: 0, old: 0 };
-                      return `
-                        <tr>
-                          <td class="py-1.5 pe-1 font-bold whitespace-nowrap">${esc(getGpDurLabel(d))}</td>
-                          <td class="py-1.5 pe-1"><input type="number" step="500" min="500" value="${pr.home}" onchange="updateGpPrice('${plan.id}', '${esc(d.id)}', 'home', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold text-[#16a34a] tabular-nums" /></td>
-                          <td class="py-1.5 pe-1"><input type="number" step="500" min="500" value="${pr.private}" onchange="updateGpPrice('${plan.id}', '${esc(d.id)}', 'private', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs tabular-nums" /></td>
-                          <td class="py-1.5 pe-1"><input type="number" step="500" min="500" value="${pr.code}" onchange="updateGpPrice('${plan.id}', '${esc(d.id)}', 'code', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs tabular-nums" /></td>
-                          <td class="py-1.5"><input type="number" step="500" min="500" value="${pr.old || pr.code}" onchange="updateGpPrice('${plan.id}', '${esc(d.id)}', 'old', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] tabular-nums" /></td>
-                        </tr>
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          `).join('')}
-        </div>
       `;
     }
 
@@ -3191,6 +3521,7 @@
         const base = plan.prices['1'] || { home: 10000, private: 15000, code: 20000, old: 25000 };
         plan.prices[id] = { ...base };
       });
+      adminGpDurId = id;
       logAdminAction(isEn() ? `Added Game Pass duration: ${enLbl}` : `ماوەی نوێی گەیم پاس زیادکرا: ${ckb}`);
       saveState();
       selectHeroDuration(id);
@@ -3237,6 +3568,7 @@
       state.gamePassPlans.forEach(p => { delete p.prices[durId]; });
       if (String(heroDuration) === String(durId)) heroDuration = state.gpDurations[0].id;
       if (String(gpDuration) === String(durId)) gpDuration = state.gpDurations[0].id;
+      if (String(adminGpDurId) === String(durId)) adminGpDurId = state.gpDurations[0].id;
       if (target) logAdminAction(`Deleted GP duration: ${target.labelEn}`);
       saveState();
       selectHeroDuration(heroDuration);
@@ -3257,6 +3589,7 @@
       saveState();
       selectHeroDuration(heroDuration);
       renderGamePass();
+      renderAdminGamePassEditor();
       showToast(isEn() ? `Updated ${plan.name} (${findGpDurLabel(dur)} ${tier}) to ${fmtIQD(num)}` : `نرخی ${plan.name} (${findGpDurLabel(dur)}) نوێکرایەوە بۆ ${fmtIQD(num)}`);
     }
 
@@ -4085,8 +4418,12 @@
               <input id="editProdOldPrice" type="number" min="500" step="500" required value="${p.oldPrice}" oninput="updatePricePreview('edit')" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" />
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Current Sale Price (IQD)' : 'نرخی ئێستا / داشکاندن (د.ع)'}</span>
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Own Account Price (IQD)' : 'نرخی ئەکاونتی خۆت (د.ع)'}</span>
               <input id="editProdPrice" type="number" min="500" step="500" required value="${p.price}" oninput="updatePricePreview('edit')" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-bold text-[#16a34a] tabular-nums" />
+            </label>
+            <label class="block space-y-1 text-xs col-span-2">
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'New Account Price (Optional - IQD)' : 'نرخی ئەکاونتی نوێ (ئارەزوومەندانە - د.ع)'}</span>
+              <input id="editProdNewAccPrice" type="number" min="500" step="500" value="${p.newAccPrice > 0 ? p.newAccPrice : ''}" placeholder="${en ? 'Auto (+15%)' : 'خۆکار (+15%)'}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" />
             </label>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -4165,6 +4502,8 @@
       p.name = document.getElementById('editProdName').value.trim();
       p.oldPrice = Math.max(500, Number(document.getElementById('editProdOldPrice').value) || p.oldPrice);
       p.price = Math.max(500, Number(document.getElementById('editProdPrice').value) || p.price);
+      const editNewAcc = Number(document.getElementById('editProdNewAccPrice')?.value) || 0;
+      p.newAccPrice = editNewAcc > 0 ? editNewAcc : 0;
       p.desc = document.getElementById('editProdDesc').value.trim();
       p.descEn = document.getElementById('editProdDescEn').value.trim();
       p.hot = document.getElementById('editProdHot').checked;
@@ -4215,6 +4554,8 @@
       const con = document.getElementById('newProdConsole').value;
       const oldP = Number(document.getElementById('newProdOldPrice').value) || 40000;
       const price = Number(document.getElementById('newProdPrice').value) || 15000;
+      const rawNewAcc = Number(document.getElementById('newProdNewAccPrice')?.value) || 0;
+      const newAccPrice = rawNewAcc > 0 ? rawNewAcc : 0;
       const desc = document.getElementById('newProdDesc').value.trim() || 'بە گەرەنتی تەواو و گەیاندنی خێرا لە کوردستان.';
       const descEn = document.getElementById('newProdDescEn')?.value.trim() || '';
       const hot = document.getElementById('newProdHot').checked;
@@ -4245,6 +4586,7 @@
         showXboxBadge,
         oldPrice: oldP,
         price,
+        newAccPrice,
         saleActive: saleMeta.saleActive,
         saleEndsAt: saleMeta.saleEndsAt,
         popular: 100,
