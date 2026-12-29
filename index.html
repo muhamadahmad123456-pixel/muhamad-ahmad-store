@@ -58,7 +58,13 @@
       from { transform: translateX(-100%); }
       to { transform: translateX(0); }
     }
+    @keyframes slideInEnd {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
     .drawer-enter { animation: slideInStart 0.22s ease-out; }
+    html[dir="ltr"] .drawer-enter { animation: slideInEnd 0.22s ease-out; }
+    html[dir="ltr"] .rtl-flip { transform: scaleX(-1); }
     .xbox-btn {
       background-color: var(--xbox);
       color: #ffffff;
@@ -79,13 +85,13 @@
   <div class="bg-[#0e6b0e] text-white text-xs">
     <div class="max-w-7xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0 truncate">
-        <span class="font-semibold">٧ ساڵ ئەزموون لە کوردستان</span>
+        <span class="font-semibold" data-i18n="topExp">٧ ساڵ ئەزموون لە کوردستان</span>
         <span class="opacity-70">•</span>
         <span id="topBannerText" class="truncate opacity-95">گەیاندنی خێرا (١٥–٣٠ خولەک) • گەرەنتی ١٠٠٪</span>
       </div>
       <div class="hidden sm:flex items-center gap-3 shrink-0">
         <button id="promoCopyBtn" type="button" class="underline decoration-dotted hover:opacity-80 cursor-pointer">
-          کۆدی داشکاندن: <strong id="topPromoCode" dir="ltr">MUHAMAD7</strong> (5%)
+          <span data-i18n="promoLabel">کۆدی داشکاندن:</span> <strong id="topPromoCode" dir="ltr">MUHAMAD7</strong> (5%)
         </button>
       </div>
     </div>
@@ -106,26 +112,32 @@
         </div>
         <div class="leading-tight">
           <div id="headerStoreName" class="font-bold text-base tracking-tight" dir="ltr">Muhamad Ahmad</div>
-          <div class="text-xs text-[var(--muted-foreground)]">ئێکس بۆکس ستۆر • د.ع (IQD)</div>
+          <div class="text-xs text-[var(--muted-foreground)]" data-i18n="brandSub">ئێکس بۆکس ستۆر • د.ع (IQD)</div>
         </div>
       </button>
 
       <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-1" aria-label="سەرەکی">
-        <button data-nav="store" onclick="navigate('store')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer">فرۆشگا</button>
-        <button data-nav="gamepass" onclick="navigate('gamepass')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer">گەیم پاس</button>
-        <button data-nav="giftcards" onclick="navigate('giftcards')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer">گیفت کارت</button>
-        <button data-nav="orders" onclick="navigate('orders')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer">داواکارییەکانم</button>
+      <nav class="hidden md:flex items-center gap-1" id="mainNav" aria-label="سەرەکی">
+        <button data-nav="store" onclick="navigate('store')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navStore">فرۆشگا</button>
+        <button data-nav="gamepass" onclick="navigate('gamepass')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navGamePass">گەیم پاس</button>
+        <button data-nav="giftcards" onclick="navigate('giftcards')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navGiftCards">گیفت کارت</button>
+        <button data-nav="orders" onclick="navigate('orders')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navOrders">داواکارییەکانم</button>
         <button data-nav="admin" onclick="navigate('admin')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer flex items-center gap-1.5">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/></svg>
-          بەڕێوەبردن
+          <span data-i18n="navAdmin">بەڕێوەبردن</span>
         </button>
       </nav>
 
       <!-- Actions -->
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="langToggleBtn" type="button" onclick="toggleLanguage()" title="Switch Language / گۆڕینی زمان"
+          class="h-10 px-2.5 sm:px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] flex items-center gap-1.5 text-xs font-bold transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0 text-[#16a34a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span id="langToggleLabel">EN</span>
+        </button>
+
         <button id="authHeaderBtn" type="button" onclick="openAuthOrProfile()"
-          class="h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] flex items-center gap-2 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          class="h-10 px-2.5 sm:px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] flex items-center gap-2 text-xs sm:text-sm font-semibold transition cursor-pointer">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
           <span id="authHeaderLabel" class="hidden sm:inline">چوونەژوورەوە</span>
         </button>
@@ -133,13 +145,13 @@
         <button id="wishlistFilterBtn" type="button" onclick="toggleWishlistView()" title="دڵخوازەکانم"
           class="relative w-10 h-10 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] flex items-center justify-center transition cursor-pointer">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-          <span id="wishlistCountBadge" class="hidden absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center tabular-nums">0</span>
+          <span id="wishlistCountBadge" class="hidden absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center tabular-nums">0</span>
         </button>
 
         <button id="openCartBtn" type="button" onclick="openCart()"
-          class="relative h-10 px-3 rounded-xl xbox-btn flex items-center gap-2 font-medium text-sm shadow-sm transition cursor-pointer">
+          class="relative h-10 px-2.5 sm:px-3 rounded-xl xbox-btn flex items-center gap-2 font-medium text-sm shadow-sm transition cursor-pointer">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
-          <span class="hidden sm:inline">سەبەتە</span>
+          <span class="hidden sm:inline" data-i18n="cart">سەبەتە</span>
           <span id="cartCountBadge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-[#0e6b0e] text-xs font-bold flex items-center justify-center tabular-nums">0</span>
         </button>
       </div>
@@ -162,34 +174,34 @@
         <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 12% 20%, rgba(16,124,16,0.18), transparent 48%), radial-gradient(circle at 88% 85%, rgba(16,124,16,0.12), transparent 42%);"></div>
         <div class="relative p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div class="lg:col-span-7 space-y-4">
-            <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug tracking-tight">
+            <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug tracking-tight" data-i18n="heroTitle">
               یارییەکانی Xbox و گەیم پاس بە هەرزانترین نرخ لە کوردستان
             </h1>
-            <p class="text-sm sm:text-base text-[var(--muted-foreground)] max-w-2xl leading-relaxed">
+            <p class="text-sm sm:text-base text-[var(--muted-foreground)] max-w-2xl leading-relaxed" data-i18n="heroDesc">
               لە فەیسبووکەوە بەرەو ئەپی تایبەتی خۆمان! چیتر پێویست ناکات چاوەڕێی جواب بیت — یارییەکەت هەڵبژێرە، جۆری ئەکاونت یان کۆد دیاری بکە، و ڕاستەوخۆ بە دیناری عێراقی داوای بکە.
             </p>
             <div class="flex flex-wrap items-center gap-2.5 pt-1">
               <button type="button" onclick="navigate('gamepass')" class="xbox-btn px-5 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition cursor-pointer flex items-center gap-2">
-                <span>پاکێجەکانی گەیم پاس</span>
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
+                <span data-i18n="heroGpBtn">پاکێجەکانی گەیم پاس</span>
+                <svg class="w-4 h-4 rtl-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
               </button>
-              <button type="button" onclick="document.getElementById('catalogAnchor').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold text-sm transition cursor-pointer">
+              <button type="button" onclick="document.getElementById('catalogAnchor').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold text-sm transition cursor-pointer" data-i18n="heroBrowseBtn">
                 سەیرکردنی هەموو یارییەکان
               </button>
             </div>
             <!-- Trust Stats -->
             <div class="grid grid-cols-3 gap-3 pt-3 border-t border-[var(--border)] max-w-lg">
               <div>
-                <div class="text-lg sm:text-xl font-extrabold tabular-nums">7+ ساڵ</div>
-                <div class="text-xs text-[var(--muted-foreground)]">ئەزموون و متمانە</div>
+                <div class="text-lg sm:text-xl font-extrabold tabular-nums" data-i18n="statYears">7+ ساڵ</div>
+                <div class="text-xs text-[var(--muted-foreground)]" data-i18n="statYearsSub">ئەزموون و متمانە</div>
               </div>
               <div>
                 <div class="text-lg sm:text-xl font-extrabold tabular-nums">40,000+</div>
-                <div class="text-xs text-[var(--muted-foreground)]">کڕیار لە کوردستان</div>
+                <div class="text-xs text-[var(--muted-foreground)]" data-i18n="statCustomersSub">کڕیار لە کوردستان</div>
               </div>
               <div>
-                <div class="text-lg sm:text-xl font-extrabold tabular-nums">15–30 خ</div>
-                <div class="text-xs text-[var(--muted-foreground)]">گەیاندنی خێرا</div>
+                <div class="text-lg sm:text-xl font-extrabold tabular-nums" data-i18n="statDelivery">15–30 خ</div>
+                <div class="text-xs text-[var(--muted-foreground)]" data-i18n="statDeliverySub">گەیاندنی خێرا</div>
               </div>
             </div>
           </div>
@@ -199,28 +211,28 @@
             <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)]/90 p-5 space-y-4">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <div class="text-xs font-semibold text-[#16a34a] mb-1">پڕفرۆشترین پاکێج</div>
+                  <div class="text-xs font-semibold text-[#16a34a] mb-1" data-i18n="heroBestSeller">پڕفرۆشترین پاکێج</div>
                   <h2 class="text-lg font-bold" dir="ltr">Xbox Game Pass Ultimate</h2>
-                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5">زیاتر لە 400 یاری + ئۆنلاین + EA Play</p>
+                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5" data-i18n="heroGpuSub">زیاتر لە 400 یاری + ئۆنلاین + EA Play</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg xbox-soft-bg text-xs font-bold text-[#16a34a] shrink-0">داشکاندنی تایبەت</span>
+                <span class="px-2.5 py-1 rounded-lg xbox-soft-bg text-xs font-bold text-[#16a34a] shrink-0" data-i18n="specialDiscount">داشکاندنی تایبەت</span>
               </div>
 
               <div class="grid grid-cols-3 gap-2" id="heroDurationPicker">
-                <button type="button" onclick="selectHeroDuration(1)" data-dur="1" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer">1 مانگ</button>
-                <button type="button" onclick="selectHeroDuration(3)" data-dur="3" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer">3 مانگ</button>
-                <button type="button" onclick="selectHeroDuration(12)" data-dur="12" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer">12 مانگ</button>
+                <button type="button" onclick="selectHeroDuration(1)" data-dur="1" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer" data-i18n="m1">1 مانگ</button>
+                <button type="button" onclick="selectHeroDuration(3)" data-dur="3" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer" data-i18n="m3">3 مانگ</button>
+                <button type="button" onclick="selectHeroDuration(12)" data-dur="12" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer" data-i18n="m12">12 مانگ</button>
               </div>
 
               <div class="flex items-end justify-between gap-2 pt-1">
                 <div>
-                  <div class="text-xs text-[var(--muted-foreground)]">نرخی تایبەتی فرۆشگا (هۆم):</div>
+                  <div class="text-xs text-[var(--muted-foreground)]" data-i18n="heroPriceLabel">نرخی تایبەتی فرۆشگا (هۆم):</div>
                   <div class="flex items-baseline gap-2">
                     <span id="heroGpuPrice" class="text-2xl font-extrabold tabular-nums">12,000 د.ع</span>
                     <span id="heroGpuOld" class="text-xs text-[var(--muted-foreground)] line-through tabular-nums">26,000 د.ع</span>
                   </div>
                 </div>
-                <button type="button" onclick="buyHeroGpu()" class="xbox-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer shrink-0">
+                <button type="button" onclick="buyHeroGpu()" class="xbox-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer shrink-0" data-i18n="addToCart">
                   زیادکردن بۆ سەبەتە
                 </button>
               </div>
@@ -241,24 +253,24 @@
       <div id="catalogAnchor" class="space-y-3 scroll-mt-20">
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="relative flex-1 min-w-0">
-            <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input id="searchInput" type="search" oninput="renderCatalog()" placeholder="گەڕان بەدوای یاری، FC 25، GTA، گەیم پاس..."
-              class="w-full h-11 pr-10 pl-4 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+            <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="searchInput" type="search" oninput="renderCatalog()" data-i18n-placeholder="searchPh" placeholder="گەڕان بەدوای یاری، FC 25، GTA، گەیم پاس..."
+              class="w-full h-11 ps-10 pe-4 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
           </div>
           <div class="flex gap-2">
-            <select id="consoleFilter" onchange="renderCatalog()" aria-label="کۆنسۆڵ"
+            <select id="consoleFilter" onchange="renderCatalog()" aria-label="Console"
               class="h-11 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm flex-1 sm:flex-none">
-              <option value="all">هەموو ئامێرەکان</option>
+              <option value="all" data-i18n="allConsoles">هەموو ئامێرەکان</option>
               <option value="Series X|S">Xbox Series X|S</option>
               <option value="Xbox One">Xbox One</option>
               <option value="PC + Xbox">PC + Xbox</option>
             </select>
-            <select id="sortFilter" onchange="renderCatalog()" aria-label="ڕیزکردن"
+            <select id="sortFilter" onchange="renderCatalog()" aria-label="Sort"
               class="h-11 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm flex-1 sm:flex-none">
-              <option value="popular">بەناوبانگترین</option>
-              <option value="price-asc">هەرزانترین بۆ گرانترین</option>
-              <option value="price-desc">گرانترین بۆ هەرزانترین</option>
-              <option value="discount">زۆرترین داشکاندن</option>
+              <option value="popular" data-i18n="sortPopular">بەناوبانگترین</option>
+              <option value="price-asc" data-i18n="sortAsc">هەرزانترین بۆ گرانترین</option>
+              <option value="price-desc" data-i18n="sortDesc">گرانترین بۆ هەرزانترین</option>
+              <option value="discount" data-i18n="sortDiscount">زۆرترین داشکاندن</option>
             </select>
           </div>
         </div>
@@ -269,14 +281,14 @@
 
       <!-- Wishlist Banner when active -->
       <div id="wishlistActiveBar" class="hidden flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm">
-        <span>پیشاندانی تەنها یارییە دڵخوازەکانت</span>
-        <button type="button" onclick="toggleWishlistView()" class="text-[#16a34a] font-semibold hover:underline cursor-pointer">گەڕانەوە بۆ هەمووی</button>
+        <span data-i18n="wishlistBar">پیشاندانی تەنها یارییە دڵخوازەکانت</span>
+        <button type="button" onclick="toggleWishlistView()" class="text-[#16a34a] font-semibold hover:underline cursor-pointer" data-i18n="backToAll">گەڕانەوە بۆ هەمووی</button>
       </div>
 
       <!-- Results Count -->
       <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
         <span id="catalogCountText">پیشاندانی یارییەکان...</span>
-        <button type="button" onclick="resetFilters()" id="resetFiltersBtn" class="hidden text-[#16a34a] font-semibold hover:underline cursor-pointer">سڕینەوەی فلتەرەکان</button>
+        <button type="button" onclick="resetFilters()" id="resetFiltersBtn" class="hidden text-[#16a34a] font-semibold hover:underline cursor-pointer" data-i18n="clearFilters">سڕینەوەی فلتەرەکان</button>
       </div>
 
       <!-- Games Grid -->
@@ -284,9 +296,9 @@
 
       <!-- Empty State -->
       <div id="emptyCatalog" class="hidden text-center py-14 px-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-3">
-        <div class="text-lg font-bold">هیچ یارییەک نەدۆزرایەوە</div>
-        <p class="text-sm text-[var(--muted-foreground)]">تکایە وشەیەکی تر بنووسە یان فلتەرەکان پاک بکەوە.</p>
-        <button type="button" onclick="resetFilters()" class="xbox-btn px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">پیشاندانی هەموو یارییەکان</button>
+        <div class="text-lg font-bold" data-i18n="noGamesTitle">هیچ یارییەک نەدۆزرایەوە</div>
+        <p class="text-sm text-[var(--muted-foreground)]" data-i18n="noGamesDesc">تکایە وشەیەکی تر بنووسە یان فلتەرەکان پاک بکەوە.</p>
+        <button type="button" onclick="resetFilters()" class="xbox-btn px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer" data-i18n="showAllGames">پیشاندانی هەموو یارییەکان</button>
       </div>
 
       <!-- Why Buy From Muhamad Ahmad -->
@@ -295,29 +307,29 @@
           <div class="w-9 h-9 rounded-xl xbox-soft-bg flex items-center justify-center text-[#16a34a]">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </div>
-          <h3 class="font-bold text-sm">٧ ساڵ متمانەی فەیسبووک</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">سەدان فیدباکی ڕاستەقینە و ئەزموونی بەردەوام لە بواری Xbox دا.</p>
+          <h3 class="font-bold text-sm" data-i18n="why1Title">٧ ساڵ متمانەی فەیسبووک</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="why1Desc">سەدان فیدباکی ڕاستەقینە و ئەزموونی بەردەوام لە بواری Xbox دا.</p>
         </div>
         <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-1.5">
           <div class="w-9 h-9 rounded-xl xbox-soft-bg flex items-center justify-center text-[#16a34a]">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           </div>
-          <h3 class="font-bold text-sm">گەیاندن لە ١٥ بۆ ٣٠ خولەک</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">دوای ناردنی پسولەی پارەدان، ڕاستەوخۆ کۆد یان ئەکاونتت پێدەگات.</p>
+          <h3 class="font-bold text-sm" data-i18n="why2Title">گەیاندن لە ١٥ بۆ ٣٠ خولەک</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="why2Desc">دوای ناردنی پسولەی پارەدان، ڕاستەوخۆ کۆد یان ئەکاونتت پێدەگات.</p>
         </div>
         <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-1.5">
           <div class="w-9 h-9 rounded-xl xbox-soft-bg flex items-center justify-center text-[#16a34a]">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           </div>
-          <h3 class="font-bold text-sm">نرخەکان بە دیناری عێراقی</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">بێ سەرئێشەی دۆلار — نرخی ڕوون و هەرزانتر لە بازاڕ بۆ خەڵکی کوردستان.</p>
+          <h3 class="font-bold text-sm" data-i18n="why3Title">نرخەکان بە دیناری عێراقی</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="why3Desc">بێ سەرئێشەی دۆلار — نرخی ڕوون و هەرزانتر لە بازاڕ بۆ خەڵکی کوردستان.</p>
         </div>
         <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-1.5">
           <div class="w-9 h-9 rounded-xl xbox-soft-bg flex items-center justify-center text-[#16a34a]">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <h3 class="font-bold text-sm">پاڵپشتی تەواو تا چالاککردن</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">هەنگاو بە هەنگاو لە واتسئەپ و مەسنجەر لەگەڵتین تا یارییەکە دادەبەزێت.</p>
+          <h3 class="font-bold text-sm" data-i18n="why4Title">پاڵپشتی تەواو تا چالاککردن</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed" data-i18n="why4Desc">هەنگاو بە هەنگاو لە واتسئەپ و مەسنجەر لەگەڵتین تا یارییەکە دادەبەزێت.</p>
         </div>
       </section>
 
@@ -325,8 +337,8 @@
       <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 class="text-lg font-bold">پرسیارە باوەکان</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">وەڵامی ئەو پرسیارانەی زۆرترین جار لە فەیسبووک دەکرێن</p>
+            <h2 class="text-lg font-bold" data-i18n="faqTitle">پرسیارە باوەکان</h2>
+            <p class="text-xs text-[var(--muted-foreground)]" data-i18n="faqSub">وەڵامی ئەو پرسیارانەی زۆرترین جار لە فەیسبووک دەکرێن</p>
           </div>
         </div>
         <div id="faqList" class="divide-y divide-[var(--border)]"></div>
@@ -338,32 +350,32 @@
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-7 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div class="space-y-1.5">
-            <h1 class="text-2xl sm:text-3xl font-extrabold">پاکێجەکانی Xbox Game Pass</h1>
-            <p class="text-sm text-[var(--muted-foreground)] max-w-2xl">
+            <h1 class="text-2xl sm:text-3xl font-extrabold" data-i18n="gpTitle">پاکێجەکانی Xbox Game Pass</h1>
+            <p class="text-sm text-[var(--muted-foreground)] max-w-2xl" data-i18n="gpDesc">
               ماوەی بەشداریکردن و جۆری ئەکتیڤکردن هەڵبژێرە. نرخەکان بە دیناری عێراقی (د.ع) و بە گەرەنتی تەواوی ماوەکەیە.
             </p>
           </div>
           <!-- Duration Switch -->
           <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1 self-start shrink-0" id="gpDurationBar">
-            <button type="button" onclick="setGpDuration(1)" data-dur="1" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">1 مانگ</button>
-            <button type="button" onclick="setGpDuration(3)" data-dur="3" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">3 مانگ</button>
-            <button type="button" onclick="setGpDuration(6)" data-dur="6" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">6 مانگ</button>
-            <button type="button" onclick="setGpDuration(12)" data-dur="12" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">12 مانگ</button>
+            <button type="button" onclick="setGpDuration(1)" data-dur="1" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" data-i18n="m1">1 مانگ</button>
+            <button type="button" onclick="setGpDuration(3)" data-dur="3" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" data-i18n="m3">3 مانگ</button>
+            <button type="button" onclick="setGpDuration(6)" data-dur="6" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" data-i18n="m6">6 مانگ</button>
+            <button type="button" onclick="setGpDuration(12)" data-dur="12" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" data-i18n="m12">12 مانگ</button>
           </div>
         </div>
         <!-- Tier Explanation -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-xs">
           <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-bold text-[var(--foreground)] mb-0.5">ئەکاونتی هۆم (هەرزانترین)</div>
-            <div class="text-[var(--muted-foreground)]">یارییەکان لەسەر ئەکاونتی سەرەکی خۆت دەکەیتەوە بە تەواوی گەرەنتی.</div>
+            <div class="font-bold text-[var(--foreground)] mb-0.5" data-i18n="tierHomeTitle">ئەکاونتی هۆم (هەرزانترین)</div>
+            <div class="text-[var(--muted-foreground)]" data-i18n="tierHomeDesc">یارییەکان لەسەر ئەکاونتی سەرەکی خۆت دەکەیتەوە بە تەواوی گەرەنتی.</div>
           </div>
           <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-bold text-[var(--foreground)] mb-0.5">ئەکاونتی تایبەت (بە ئیمەیڵی خۆت)</div>
-            <div class="text-[var(--muted-foreground)]">ڕاستەوخۆ لەسەر ئەکاونتی خۆت چالاک دەکرێت بە تەواوی کۆنترۆڵەوە.</div>
+            <div class="font-bold text-[var(--foreground)] mb-0.5" data-i18n="tierPrivateTitle">ئەکاونتی تایبەت (بە ئیمەیڵی خۆت)</div>
+            <div class="text-[var(--muted-foreground)]" data-i18n="tierPrivateDesc">ڕاستەوخۆ لەسەر ئەکاونتی خۆت چالاک دەکرێت بە تەواوی کۆنترۆڵەوە.</div>
           </div>
           <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-bold text-[var(--foreground)] mb-0.5">کۆدی ڕەسمی (Redeem Code)</div>
-            <div class="text-[var(--muted-foreground)]">کۆدی ٢٥ پیتی فەرمی مایکرۆسۆفت بۆ خۆت چالاککردن.</div>
+            <div class="font-bold text-[var(--foreground)] mb-0.5" data-i18n="tierCodeTitle">کۆدی ڕەسمی (Redeem Code)</div>
+            <div class="text-[var(--muted-foreground)]" data-i18n="tierCodeDesc">کۆدی ٢٥ پیتی فەرمی مایکرۆسۆفت بۆ خۆت چالاککردن.</div>
           </div>
         </div>
       </div>
@@ -374,8 +386,8 @@
     <!-- ==================== VIEW: GIFT CARDS ==================== -->
     <section id="view-giftcards" class="hidden space-y-5 animate-in">
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-1.5">
-        <h1 class="text-2xl font-extrabold">گیفت کارتی Xbox (ڕیجنی ئەمریکی / تورکی / بەریتانی)</h1>
-        <p class="text-sm text-[var(--muted-foreground)]">
+        <h1 class="text-2xl font-extrabold" data-i18n="gcTitle">گیفت کارتی Xbox (ڕیجنی ئەمریکی / تورکی / بەریتانی)</h1>
+        <p class="text-sm text-[var(--muted-foreground)]" data-i18n="gcDesc">
           کۆدی فەرمی و ئۆرجیناڵ بۆ کڕینی یاری، پاکێج، و V-Bucks یان FC Points ڕاستەوخۆ لە ستۆری ئێکس بۆکس.
         </p>
       </div>
@@ -386,35 +398,48 @@
     <section id="view-orders" class="hidden space-y-5 animate-in">
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
-          <h1 class="text-2xl font-extrabold">داواکارییەکانم</h1>
-          <p class="text-sm text-[var(--muted-foreground)]">دۆخی داواکارییەکەت بزانە یان کۆدەکەت بنێرە بۆ واتسئەپ</p>
+          <h1 class="text-2xl font-extrabold" data-i18n="ordersTitle">داواکارییەکانم</h1>
+          <p class="text-sm text-[var(--muted-foreground)]" data-i18n="ordersDesc">دۆخی داواکارییەکەت بزانە یان کۆدەکەت بنێرە بۆ واتسئەپ</p>
         </div>
         <div class="flex gap-2 w-full sm:w-auto">
-          <input id="orderSearchInput" type="search" oninput="renderOrders()" placeholder="گەڕان بە کۆد (نموونە: MA-1001)"
+          <input id="orderSearchInput" type="search" oninput="renderOrders()" data-i18n-placeholder="ordersSearchPh" placeholder="گەڕان بە کۆد (نموونە: MA-1001)"
             class="h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm flex-1 sm:w-64" />
         </div>
       </div>
 
       <div id="ordersList" class="space-y-3"></div>
       <div id="emptyOrders" class="hidden text-center py-12 px-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-3">
-        <div class="font-bold text-lg">هێشتا هیچ داواکارییەکت نییە</div>
-        <p class="text-sm text-[var(--muted-foreground)]">یارییەک هەڵبژێرە و زیادی بکە بۆ سەبەتە بۆ ئەوەی داواکاری تۆمار بکەیت.</p>
-        <button type="button" onclick="navigate('store')" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">گەڕانەوە بۆ فرۆشگا</button>
+        <div class="font-bold text-lg" data-i18n="emptyOrdersTitle">هێشتا هیچ داواکارییەکت نییە</div>
+        <p class="text-sm text-[var(--muted-foreground)]" data-i18n="emptyOrdersDesc">یارییەک هەڵبژێرە و زیادی بکە بۆ سەبەتە بۆ ئەوەی داواکاری تۆمار بکەیت.</p>
+        <button type="button" onclick="navigate('store')" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer" data-i18n="backToStore">گەڕانەوە بۆ فرۆشگا</button>
       </div>
     </section>
 
     <!-- ==================== VIEW: SELLER ADMIN PANEL ==================== -->
     <section id="view-admin" class="hidden space-y-6 animate-in">
+      <!-- Admin Auth Gate (Setup / Sign-In) -->
+      <div id="adminAuthGate" class="hidden max-w-lg mx-auto"></div>
+
+      <!-- Authenticated Admin Content -->
+      <div id="adminPanelContent" class="hidden space-y-6">
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <h1 class="text-2xl font-extrabold">پانێڵی بەڕێوەبردنی فرۆشگا</h1>
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-2xl font-extrabold" data-i18n="adminTitle">پانێڵی بەڕێوەبردنی فرۆشگا</h1>
+            <span id="adminSessionBadge" class="px-2.5 py-0.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold"></span>
+          </div>
           <p class="text-sm text-[var(--muted-foreground)]">
-            تایبەت بە <span class="font-semibold text-[var(--foreground)]" id="adminOwnerLabel">Muhamad Ahmad</span> — زیادکردنی یاری، گۆڕینی نرخ بە دینار، بینینی داواکاری و ڕێکخستنی واتسئەپ و FIB.
+            <span data-i18n="adminOwnerPrefix">تایبەت بە</span> <span class="font-semibold text-[var(--foreground)]" id="adminOwnerLabel">Muhamad Ahmad</span> — <span data-i18n="adminOwnerSub">زیادکردنی یاری، گۆڕینی نرخ، بەڕێوەبردنی تیم (٤+ کارمەند) و داواکارییەکان.</span>
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="exportBackup()" class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">پاشەکەوتکردن (JSON)</button>
-          <button type="button" onclick="resetDemoData()" class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-rose-500 text-xs font-semibold cursor-pointer">گەڕانەوەی داتای بنەڕەتی</button>
+          <button type="button" onclick="exportBackup()" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-semibold cursor-pointer" data-i18n="exportBtn">پاشەکەوت (JSON)</button>
+          <label class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">
+            <span data-i18n="importBtn">هاوردە (JSON)</span>
+            <input type="file" accept="application/json,.json" class="hidden" onchange="importBackup(this)" />
+          </label>
+          <button id="adminResetBtn" type="button" onclick="resetDemoData()" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-rose-500 text-xs font-semibold cursor-pointer" data-i18n="resetBtn">داتای بنەڕەتی</button>
+          <button type="button" onclick="adminSignOut()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-600 hover:bg-rose-500/25 text-xs font-bold cursor-pointer" data-i18n="adminLogout">چوونەدەرەوە</button>
         </div>
       </div>
 
@@ -423,9 +448,10 @@
 
       <!-- Admin Sub-Tabs -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap">
-        <button type="button" onclick="setAdminTab('orders')" data-admintab="orders" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer">داواکارییەکان</button>
-        <button type="button" onclick="setAdminTab('products')" data-admintab="products" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer">یارییەکان و نرخ</button>
-        <button type="button" onclick="setAdminTab('settings')" data-admintab="settings" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer">ڕێکخستنی فرۆشگا</button>
+        <button type="button" onclick="setAdminTab('products')" data-admintab="products" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabProducts">یارییەکان و نرخ</button>
+        <button type="button" onclick="setAdminTab('orders')" data-admintab="orders" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabOrders">داواکارییەکان</button>
+        <button type="button" onclick="setAdminTab('admins')" data-admintab="admins" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabAdmins">ئەدمینەکان (تیم)</button>
+        <button type="button" onclick="setAdminTab('settings')" data-admintab="settings" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabSettings">ڕێکخستنی فرۆشگا</button>
       </div>
 
       <!-- Admin: Orders -->
@@ -435,27 +461,27 @@
       <div id="admin-tab-products" class="hidden space-y-5">
         <form id="addProductForm" onsubmit="handleAddProduct(event)" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-bold">زیادکردنی یاری یان بەرهەمی نوێ</h2>
-            <span class="text-xs text-[var(--muted-foreground)]">وێنە دابنێ + ماوەی داشکاندن دیاری بکە (بۆ نموونە ٢ یان ٧ ڕۆژ)</span>
+            <h2 class="text-base font-bold" data-i18n="addProdTitle">زیادکردنی یاری یان بەرهەمی نوێ</h2>
+            <span class="text-xs text-[var(--muted-foreground)]" data-i18n="addProdSub">وێنە دابنێ + ماوەی داشکاندن دیاری بکە (بۆ نموونە ٢ یان ٧ ڕۆژ)</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <label class="block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium">ناوی یاری (بە ئینگلیزی)</span>
-              <input id="newProdName" required placeholder="نموونە: Battlefield 6 / Halo Infinite"
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdNameLabel">ناوی یاری (بە ئینگلیزی)</span>
+              <input id="newProdName" required dir="ltr" placeholder="Battlefield 6 / Halo Infinite"
                 class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium">جۆر / پۆل</span>
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdCatLabel">جۆر / پۆل</span>
               <select id="newProdCategory" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm">
-                <option value="shooter">شووتەر</option>
-                <option value="action">ئاکشن و سەرکێشی</option>
-                <option value="sports">وەرزشی</option>
-                <option value="racing">پێشبڕکێ</option>
-                <option value="giftcard">گیفت کارت</option>
+                <option value="shooter" data-i18n="catShooter">شووتەر</option>
+                <option value="action" data-i18n="catAction">ئاکشن و سەرکێشی</option>
+                <option value="sports" data-i18n="catSports">وەرزشی</option>
+                <option value="racing" data-i18n="catRacing">پێشبڕکێ</option>
+                <option value="giftcard" data-i18n="catGiftcard">گیفت کارت</option>
               </select>
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium">ئامێر / کۆنسۆڵ</span>
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdConsoleLabel">ئامێر / کۆنسۆڵ</span>
               <select id="newProdConsole" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm">
                 <option value="Series X|S">Xbox Series X|S</option>
                 <option value="Xbox One">Xbox One</option>
@@ -463,59 +489,64 @@
               </select>
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium">نرخی ئاسایی (دوای تەواوبوونی داشکاندن - د.ع)</span>
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdOldPriceLabel">نرخی ئاسایی (بەرز - د.ع)</span>
               <input id="newProdOldPrice" type="number" min="1000" step="500" required value="75000"
                 class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm tabular-nums" />
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium">نرخی داشکاندن / ئۆفەر (د.ع)</span>
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdPriceLabel">نرخی داشکاندن / ئۆفەر (د.ع)</span>
               <input id="newProdPrice" type="number" min="1000" step="500" required value="25000"
                 class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm tabular-nums" />
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium">ماوەی داشکاندن</span>
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdDurLabel">ماوەی داشکاندن</span>
               <select id="newProdSaleDuration" onchange="toggleCustomDate('newProdCustomDateWrap', this.value)"
                 class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm">
-                <option value="2">داشکاندن بۆ ٢ ڕۆژ (Flash Sale)</option>
-                <option value="7">داشکاندن بۆ ٧ ڕۆژ (هەفتانە)</option>
-                <option value="14">داشکاندن بۆ ١٤ ڕۆژ</option>
-                <option value="forever">داشکاندنی بەردەوام (تا خۆت دەیگۆڕیت)</option>
-                <option value="custom">دیاریکردنی بەروار و کاتژمێر</option>
-                <option value="none">بێ داشکاندن (نرخی ئاسایی)</option>
+                <option value="2" data-i18n="dur2">داشکاندن بۆ ٢ ڕۆژ (Flash Sale)</option>
+                <option value="7" data-i18n="dur7">داشکاندن بۆ ٧ ڕۆژ (هەفتانە)</option>
+                <option value="14" data-i18n="dur14">داشکاندن بۆ ١٤ ڕۆژ</option>
+                <option value="forever" data-i18n="durForever">داشکاندنی بەردەوام (تا خۆت دەیگۆڕیت)</option>
+                <option value="custom" data-i18n="durCustom">دیاریکردنی بەروار و کاتژمێر</option>
+                <option value="none" data-i18n="durNone">بێ داشکاندن (نرخی ئاسایی)</option>
               </select>
             </label>
             <label id="newProdCustomDateWrap" class="hidden block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium">کاتی تەواوبوونی داشکاندن</span>
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdEndLabel">کاتی تەواوبوونی داشکاندن</span>
               <input id="newProdCustomDate" type="datetime-local"
                 class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
             </label>
-            <label class="block space-y-1 text-xs sm:col-span-2">
-              <span class="text-[var(--muted-foreground)] font-medium">وەسفی کورت (کوردی)</span>
-              <input id="newProdDesc" placeholder="بە گەرەنتی تەواو و گەیاندنی خێرا..."
+            <label class="block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdDescLabel">وەسفی کورت (کوردی)</span>
+              <input id="newProdDesc" data-i18n-placeholder="newProdDescPh" placeholder="بە گەرەنتی تەواو و گەیاندنی خێرا..."
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdDescEnLabel">وەسفی ئینگلیزی (ئارەزوومەندانە)</span>
+              <input id="newProdDescEn" dir="ltr" placeholder="Full warranty & fast delivery..."
                 class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
             </label>
           </div>
 
           <!-- Image Picker -->
           <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-            <div class="md:col-span-3 aspect-[16/10] rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] flex items-center justify-center text-xs text-[var(--muted-foreground)]" id="newProdImagePreview">
+            <div class="md:col-span-3 aspect-[16/10] rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] flex items-center justify-center text-xs text-[var(--muted-foreground)]" id="newProdImagePreview" data-i18n="imgPreview">
               پێشبینینی وێنە
             </div>
             <div class="md:col-span-9 space-y-2">
               <div class="flex flex-wrap gap-2">
                 <label class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
-                  📷 هەڵبژاردنی وێنە لە مۆبایل/کۆمپیوتەر
+                  <span data-i18n="pickImageBtn">📷 هەڵبژاردنی وێنە لە مۆبایل/کۆمپیوتەر</span>
                   <input id="newProdImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'new')" />
                 </label>
-                <button type="button" onclick="autoPickCover('new')" class="px-3 py-2 rounded-xl xbox-soft-bg text-[#16a34a] text-xs font-bold hover:opacity-85 cursor-pointer">
+                <button type="button" onclick="autoPickCover('new')" class="px-3 py-2 rounded-xl xbox-soft-bg text-[#16a34a] text-xs font-bold hover:opacity-85 cursor-pointer" data-i18n="autoCoverBtn">
                   ✨ هەڵبژاردنی وێنەی خۆکار بەپێی ناو
                 </button>
-                <button type="button" onclick="clearPickedImage('new')" class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold text-rose-500 cursor-pointer">
+                <button type="button" onclick="clearPickedImage('new')" class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold text-rose-500 cursor-pointer" data-i18n="del">
                   سڕینەوە
                 </button>
               </div>
               <input id="newProdImageUrl" type="url" dir="ltr" oninput="handleImageUrlInput('new', this.value)"
-                placeholder="یان لینکی وێنە (URL) دابنێ: https://..."
+                data-i18n-placeholder="imgUrlPh" placeholder="یان لینکی وێنە (URL) دابنێ: https://..."
                 class="w-full h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-xs" />
             </div>
           </div>
@@ -523,64 +554,77 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
               <input id="newProdHot" type="checkbox" class="accent-[#107C10] w-4 h-4" />
-              وەک ئۆفەری گەرم (Hot Deal) نیشان بدرێت
+              <span data-i18n="hotDealCheck">وەک ئۆفەری گەرم (Hot Deal) نیشان بدرێت</span>
             </label>
-            <button type="submit" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">+ زیادکردن بۆ فرۆشگا</button>
+            <button type="submit" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer" data-i18n="addProdSubmit">+ زیادکردن بۆ فرۆشگا</button>
           </div>
         </form>
 
+        <!-- Admin Products Search + Table -->
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+          <div class="p-3.5 border-b border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-sm font-bold" data-i18n="prodListTitle">لیستی یارییەکان و دەستکاری نرخ</h3>
+            <input id="adminProdSearch" type="search" oninput="renderAdminProductsTable()" data-i18n-placeholder="adminSearchPh" placeholder="گەڕان بەناوی یاری بۆ گۆڕینی نرخ..."
+              class="h-9 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-xs sm:w-64" />
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-start">
               <thead class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)] bg-[var(--background)]/60">
                 <tr>
-                  <th class="p-3 text-start font-semibold">بەرهەم</th>
-                  <th class="p-3 text-start font-semibold">نرخی ئاسایی (بەرز)</th>
-                  <th class="p-3 text-start font-semibold">نرخی داشکاندن</th>
-                  <th class="p-3 text-start font-semibold">داشکاندن / کات</th>
-                  <th class="p-3 text-start font-semibold">دۆخ</th>
-                  <th class="p-3 text-start font-semibold">کردار</th>
+                  <th class="p-3 text-start font-semibold" data-i18n="thProduct">بەرهەم</th>
+                  <th class="p-3 text-start font-semibold" data-i18n="thOldPrice">نرخی ئاسایی (بەرز)</th>
+                  <th class="p-3 text-start font-semibold" data-i18n="thSalePrice">نرخی داشکاندن</th>
+                  <th class="p-3 text-start font-semibold" data-i18n="thSaleTimer">داشکاندن / کات</th>
+                  <th class="p-3 text-start font-semibold" data-i18n="thStatus">دۆخ</th>
+                  <th class="p-3 text-start font-semibold" data-i18n="thActions">کردار</th>
                 </tr>
               </thead>
               <tbody id="adminProductsBody" class="divide-y divide-[var(--border)]"></tbody>
             </table>
           </div>
         </div>
+
+        <!-- Game Pass Prices Editor -->
+        <div id="adminGamePassEditor" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4"></div>
       </div>
+
+      <!-- Admin: Team / Admins Management -->
+      <div id="admin-tab-admins" class="hidden space-y-5"></div>
 
       <!-- Admin: Settings -->
       <form id="storeSettingsForm" onsubmit="handleSaveSettings(event)" class="hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
-        <h2 class="text-base font-bold">ڕێکخستنی زانیارییەکانی فرۆشگا</h2>
+        <h2 class="text-base font-bold" data-i18n="settingsTitle">ڕێکخستنی زانیارییەکانی فرۆشگا</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label class="block space-y-1 text-xs">
-            <span class="text-[var(--muted-foreground)] font-medium">ناوی فرۆشگا</span>
+            <span class="text-[var(--muted-foreground)] font-medium" data-i18n="setStoreNameLbl">ناوی فرۆشگا</span>
             <input id="setStoreName" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" dir="ltr" />
           </label>
           <label class="block space-y-1 text-xs">
-            <span class="text-[var(--muted-foreground)] font-medium">ژمارەی واتسئەپ (بە کۆدی 964)</span>
-            <input id="setWhatsapp" placeholder="964750XXXXXXX" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" dir="ltr" />
+            <span class="text-[var(--muted-foreground)] font-medium" data-i18n="setWaLbl">ژمارەی واتسئەپ (بە کۆدی 964)</span>
+            <input id="setWhatsapp" placeholder="964770XXXXXXX" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" dir="ltr" />
           </label>
           <label class="block space-y-1 text-xs">
-            <span class="text-[var(--muted-foreground)] font-medium">لینکی پەیجی فەیسبووک</span>
+            <span class="text-[var(--muted-foreground)] font-medium" data-i18n="setFbLbl">لینکی پەیجی فەیسبووک</span>
             <input id="setFacebook" placeholder="https://facebook.com/..." class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" dir="ltr" />
           </label>
           <label class="block space-y-1 text-xs">
-            <span class="text-[var(--muted-foreground)] font-medium">کۆدی داشکاندن (5% داشکاندن)</span>
+            <span class="text-[var(--muted-foreground)] font-medium" data-i18n="setPromoLbl">کۆدی داشکاندن (5% داشکاندن)</span>
             <input id="setPromo" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm uppercase" dir="ltr" />
           </label>
           <label class="block space-y-1 text-xs sm:col-span-2">
-            <span class="text-[var(--muted-foreground)] font-medium">نووسینی سەرەوەی شاشە (Banner)</span>
+            <span class="text-[var(--muted-foreground)] font-medium" data-i18n="setBannerLbl">نووسینی سەرەوەی شاشە (Banner)</span>
             <input id="setBanner" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
           </label>
           <label class="block space-y-1 text-xs sm:col-span-2">
-            <span class="text-[var(--muted-foreground)] font-medium">زانیاری پارەدان (FIB / FastPay / ZainCash)</span>
+            <span class="text-[var(--muted-foreground)] font-medium" data-i18n="setPayLbl">زانیاری پارەدان (FIB / FastPay / ZainCash)</span>
             <textarea id="setPaymentInfo" rows="3" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm"></textarea>
           </label>
         </div>
         <div class="flex justify-end">
-          <button type="submit" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">پاشەکەوتکردنی گۆڕانکارییەکان</button>
+          <button type="submit" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer" data-i18n="saveSettingsBtn">پاشەکەوتکردنی گۆڕانکارییەکان</button>
         </div>
       </form>
+      </div> <!-- /adminPanelContent -->
     </section>
 
   </main>
@@ -588,14 +632,14 @@
   <!-- Footer -->
   <footer class="max-w-7xl mx-auto px-4 mt-10 pt-6 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-col sm:flex-row items-center justify-between gap-3">
     <div class="text-center sm:text-start">
-      <strong class="text-[var(--foreground)]" id="footerStoreName" dir="ltr">Muhamad Ahmad</strong> — فرۆشگای یاری ئێکس بۆکس و گەیم پاس • ٧ ساڵ خزمەت لە کوردستان.
+      <strong class="text-[var(--foreground)]" id="footerStoreName" dir="ltr">Muhamad Ahmad</strong> — <span data-i18n="footerTag">فرۆشگای یاری ئێکس بۆکس و گەیم پاس • ٧ ساڵ خزمەت لە کوردستان.</span>
     </div>
     <div class="flex flex-wrap items-center justify-center gap-4">
-      <a id="footerWhatsappLink" href="https://wa.me/9647704741165" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-semibold hover:underline">واتسئەپ</a>
-      <a id="footerFacebookLink" href="https://www.facebook.com/share/1CFqJwNGrY/" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline">فەیسبووک</a>
-      <button type="button" onclick="navigate('gamepass')" class="hover:text-[var(--foreground)] cursor-pointer">گەیم پاس</button>
-      <button type="button" onclick="navigate('orders')" class="hover:text-[var(--foreground)] cursor-pointer">بەدواداچوونی داواکاری</button>
-      <button type="button" onclick="navigate('admin')" class="hover:text-[var(--foreground)] cursor-pointer">پانێڵی خاوەن فرۆشگا</button>
+      <a id="footerWhatsappLink" href="https://wa.me/9647704741165" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-semibold hover:underline" data-i18n="whatsapp">واتسئەپ</a>
+      <a id="footerFacebookLink" href="https://www.facebook.com/share/1CFqJwNGrY/" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline" data-i18n="facebook">فەیسبووک</a>
+      <button type="button" onclick="navigate('gamepass')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="navGamePass">گەیم پاس</button>
+      <button type="button" onclick="navigate('orders')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="trackOrders">بەدواداچوونی داواکاری</button>
+      <button type="button" onclick="navigate('admin')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="ownerPanel">پانێڵی خاوەن فرۆشگا</button>
     </div>
   </footer>
 
@@ -604,34 +648,34 @@
     <div class="grid grid-cols-5 gap-1">
       <button data-mnav="store" onclick="navigate('store')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-        <span>فرۆشگا</span>
+        <span data-i18n="navStore">فرۆشگا</span>
       </button>
       <button data-mnav="gamepass" onclick="navigate('gamepass')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M7 12h4M9 10v4M15.5 11h.01M17.5 13h.01"/></svg>
-        <span>گەیم پاس</span>
+        <span data-i18n="navGamePass">گەیم پاس</span>
       </button>
       <button onclick="openCart()" class="relative flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 text-[var(--muted-foreground)] cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
-        <span>سەبەتە</span>
-        <span id="mobileCartBadge" class="hidden absolute top-0 left-3 min-w-[16px] h-4 px-1 rounded-full xbox-btn text-xs font-bold flex items-center justify-center tabular-nums">0</span>
+        <span data-i18n="cart">سەبەتە</span>
+        <span id="mobileCartBadge" class="hidden absolute top-0 end-3 min-w-[16px] h-4 px-1 rounded-full xbox-btn text-xs font-bold flex items-center justify-center tabular-nums">0</span>
       </button>
       <button data-mnav="orders" onclick="navigate('orders')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
-        <span>داواکاری</span>
+        <span data-i18n="mnavOrders">داواکاری</span>
       </button>
       <button data-mnav="admin" onclick="navigate('admin')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>ئەدمین</span>
+        <span data-i18n="mnavAdmin">ئەدمین</span>
       </button>
     </div>
   </nav>
 
   <!-- ==================== PRODUCT DETAIL MODAL ==================== -->
-  <div id="productModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="productModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div onclick="closeProductModal()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
     <div class="relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl animate-in">
-      <button type="button" onclick="closeProductModal()" aria-label="داخستن"
-        class="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75 cursor-pointer">✕</button>
+      <button type="button" onclick="closeProductModal()" aria-label="Close"
+        class="absolute top-3 end-3 z-10 w-9 h-9 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75 cursor-pointer">✕</button>
       <div id="productModalContent"></div>
     </div>
   </div>
@@ -639,7 +683,7 @@
   <!-- ==================== CART & CHECKOUT DRAWER ==================== -->
   <div id="cartDrawer" class="hidden fixed inset-0 z-50 flex justify-end">
     <div onclick="closeCart()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
-    <aside class="relative w-full max-w-md h-full bg-[var(--card)] border-r border-[var(--border)] shadow-2xl flex flex-col drawer-enter">
+    <aside class="relative w-full max-w-md h-full bg-[var(--card)] border-s border-[var(--border)] shadow-2xl flex flex-col drawer-enter">
       <div class="p-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
         <div>
           <h2 id="cartDrawerTitle" class="font-bold text-base">سەبەتەی کڕین</h2>
@@ -654,7 +698,7 @@
   </div>
 
   <!-- ==================== ORDER CONFIRMATION MODAL ==================== -->
-  <div id="receiptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div id="receiptModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
     <div onclick="closeReceipt()" class="absolute inset-0 bg-black/65 backdrop-blur-xs"></div>
     <div id="receiptContent" class="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 space-y-4 animate-in"></div>
   </div>
@@ -663,8 +707,8 @@
   <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
     <div onclick="closeAuthModal()" class="absolute inset-0 bg-black/65 backdrop-blur-xs"></div>
     <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 sm:p-6 space-y-4 animate-in">
-      <button type="button" onclick="closeAuthModal()" aria-label="داخستن"
-        class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
+      <button type="button" onclick="closeAuthModal()" aria-label="Close"
+        class="absolute top-3.5 end-3.5 w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
       <div id="authModalContent"></div>
     </div>
   </div>
@@ -673,19 +717,19 @@
   <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
     <div onclick="closeProfileModal()" class="absolute inset-0 bg-black/65 backdrop-blur-xs"></div>
     <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 sm:p-6 space-y-4 animate-in">
-      <button type="button" onclick="closeProfileModal()" aria-label="داخستن"
-        class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
+      <button type="button" onclick="closeProfileModal()" aria-label="Close"
+        class="absolute top-3.5 end-3.5 w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
       <div id="profileModalContent"></div>
     </div>
   </div>
 
 
   <!-- ==================== EDIT PRODUCT MODAL ==================== -->
-  <div id="editProductModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div id="editProductModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
     <div onclick="closeEditProductModal()" class="absolute inset-0 bg-black/65 backdrop-blur-xs"></div>
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 sm:p-6 space-y-4 animate-in">
-      <button type="button" onclick="closeEditProductModal()" aria-label="داخستن"
-        class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
+      <button type="button" onclick="closeEditProductModal()" aria-label="Close"
+        class="absolute top-3.5 end-3.5 w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
       <div id="editProductModalContent"></div>
     </div>
   </div>
@@ -701,9 +745,36 @@
         .replace(/'/g, '&#39;');
     }
 
+    function isEn() { return (state && state.lang) === 'en'; }
+    function t(key, vars = {}) {
+      const lang = isEn() ? 'en' : 'ckb';
+      let s = (I18N[lang] && I18N[lang][key]) || (I18N.ckb && I18N.ckb[key]) || key;
+      for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, v);
+      return s;
+    }
     function fmtIQD(n) {
-      const val = Math.round(Number(n) || 0);
-      return val.toLocaleString('en-US') + ' د.ع';
+      const num = Math.round(Number(n) || 0);
+      return `${num.toLocaleString('en-US')} ${isEn() ? 'IQD' : 'د.ع'}`;
+    }
+    function getProductDesc(p) {
+      if (isEn()) return p.descEn || PRODUCT_DESC_EN[p.id] || p.desc || '';
+      return p.desc || p.descEn || '';
+    }
+    function getCatLabel(cat) {
+      return (isEn() ? CATEGORY_LABELS_EN : CATEGORY_LABELS)[cat] || cat;
+    }
+    function getTierMeta(key) {
+      const base = DELIVERY_TIERS[key] || DELIVERY_TIERS.home;
+      if (!isEn()) return base;
+      const enMap = {
+        home: { label: 'Home Account (Cheapest)', note: 'Play on your own account — always guaranteed' },
+        private: { label: 'Private Account (Your Own)', note: 'Dedicated activation with separate email & password' },
+        code: { label: 'Official Redeem Code', note: 'Original 25-character code to redeem in Store' }
+      };
+      return { ...base, ...(enMap[key] || {}) };
+    }
+    function getGpPlans() {
+      return Array.isArray(state.gamePassPlans) && state.gamePassPlans.length ? state.gamePassPlans : GAME_PASS_PLANS;
     }
 
     function discountPct(oldP, newP) {
@@ -1146,6 +1217,375 @@
       }
     ];
 
+
+    // ---------- I18N (KURDISH SORANI & ENGLISH) ----------
+    const PRODUCT_DESC_EN = {
+      bf6: 'The newest Battlefield 6 world war shooter with next-gen cinematic graphics, huge maps, and online multiplayer. Limited-time sale!',
+      fc25: 'Latest football game featuring 5v5 Rush mode and all clubs & players. Full warranty included.',
+      bo6: 'Campaign, multiplayer, and Zombies optimized for Xbox Series X|S and Xbox One.',
+      gta5: 'Next-gen edition with 4K 60 FPS graphics and GTA Online. Best price in Kurdistan.',
+      rdr2: 'One of the greatest story games ever made — Arthur Morgan’s journey with full warranty.',
+      eldenring: 'Game of the Year featuring a massive open world and unforgettable adventure.',
+      forza5: 'Top racing game set in Mexico with over 500 authentic cars.',
+      cyberpunk: 'Complete edition including the Phantom Liberty expansion with stunning visuals.',
+      hogwarts: 'Explore the Wizarding World and Hogwarts Castle with magical quests.',
+      mk1: 'Best fighting game to play locally or online with friends.',
+      tekken8: 'Next-gen Tekken featuring the Heat system and 32+ fighters.',
+      acmirage: 'A classic-style historical Assassin’s Creed adventure set in ancient Baghdad.',
+      minecraft: 'Build your own world and play with family and friends at the best price.',
+      gc10: 'Official $10 US digital code to top up your Xbox account balance.',
+      gc25: 'Official $25 US digital code — instant delivery.',
+      gc50: 'Official $50 US digital code with 100% guarantee.',
+      gc100: 'Official $100 US digital code — great for Deluxe & Ultimate editions.'
+    };
+
+    const CATEGORY_LABELS_EN = {
+      all: 'All',
+      deals: 'Hot Deals',
+      sports: 'Sports',
+      action: 'Action & Adventure',
+      shooter: 'Shooter',
+      racing: 'Racing',
+      giftcard: 'Gift Cards'
+    };
+
+    const FAQ_ITEMS_EN = [
+      { q: 'What is the difference between a Home Account and an Official Code?', a: 'An Official Code is redeemed permanently on your own account near store price. A Home Xbox Account is much cheaper and still lets you play on your main account with achievements and full warranty.' },
+      { q: 'How long does delivery take?', a: 'After sending your payment receipt (FIB / FastPay / ZainCash), orders are usually delivered within 15 to 30 minutes.' },
+      { q: 'Are accounts and Game Pass guaranteed?', a: 'Yes — we have 7 years of experience in Kurdistan. All games and subscriptions come with 100% warranty and full support.' },
+      { q: 'How can I pay in Kurdistan?', a: 'You can pay via FIB, FastPay, ZainCash, AsiaPay, or Qi Card. All prices are clearly listed in Iraqi Dinar (IQD).' },
+      { q: 'What if I need help installing or activating?', a: 'Message us directly on WhatsApp or Facebook Messenger and our team will guide you step by step.' }
+    ];
+
+    const GP_PLAN_EN = {
+      'gp-core': { badge: 'Budget', tagline: 'Online multiplayer plus 25+ curated console games', features: ['Online Multiplayer', '25+ popular games', 'Member discounts', 'Full-period warranty'] },
+      'gp-ultimate': { badge: 'Best Seller', tagline: 'Best value: Console + PC + Online + EA Play', features: ['400+ Xbox & PC games', 'Day-one new releases', 'EA Play included (FC, Battlefield, NFS)', 'Online multiplayer + discounts + full warranty'] },
+      'gp-standard': { badge: 'Popular', tagline: 'Huge console game library at a great price', features: ['Hundreds of Xbox Series X|S & One games', 'Online Multiplayer', 'Full-period warranty', 'Delivery in 15–30 minutes'] }
+    };
+
+    const STATUS_LABELS_EN = {
+      received: 'Received',
+      processing: 'Processing',
+      completed: 'Completed & Sent'
+    };
+
+    const I18N = {
+      ckb: {
+        topExp: '٧ ساڵ ئەزموون لە کوردستان',
+        promoLabel: 'کۆدی داشکاندن:',
+        brandSub: 'ئێکس بۆکس ستۆر • د.ع (IQD)',
+        navStore: 'فرۆشگا',
+        navGamePass: 'گەیم پاس',
+        navGiftCards: 'گیفت کارت',
+        navOrders: 'داواکارییەکانم',
+        navAdmin: 'بەڕێوەبردن',
+        mnavOrders: 'داواکاری',
+        mnavAdmin: 'ئەدمین',
+        cart: 'سەبەتە',
+        signIn: 'چوونەژوورەوە',
+        heroTitle: 'یارییەکانی Xbox و گەیم پاس بە هەرزانترین نرخ لە کوردستان',
+        heroDesc: 'لە فەیسبووکەوە بەرەو ئەپی تایبەتی خۆمان! چیتر پێویست ناکات چاوەڕێی جواب بیت — یارییەکەت هەڵبژێرە، جۆری ئەکاونت یان کۆد دیاری بکە، و ڕاستەوخۆ بە دیناری عێراقی داوای بکە.',
+        heroGpBtn: 'پاکێجەکانی گەیم پاس',
+        heroBrowseBtn: 'سەیرکردنی هەموو یارییەکان',
+        statYears: '7+ ساڵ',
+        statYearsSub: 'ئەزموون و متمانە',
+        statCustomersSub: 'کڕیار لە کوردستان',
+        statDelivery: '15–30 خ',
+        statDeliverySub: 'گەیاندنی خێرا',
+        heroBestSeller: 'پڕفرۆشترین پاکێج',
+        heroGpuSub: 'زیاتر لە 400 یاری + ئۆنلاین + EA Play',
+        specialDiscount: 'داشکاندنی تایبەت',
+        m1: '1 مانگ', m3: '3 مانگ', m6: '6 مانگ', m12: '12 مانگ',
+        heroPriceLabel: 'نرخی تایبەتی فرۆشگا (هۆم):',
+        addToCart: 'زیادکردن بۆ سەبەتە',
+        searchPh: 'گەڕان بەدوای یاری، FC 25، GTA، گەیم پاس...',
+        allConsoles: 'هەموو ئامێرەکان',
+        sortPopular: 'بەناوبانگترین',
+        sortAsc: 'هەرزانترین بۆ گرانترین',
+        sortDesc: 'گرانترین بۆ هەرزانترین',
+        sortDiscount: 'زۆرترین داشکاندن',
+        wishlistBar: 'پیشاندانی تەنها یارییە دڵخوازەکانت',
+        backToAll: 'گەڕانەوە بۆ هەمووی',
+        clearFilters: 'سڕینەوەی فلتەرەکان',
+        noGamesTitle: 'هیچ یارییەک نەدۆزرایەوە',
+        noGamesDesc: 'تکایە وشەیەکی تر بنووسە یان فلتەرەکان پاک بکەوە.',
+        showAllGames: 'پیشاندانی هەموو یارییەکان',
+        why1Title: '٧ ساڵ متمانەی فەیسبووک',
+        why1Desc: 'سەدان فیدباکی ڕاستەقینە و ئەزموونی بەردەوام لە بواری Xbox دا.',
+        why2Title: 'گەیاندن لە ١٥ بۆ ٣٠ خولەک',
+        why2Desc: 'دوای ناردنی پسولەی پارەدان، ڕاستەوخۆ کۆد یان ئەکاونتت پێدەگات.',
+        why3Title: 'نرخەکان بە دیناری عێراقی',
+        why3Desc: 'بێ سەرئێشەی دۆلار — نرخی ڕوون و هەرزانتر لە بازاڕ بۆ خەڵکی کوردستان.',
+        why4Title: 'پاڵپشتی تەواو تا چالاککردن',
+        why4Desc: 'هەنگاو بە هەنگاو لە واتسئەپ و مەسنجەر لەگەڵتین تا یارییەکە دادەبەزێت.',
+        faqTitle: 'پرسیارە باوەکان',
+        faqSub: 'وەڵامی ئەو پرسیارانەی زۆرترین جار لە فەیسبووک دەکرێن',
+        gpTitle: 'پاکێجەکانی Xbox Game Pass',
+        gpDesc: 'ماوەی بەشداریکردن و جۆری ئەکتیڤکردن هەڵبژێرە. نرخەکان بە دیناری عێراقی (د.ع) و بە گەرەنتی تەواوی ماوەکەیە.',
+        tierHomeTitle: 'ئەکاونتی هۆم (هەرزانترین)',
+        tierHomeDesc: 'یارییەکان لەسەر ئەکاونتی سەرەکی خۆت دەکەیتەوە بە تەواوی گەرەنتی.',
+        tierPrivateTitle: 'ئەکاونتی تایبەت (بە ئیمەیڵی خۆت)',
+        tierPrivateDesc: 'ڕاستەوخۆ لەسەر ئەکاونتی خۆت چالاک دەکرێت بە تەواوی کۆنترۆڵەوە.',
+        tierCodeTitle: 'کۆدی ڕەسمی (Redeem Code)',
+        tierCodeDesc: 'کۆدی ٢٥ پیتی فەرمی مایکرۆسۆفت بۆ خۆت چالاککردن.',
+        gcTitle: 'گیفت کارتی Xbox (ڕیجنی ئەمریکی / تورکی / بەریتانی)',
+        gcDesc: 'کۆدی فەرمی و ئۆرجیناڵ بۆ کڕینی یاری، پاکێج، و V-Bucks یان FC Points ڕاستەوخۆ لە ستۆری ئێکس بۆکس.',
+        ordersTitle: 'داواکارییەکانم',
+        ordersDesc: 'دۆخی داواکارییەکەت بزانە یان کۆدەکەت بنێرە بۆ واتسئەپ',
+        ordersSearchPh: 'گەڕان بە کۆد (نموونە: MA-1001)',
+        emptyOrdersTitle: 'هێشتا هیچ داواکارییەکت نییە',
+        emptyOrdersDesc: 'یارییەک هەڵبژێرە و زیادی بکە بۆ سەبەتە بۆ ئەوەی داواکاری تۆمار بکەیت.',
+        backToStore: 'گەڕانەوە بۆ فرۆشگا',
+        footerTag: 'فرۆشگای یاری ئێکس بۆکس و گەیم پاس • ٧ ساڵ خزمەت لە کوردستان.',
+        whatsapp: 'واتسئەپ',
+        facebook: 'فەیسبووک',
+        trackOrders: 'بەدواداچوونی داواکاری',
+        ownerPanel: 'پانێڵی خاوەن فرۆشگا',
+        adminTitle: 'پانێڵی بەڕێوەبردنی فرۆشگا',
+        adminOwnerPrefix: 'تایبەت بە',
+        adminOwnerSub: 'زیادکردنی یاری، گۆڕینی نرخ، بەڕێوەبردنی تیم (٤+ کارمەند) و داواکارییەکان.',
+        exportBtn: 'پاشەکەوت (JSON)',
+        importBtn: 'هاوردە (JSON)',
+        resetBtn: 'داتای بنەڕەتی',
+        adminLogout: 'چوونەدەرەوە',
+        tabProducts: 'یارییەکان و نرخ',
+        tabOrders: 'داواکارییەکان',
+        tabAdmins: 'ئەدمینەکان (تیم)',
+        tabSettings: 'ڕێکخستنی فرۆشگا',
+        addProdTitle: 'زیادکردنی یاری یان بەرهەمی نوێ',
+        addProdSub: 'وێنە دابنێ + ماوەی داشکاندن دیاری بکە (بۆ نموونە ٢ یان ٧ ڕۆژ)',
+        newProdDescLabel: 'وەسفی کورت (کوردی)',
+        newProdDescPh: 'بە گەرەنتی تەواو و گەیاندنی خێرا...',
+        newProdDescEnLabel: 'وەسفی ئینگلیزی (ئارەزوومەندانە)',
+        prodListTitle: 'لیستی یارییەکان و دەستکاری نرخ',
+        adminSearchPh: 'گەڕان بەناوی یاری بۆ گۆڕینی نرخ...',
+        thProduct: 'بەرهەم',
+        thOldPrice: 'نرخی ئاسایی (بەرز)',
+        thSalePrice: 'نرخی داشکاندن',
+        thSaleTimer: 'داشکاندن / کات',
+        thStatus: 'دۆخ',
+        thActions: 'کردار',
+        saveSettingsBtn: 'پاشەکەوتکردنی گۆڕانکارییەکان',
+        hotDeal: 'ئۆفەری گەرم',
+        outOfStock: 'نەماوە',
+        regularPrice: 'نرخی ئاسایی',
+        soldOut: 'تەواوبووە',
+        addShort: '+ سەبەتە',
+        buyBtn: 'کڕین',
+        buyNow: 'کڕینی خێرا',
+        finalPrice: 'نرخی کۆتایی',
+        inStock: 'بەردەستە',
+        edit: 'دەستکاری',
+        del: 'سڕینەوە',
+        cancel: 'هەڵوەشاندنەوە',
+        save: 'پاشەکەوتکردن',
+        monthsWord: 'مانگ',
+        discountLabel: 'داشکاندنی',
+        foundCount: '{n} بەرهەم دۆزرایەوە (هەموو نرخەکان بە د.ع)',
+        newProdNameLabel: 'ناوی یاری (بە ئینگلیزی)',
+        newProdCatLabel: 'جۆر / پۆل',
+        newProdConsoleLabel: 'ئامێر / کۆنسۆڵ',
+        newProdOldPriceLabel: 'نرخی ئاسایی (بەرز - د.ع)',
+        newProdPriceLabel: 'نرخی داشکاندن / ئۆفەر (د.ع)',
+        newProdDurLabel: 'ماوەی داشکاندن',
+        newProdEndLabel: 'کاتی تەواوبوونی داشکاندن',
+        catShooter: 'شووتەر',
+        catAction: 'ئاکشن و سەرکێشی',
+        catSports: 'وەرزشی',
+        catRacing: 'پێشبڕکێ',
+        catGiftcard: 'گیفت کارت',
+        dur2: 'داشکاندن بۆ ٢ ڕۆژ (Flash Sale)',
+        dur7: 'داشکاندن بۆ ٧ ڕۆژ (هەفتانە)',
+        dur14: 'داشکاندن بۆ ١٤ ڕۆژ',
+        durForever: 'داشکاندنی بەردەوام (تا خۆت دەیگۆڕیت)',
+        durCustom: 'دیاریکردنی بەروار و کاتژمێر',
+        durNone: 'بێ داشکاندن (نرخی ئاسایی)',
+        pickImageBtn: '📷 هەڵبژاردنی وێنە لە مۆبایل/کۆمپیوتەر',
+        autoCoverBtn: '✨ هەڵبژاردنی وێنەی خۆکار بەپێی ناو',
+        imgPreview: 'پێشبینینی وێنە',
+        imgUrlPh: 'یان لینکی وێنە (URL) دابنێ: https://...',
+        hotDealCheck: 'وەک ئۆفەری گەرم (Hot Deal) نیشان بدرێت',
+        addProdSubmit: '+ زیادکردن بۆ فرۆشگا',
+        settingsTitle: 'ڕێکخستنی زانیارییەکانی فرۆشگا',
+        setStoreNameLbl: 'ناوی فرۆشگا',
+        setWaLbl: 'ژمارەی واتسئەپ (بە کۆدی 964)',
+        setFbLbl: 'لینکی پەیجی فەیسبووک',
+        setPromoLbl: 'کۆدی داشکاندن (5% داشکاندن)',
+        setBannerLbl: 'نووسینی سەرەوەی شاشە (Banner)',
+        setPayLbl: 'زانیاری پارەدان (FIB / FastPay / ZainCash)'
+      },
+      en: {
+        topExp: '7 Years Experience in Kurdistan',
+        promoLabel: 'Promo Code:',
+        brandSub: 'Xbox Store • IQD',
+        navStore: 'Store',
+        navGamePass: 'Game Pass',
+        navGiftCards: 'Gift Cards',
+        navOrders: 'My Orders',
+        navAdmin: 'Admin',
+        mnavOrders: 'Orders',
+        mnavAdmin: 'Admin',
+        cart: 'Cart',
+        signIn: 'Sign In',
+        heroTitle: 'Xbox Games & Game Pass at the Best Prices in Kurdistan',
+        heroDesc: 'Pick your game, choose Home Account, Private Account, or Official Redeem Code, and order directly in Iraqi Dinar (IQD) with fast delivery.',
+        heroGpBtn: 'Game Pass Plans',
+        heroBrowseBtn: 'Browse All Games',
+        statYears: '7+ Years',
+        statYearsSub: 'Trust & Experience',
+        statCustomersSub: 'Customers in Kurdistan',
+        statDelivery: '15–30 min',
+        statDeliverySub: 'Fast Delivery',
+        heroBestSeller: 'Best Seller',
+        heroGpuSub: '400+ games + Online + EA Play',
+        specialDiscount: 'Special Deal',
+        m1: '1 Month', m3: '3 Months', m6: '6 Months', m12: '12 Months',
+        heroPriceLabel: 'Store Special Price (Home):',
+        addToCart: 'Add to Cart',
+        searchPh: 'Search games, FC 25, GTA, Game Pass...',
+        allConsoles: 'All Consoles',
+        sortPopular: 'Most Popular',
+        sortAsc: 'Price: Low to High',
+        sortDesc: 'Price: High to Low',
+        sortDiscount: 'Biggest Discount',
+        wishlistBar: 'Showing your wishlist only',
+        backToAll: 'Show All',
+        clearFilters: 'Clear Filters',
+        noGamesTitle: 'No games found',
+        noGamesDesc: 'Try a different keyword or clear the filters.',
+        showAllGames: 'Show All Games',
+        why1Title: '7 Years of Trusted Service',
+        why1Desc: 'Hundreds of verified reviews and long-term Xbox expertise.',
+        why2Title: '15–30 Minute Delivery',
+        why2Desc: 'Receive your code or account quickly after payment confirmation.',
+        why3Title: 'Clear IQD Pricing',
+        why3Desc: 'No currency guesswork — transparent and competitive prices in Iraqi Dinar.',
+        why4Title: 'Full Activation Support',
+        why4Desc: 'Step-by-step help on WhatsApp & Messenger until your game works.',
+        faqTitle: 'Frequently Asked Questions',
+        faqSub: 'Answers to the most common questions from our customers',
+        gpTitle: 'Xbox Game Pass Plans',
+        gpDesc: 'Select your duration and activation type. Prices are in Iraqi Dinar (IQD) with full-period warranty.',
+        tierHomeTitle: 'Home Account (Cheapest)',
+        tierHomeDesc: 'Play on your main account with full warranty coverage.',
+        tierPrivateTitle: 'Private Account (Your Email)',
+        tierPrivateDesc: 'Activated directly on your own account with full control.',
+        tierCodeTitle: 'Official Redeem Code',
+        tierCodeDesc: 'Official 25-character Microsoft code you redeem yourself.',
+        gcTitle: 'Xbox Gift Cards (US / TR / UK Regions)',
+        gcDesc: 'Official digital codes to buy games, add-ons, V-Bucks, or FC Points directly in the Xbox Store.',
+        ordersTitle: 'My Orders',
+        ordersDesc: 'Track your order status or send your receipt to WhatsApp',
+        ordersSearchPh: 'Search by ID (e.g. MA-1042)',
+        emptyOrdersTitle: 'No orders yet',
+        emptyOrdersDesc: 'Pick a game and add it to your cart to place an order.',
+        backToStore: 'Back to Store',
+        footerTag: 'Xbox Games & Game Pass Store • 7 years serving Kurdistan.',
+        whatsapp: 'WhatsApp',
+        facebook: 'Facebook',
+        trackOrders: 'Track Orders',
+        ownerPanel: 'Admin Panel',
+        adminTitle: 'Store Admin Panel',
+        adminOwnerPrefix: 'Managed by',
+        adminOwnerSub: 'Add new games, edit prices, manage your team (4+ staff), and process orders.',
+        exportBtn: 'Export Backup (JSON)',
+        importBtn: 'Import Backup (JSON)',
+        resetBtn: 'Reset Defaults',
+        adminLogout: 'Log Out',
+        tabProducts: 'Games & Prices',
+        tabOrders: 'Orders',
+        tabAdmins: 'Admins (Team)',
+        tabSettings: 'Store Settings',
+        addProdTitle: 'Add New Game or Product',
+        addProdSub: 'Upload cover image + set sale duration (e.g. 2 or 7 days)',
+        newProdDescLabel: 'Short Description (Kurdish)',
+        newProdDescPh: 'Full warranty & fast delivery...',
+        newProdDescEnLabel: 'English Description (Optional)',
+        prodListTitle: 'Games List & Price Editor',
+        adminSearchPh: 'Search game name to edit price...',
+        thProduct: 'Product',
+        thOldPrice: 'Regular Price',
+        thSalePrice: 'Sale Price',
+        thSaleTimer: 'Sale / Timer',
+        thStatus: 'Status',
+        thActions: 'Actions',
+        saveSettingsBtn: 'Save Store Settings',
+        hotDeal: 'Hot Deal',
+        outOfStock: 'Out of Stock',
+        regularPrice: 'Regular Price',
+        soldOut: 'Sold Out',
+        addShort: '+ Cart',
+        buyBtn: 'Buy',
+        buyNow: 'Buy Now',
+        finalPrice: 'Total Price',
+        inStock: 'In Stock',
+        edit: 'Edit',
+        del: 'Delete',
+        cancel: 'Cancel',
+        save: 'Save Changes',
+        monthsWord: 'months',
+        discountLabel: 'Save',
+        foundCount: '{n} products found (prices in IQD)',
+        newProdNameLabel: 'Game Name (English)',
+        newProdCatLabel: 'Category',
+        newProdConsoleLabel: 'Console / Platform',
+        newProdOldPriceLabel: 'Regular Price (IQD)',
+        newProdPriceLabel: 'Sale / Offer Price (IQD)',
+        newProdDurLabel: 'Sale Duration',
+        newProdEndLabel: 'Sale End Date & Time',
+        catShooter: 'Shooter',
+        catAction: 'Action & Adventure',
+        catSports: 'Sports',
+        catRacing: 'Racing',
+        catGiftcard: 'Gift Cards',
+        dur2: '2-Day Flash Sale',
+        dur7: '7-Day Weekly Sale',
+        dur14: '14-Day Sale',
+        durForever: 'Ongoing Sale (until changed)',
+        durCustom: 'Custom Date & Time',
+        durNone: 'No Sale (Regular Price)',
+        pickImageBtn: '📷 Upload Cover Image',
+        autoCoverBtn: '✨ Auto-pick Cover by Name',
+        imgPreview: 'Image preview',
+        imgUrlPh: 'Or paste image URL: https://...',
+        hotDealCheck: 'Show as Hot Deal badge',
+        addProdSubmit: '+ Add Game to Store',
+        settingsTitle: 'Store Settings',
+        setStoreNameLbl: 'Store Name',
+        setWaLbl: 'WhatsApp Number (with 964)',
+        setFbLbl: 'Facebook Page Link',
+        setPromoLbl: 'Promo Code (5% discount)',
+        setBannerLbl: 'Top Utility Banner Text',
+        setPayLbl: 'Payment Details (FIB / FastPay / ZainCash)'
+      }
+    };
+
+    const ADMIN_PERM_LABELS = {
+      ckb: {
+        editPrices: 'گۆڕینی نرخ و داشکاندن',
+        addProducts: 'دانانی یاری نوێ و دەستکاری',
+        deleteProducts: 'سڕینەوەی یاری',
+        manageOrders: 'بەڕێوەبردنی داواکارییەکان',
+        manageSettings: 'ڕێکخستنی فرۆشگا (واتسئەپ/FIB)',
+        manageAdmins: 'زیادکردن و لابردنی ئەدمین'
+      },
+      en: {
+        editPrices: 'Edit prices & sales',
+        addProducts: 'Add & edit games',
+        deleteProducts: 'Delete games',
+        manageOrders: 'Manage orders',
+        manageSettings: 'Store settings (WA/FIB)',
+        manageAdmins: 'Manage team admins'
+      }
+    };
+
+    const ROLE_PRESETS = {
+      owner: { editPrices: true, addProducts: true, deleteProducts: true, manageOrders: true, manageSettings: true, manageAdmins: true },
+      admin: { editPrices: true, addProducts: true, deleteProducts: true, manageOrders: true, manageSettings: true, manageAdmins: false },
+      editor: { editPrices: true, addProducts: true, deleteProducts: false, manageOrders: true, manageSettings: false, manageAdmins: false },
+      orders: { editPrices: false, addProducts: false, deleteProducts: false, manageOrders: true, manageSettings: false, manageAdmins: false }
+    };
+
     // ---------- STATE ----------
     let state = loadState();
     let currentView = 'store';
@@ -1153,9 +1593,10 @@
     let wishlistOnly = false;
     let heroDuration = 1;
     let gpDuration = 1;
-    let adminTab = 'orders';
+    let adminTab = 'products';
     let checkoutStep = 'cart'; // 'cart' | 'checkout'
     let appliedPromo = false;
+    const ADMIN_SESSION_KEY = 'muhamad_ahmad_admin_session_v1';
 
     function loadState() {
       try {
@@ -1175,25 +1616,81 @@
             saleEndsAt: p.saleEndsAt !== undefined ? p.saleEndsAt : null
           }));
           return {
+            lang: parsed.lang === 'en' ? 'en' : 'ckb',
             settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
             products: prods,
+            gamePassPlans: Array.isArray(parsed.gamePassPlans) && parsed.gamePassPlans.length ? parsed.gamePassPlans : structuredClone(GAME_PASS_PLANS),
             orders: Array.isArray(parsed.orders) ? parsed.orders : structuredClone(DEFAULT_ORDERS),
             cart: Array.isArray(parsed.cart) ? parsed.cart : [],
             wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
             users: Array.isArray(parsed.users) ? parsed.users : [],
-            currentUser: parsed.currentUser || null
+            currentUser: parsed.currentUser || null,
+            admins: Array.isArray(parsed.admins) ? parsed.admins : [],
+            adminLogs: Array.isArray(parsed.adminLogs) ? parsed.adminLogs : []
           };
         }
       } catch {}
       return {
+        lang: 'ckb',
         settings: structuredClone(DEFAULT_SETTINGS),
         products: structuredClone(DEFAULT_PRODUCTS),
+        gamePassPlans: structuredClone(GAME_PASS_PLANS),
         orders: structuredClone(DEFAULT_ORDERS),
         cart: [],
         wishlist: [],
         users: [],
-        currentUser: null
+        currentUser: null,
+        admins: [],
+        adminLogs: []
       };
+    }
+
+    function getCurrentAdmin() {
+      try {
+        const id = sessionStorage.getItem(ADMIN_SESSION_KEY) || localStorage.getItem(ADMIN_SESSION_KEY);
+        if (!id) return null;
+        return state.admins.find(x => x.id === id && x.active !== false) || null;
+      } catch { return null; }
+    }
+    function setCurrentAdminSession(id, remember = true) {
+      try {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        localStorage.removeItem(ADMIN_SESSION_KEY);
+        if (id) {
+          sessionStorage.setItem(ADMIN_SESSION_KEY, id);
+          if (remember) localStorage.setItem(ADMIN_SESSION_KEY, id);
+        }
+      } catch {}
+    }
+    function hasPerm(perm) {
+      const a = getCurrentAdmin();
+      if (!a) return false;
+      if (a.role === 'owner') return true;
+      return Boolean(a.perms && a.perms[perm]);
+    }
+    function logAdminAction(action) {
+      const a = getCurrentAdmin();
+      const now = new Date();
+      const ts = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      state.adminLogs = Array.isArray(state.adminLogs) ? state.adminLogs : [];
+      state.adminLogs.unshift({ ts, admin: a ? a.name : 'System', action });
+      if (state.adminLogs.length > 60) state.adminLogs.length = 60;
+    }
+    async function hashPassword(password, salt) {
+      const data = new TextEncoder().encode(`${salt}:${password}`);
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 2166136261;
+      for (const byte of data) { h ^= byte; h = Math.imul(h, 16777619); }
+      return 'fb-' + (h >>> 0).toString(16);
+    }
+    function randomSalt() {
+      if (window.crypto && crypto.getRandomValues) {
+        return Array.from(crypto.getRandomValues(new Uint8Array(12))).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return Math.random().toString(36).slice(2) + Date.now().toString(36);
     }
 
     function saveState() {
@@ -1215,14 +1712,18 @@
 
     function formatTimeLeft(endTs) {
       const diff = Number(endTs) - Date.now();
-      if (diff <= 0) return 'تەواوبوو';
+      const en = isEn();
+      if (diff <= 0) return en ? 'Ended' : 'تەواوبوو';
       const mins = Math.floor(diff / 60000);
       const days = Math.floor(mins / 1440);
       const hrs = Math.floor((mins % 1440) / 60);
       const remMins = mins % 60;
-      if (days > 0) return `${days} ڕۆژ و ${hrs} کاتژمێر`;
-      if (hrs > 0) return `${hrs} کاتژمێر و ${remMins} خ`;
-      return `${Math.max(1, remMins)} خولەک`;
+      if (days > 0) return en ? `${days}d ${hrs}h` : `${days} ڕۆژ و ${hrs} کاتژمێر`;
+      if (hrs > 0) return en ? `${hrs}h ${remMins}m` : `${hrs} کاتژمێر و ${remMins} خ`;
+      return en ? `${Math.max(1, remMins)}m` : `${Math.max(1, remMins)} خولەک`;
+    }
+    function fmtMonths(n) {
+      return isEn() ? (n === 1 ? '1 month' : `${n} months`) : `${n} مانگ`;
     }
 
     function saleEndsFromDuration(val, customDateVal) {
@@ -1279,14 +1780,50 @@
       `;
     }
 
-    // ---------- BRANDING SYNC ----------
+    // ---------- LANGUAGE SWITCHER & BRANDING SYNC ----------
+    function applyLanguage() {
+      const en = isEn();
+      document.documentElement.lang = en ? 'en' : 'ckb';
+      document.documentElement.dir = en ? 'ltr' : 'rtl';
+      const lbl = document.getElementById('langToggleLabel');
+      if (lbl) lbl.textContent = en ? 'کوردی' : 'EN';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
+      });
+      document.getElementById('mainNav')?.setAttribute('aria-label', en ? 'Main Navigation' : 'سەرەکی');
+      document.getElementById('wishlistFilterBtn')?.setAttribute('title', en ? 'Wishlist' : 'دڵخوازەکانم');
+    }
+
+    function toggleLanguage() {
+      state.lang = isEn() ? 'ckb' : 'en';
+      saveState();
+      applyLanguage();
+      syncBranding();
+      selectHeroDuration(heroDuration);
+      renderCategoryChips();
+      renderCatalog();
+      renderGiftCards();
+      renderGamePass();
+      renderFaq();
+      renderOrders();
+      if (currentView === 'admin') renderAdmin();
+      if (!document.getElementById('productModal').classList.contains('hidden')) renderProductModalContent();
+      if (!document.getElementById('cartDrawer').classList.contains('hidden')) renderCartDrawer();
+      showToast(isEn() ? 'Switched to English' : 'زمان گۆڕدرا بۆ کوردی');
+    }
+
     function syncBranding() {
       document.getElementById('headerStoreName').textContent = state.settings.storeName;
       document.getElementById('footerStoreName').textContent = state.settings.storeName;
       document.getElementById('adminOwnerLabel').textContent = state.settings.storeName;
-      document.getElementById('topBannerText').textContent = state.settings.bannerText;
+      document.getElementById('topBannerText').textContent = isEn() ? 'Fast delivery (15–30 min) • 100% Guarantee' : state.settings.bannerText;
       document.getElementById('topPromoCode').textContent = state.settings.promoCode;
-      document.title = `${state.settings.storeName} | فرۆشگای یاری ئێکس بۆکس و گەیم پاس`;
+      document.title = isEn()
+        ? `${state.settings.storeName} | Xbox Games & Game Pass Store`
+        : `${state.settings.storeName} | فرۆشگای یاری ئێکس بۆکس و گەیم پاس`;
       const waFooter = document.getElementById('footerWhatsappLink');
       if (waFooter) waFooter.href = `https://wa.me/${(state.settings.whatsapp || '').replace(/\D/g, '')}`;
       const fbFooter = document.getElementById('footerFacebookLink');
@@ -1309,7 +1846,7 @@
         authLbl.textContent = shortName;
         authBtn.classList.add('border-[#107C10]', 'xbox-soft-bg', 'text-[#16a34a]');
       } else {
-        authLbl.textContent = 'چوونەژوورەوە';
+        authLbl.textContent = t('signIn');
         authBtn.classList.remove('border-[#107C10]', 'xbox-soft-bg', 'text-[#16a34a]');
       }
     }
@@ -1343,7 +1880,7 @@
     // ---------- HERO GAME PASS PICKER ----------
     function selectHeroDuration(dur) {
       heroDuration = dur;
-      const ult = GAME_PASS_PLANS.find(p => p.id === 'gp-ultimate');
+      const ult = getGpPlans().find(p => p.id === 'gp-ultimate') || GAME_PASS_PLANS[1];
       document.getElementById('heroGpuPrice').textContent = fmtIQD(ult.prices[dur].home);
       document.getElementById('heroGpuOld').textContent = fmtIQD(ult.prices[dur].old);
       document.querySelectorAll('.hero-dur-btn').forEach(btn => {
@@ -1355,13 +1892,13 @@
     }
 
     function buyHeroGpu() {
-      const ult = GAME_PASS_PLANS.find(p => p.id === 'gp-ultimate');
+      const ult = getGpPlans().find(p => p.id === 'gp-ultimate') || GAME_PASS_PLANS[1];
       addToCart({
         key: `gp-ultimate-${heroDuration}-home`,
         productId: 'gp-ultimate',
-        name: `Game Pass Ultimate (${heroDuration} مانگ)`,
+        name: `Game Pass Ultimate (${fmtMonths(heroDuration)})`,
         tierKey: 'home',
-        tierLabel: DELIVERY_TIERS.home.label,
+        tierLabel: getTierMeta('home').label,
         price: ult.prices[heroDuration].home
       });
     }
@@ -1369,7 +1906,8 @@
     // ---------- CATEGORY CHIPS & CATALOG ----------
     function renderCategoryChips() {
       const container = document.getElementById('categoryChips');
-      container.innerHTML = Object.entries(CATEGORY_LABELS).map(([key, label]) => {
+      const cats = isEn() ? CATEGORY_LABELS_EN : CATEGORY_LABELS;
+      container.innerHTML = Object.entries(cats).map(([key, label]) => {
         const active = selectedCategory === key && !wishlistOnly;
         return `<button type="button" onclick="setCategory('${key}')"
           class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition shrink-0 cursor-pointer ${
@@ -1432,13 +1970,13 @@
         <article onclick="openProductModal('${esc(p.id)}')" class="card-lift group rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col cursor-pointer">
           <div class="relative aspect-[16/10] w-full overflow-hidden bg-[var(--background)]">
             ${makeCoverMedia(p)}
-            <div class="absolute top-2.5 right-2.5 flex flex-wrap gap-1.5">
-              ${pct > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-bold tabular-nums">-%${pct}</span>` : ''}
-              ${p.hot && liveSale ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-black text-xs font-bold">ئۆفەری گەرم</span>` : ''}
-              ${out ? `<span class="px-2 py-0.5 rounded-lg bg-black/80 text-white text-xs font-bold">نەماوە</span>` : ''}
+            <div class="absolute top-2.5 start-2.5 flex flex-wrap gap-1.5">
+              ${pct > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-bold tabular-nums">-${pct}%</span>` : ''}
+              ${p.hot && liveSale ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-black text-xs font-bold">${esc(t('hotDeal'))}</span>` : ''}
+              ${out ? `<span class="px-2 py-0.5 rounded-lg bg-black/80 text-white text-xs font-bold">${esc(t('outOfStock'))}</span>` : ''}
             </div>
-            <button type="button" onclick="toggleWishlist('${esc(p.id)}', event)" aria-label="دڵخواز"
-              class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 flex items-center justify-center text-white cursor-pointer">
+            <button type="button" onclick="toggleWishlist('${esc(p.id)}', event)" aria-label="Wishlist"
+              class="absolute top-2.5 end-2.5 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 flex items-center justify-center text-white cursor-pointer">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${wished ? '#f43f5e' : 'none'}" stroke="${wished ? '#f43f5e' : 'currentColor'}" stroke-width="2">
                 <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>
               </svg>
@@ -1452,20 +1990,20 @@
           <div class="p-3.5 flex-1 flex flex-col gap-2.5">
             <div>
               <h3 class="font-bold text-sm leading-snug line-clamp-2" dir="ltr">${esc(p.name)}</h3>
-              <p class="text-xs text-[var(--muted-foreground)] mt-1 line-clamp-2">${esc(p.desc)}</p>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1 line-clamp-2">${esc(getProductDesc(p))}</p>
             </div>
             <div class="mt-auto pt-2 border-t border-[var(--border)] flex items-end justify-between gap-2">
               <div>
                 ${liveSale
                   ? `<div class="text-xs text-[var(--muted-foreground)] line-through tabular-nums">${fmtIQD(p.oldPrice)}</div>`
-                  : `<div class="text-xs text-[var(--muted-foreground)]">نرخی ئاسایی</div>`}
+                  : `<div class="text-xs text-[var(--muted-foreground)]">${esc(t('regularPrice'))}</div>`}
                 <div class="text-base font-extrabold ${liveSale ? 'text-[#16a34a]' : 'text-[var(--foreground)]'} tabular-nums">${fmtIQD(curPrice)}</div>
               </div>
               <button type="button" ${out ? 'disabled' : ''} onclick="quickAddProduct('${esc(p.id)}', event)"
                 class="px-3 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
                   out ? 'bg-[var(--border)] text-[var(--muted-foreground)] cursor-not-allowed' : 'xbox-btn cursor-pointer'
                 }">
-                ${out ? 'تەواوبووە' : '+ سەبەتە'}
+                ${out ? esc(t('soldOut')) : esc(t('addShort'))}
               </button>
             </div>
           </div>
@@ -1487,7 +2025,7 @@
         }
         if (con !== 'all' && p.console !== con) return false;
         if (q) {
-          const hay = `${p.name} ${p.desc} ${CATEGORY_LABELS[p.category] || ''} ${p.console}`.toLowerCase();
+          const hay = `${p.name} ${p.desc} ${p.descEn || PRODUCT_DESC_EN[p.id] || ''} ${CATEGORY_LABELS[p.category] || ''} ${CATEGORY_LABELS_EN[p.category] || ''} ${p.console}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1508,7 +2046,7 @@
       const empty = document.getElementById('emptyCatalog');
       grid.innerHTML = list.map(productCardHTML).join('');
       empty.classList.toggle('hidden', list.length > 0);
-      document.getElementById('catalogCountText').textContent = `${list.length} بەرهەم دۆزرایەوە (هەموو نرخەکان بە د.ع)`;
+      document.getElementById('catalogCountText').textContent = t('foundCount', { n: list.length });
       const hasFilter = q || con !== 'all' || selectedCategory !== 'all' || wishlistOnly;
       document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasFilter);
     }
@@ -1575,28 +2113,29 @@
       document.getElementById('productModalContent').innerHTML = `
         <div class="relative aspect-[16/9] w-full overflow-hidden bg-[var(--background)]">
           ${makeCoverMedia(p)}
-          <div class="absolute bottom-3 right-3 flex flex-wrap gap-1.5">
+          <div class="absolute bottom-3 start-3 flex flex-wrap gap-1.5">
             <span class="px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-semibold" dir="ltr">${esc(p.console)}</span>
-            ${pct > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold tabular-nums">-%${pct}</span>` : ''}
-            ${timerLabel ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500 text-black text-xs font-bold tabular-nums">⏱ داشکاندن: ${esc(timerLabel)} ماوە</span>` : ''}
+            ${pct > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold tabular-nums">-${pct}%</span>` : ''}
+            ${timerLabel ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500 text-black text-xs font-bold tabular-nums">⏱ ${esc(timerLabel)}</span>` : ''}
           </div>
         </div>
         <div class="p-5 space-y-4">
           <div>
             <h2 class="text-xl font-extrabold" dir="ltr">${esc(p.name)}</h2>
-            <p class="text-sm text-[var(--muted-foreground)] mt-1.5 leading-relaxed">${esc(p.desc)}</p>
+            <p class="text-sm text-[var(--muted-foreground)] mt-1.5 leading-relaxed">${esc(getProductDesc(p))}</p>
           </div>
 
           ${isCard ? `
             <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs space-y-1">
-              <div class="font-bold">جۆری گەیاندن: کۆدی ڕەسمی (Digital Redeem Code)</div>
-              <div class="text-[var(--muted-foreground)]">کۆدەکە ڕاستەوخۆ بۆ واتسئەپ یان مەسنجەرت دەنێردرێت.</div>
+              <div class="font-bold">${isEn() ? 'Delivery: Official Digital Redeem Code' : 'جۆری گەیاندن: کۆدی ڕەسمی (Digital Redeem Code)'}</div>
+              <div class="text-[var(--muted-foreground)]">${isEn() ? 'Sent directly to your WhatsApp or Facebook Messenger.' : 'کۆدەکە ڕاستەوخۆ بۆ واتسئەپ یان مەسنجەرت دەنێردرێت.'}</div>
             </div>
           ` : `
             <div class="space-y-2">
-              <div class="text-xs font-bold text-[var(--muted-foreground)]">جۆری کڕین هەڵبژێرە:</div>
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">${isEn() ? 'Select edition / delivery type:' : 'جۆری کڕین هەڵبژێرە:'}</div>
               <div class="space-y-2">
-                ${Object.entries(DELIVERY_TIERS).map(([k, info]) => {
+                ${Object.keys(DELIVERY_TIERS).map((k) => {
+                  const info = getTierMeta(k);
                   const pr = tierPrice(p, k);
                   const active = modalTier === k;
                   return `
@@ -1617,24 +2156,24 @@
           `}
 
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
-            <span>✓ گەیاندن: ١٥–٣٠ خولەک</span>
-            <span>✓ گەرەنتی تەواو</span>
-            <span>✓ پاڵپشتی کوردی</span>
+            <span>${isEn() ? '✓ Delivery: 15–30 min' : '✓ گەیاندن: ١٥–٣٠ خولەک'}</span>
+            <span>${isEn() ? '✓ Full warranty' : '✓ گەرەنتی تەواو'}</span>
+            <span>${isEn() ? '✓ Kurdish & English support' : '✓ پاڵپشتی کوردی و ئینگلیزی'}</span>
           </div>
 
-          <div class="flex items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div>
-              <div class="text-xs text-[var(--muted-foreground)]">نرخی کۆتایی</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${esc(t('finalPrice'))}</div>
               <div class="text-2xl font-extrabold text-[#16a34a] tabular-nums">${fmtIQD(activePrice)}</div>
             </div>
             <div class="flex gap-2">
               <button type="button" ${!p.inStock ? 'disabled' : ''} onclick="addFromModal(false)"
                 class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-sm font-semibold cursor-pointer">
-                زیادکردن بۆ سەبەتە
+                ${esc(t('addToCart'))}
               </button>
               <button type="button" ${!p.inStock ? 'disabled' : ''} onclick="addFromModal(true)"
                 class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">
-                کڕینی خێرا
+                ${esc(t('buyNow'))}
               </button>
             </div>
           </div>
@@ -1676,48 +2215,52 @@
       });
 
       const grid = document.getElementById('gamePassPlansGrid');
-      grid.innerHTML = GAME_PASS_PLANS.map(plan => {
+      grid.innerHTML = getGpPlans().map(plan => {
         const pr = plan.prices[gpDuration];
         const pct = discountPct(pr.old, pr.home);
+        const enInfo = isEn() ? (GP_PLAN_EN[plan.id] || {}) : {};
+        const badge = enInfo.badge || plan.badge;
+        const tagline = enInfo.tagline || plan.tagline;
+        const features = enInfo.features || plan.features;
         return `
           <div class="rounded-2xl border ${plan.popular ? 'border-[#107C10] ring-1 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[var(--card)] p-5 flex flex-col gap-4">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h2 class="text-xl font-extrabold" dir="ltr">${esc(plan.name)}</h2>
-                <p class="text-xs text-[var(--muted-foreground)] mt-1">${esc(plan.tagline)}</p>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">${esc(tagline)}</p>
               </div>
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${plan.popular ? 'xbox-btn' : 'xbox-soft-bg text-[#16a34a]'}">${esc(plan.badge)}</span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${plan.popular ? 'xbox-btn' : 'xbox-soft-bg text-[#16a34a]'}">${esc(badge)}</span>
             </div>
 
             <div class="space-y-2">
-              <div class="text-xs text-[var(--muted-foreground)]">ماوە: <strong class="text-[var(--foreground)]">${gpDuration} مانگ</strong> ${pct > 0 ? `• داشکاندنی %${pct}` : ''}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${isEn() ? 'Duration:' : 'ماوە:'} <strong class="text-[var(--foreground)]">${esc(fmtMonths(gpDuration))}</strong> ${pct > 0 ? `• ${esc(t('discountLabel'))} ${pct}%` : ''}</div>
               <div class="space-y-1.5 text-xs">
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                  <span>ئەکاونتی هۆم</span>
+                  <span>${isEn() ? 'Home Account' : 'ئەکاونتی هۆم'}</span>
                   <div class="flex items-center gap-2">
                     <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(pr.home)}</strong>
-                    <button type="button" onclick="addGp('${plan.id}', 'home')" class="xbox-btn px-2.5 py-1 rounded-lg font-semibold cursor-pointer">کڕین</button>
+                    <button type="button" onclick="addGp('${plan.id}', 'home')" class="xbox-btn px-2.5 py-1 rounded-lg font-semibold cursor-pointer">${esc(t('buyBtn'))}</button>
                   </div>
                 </div>
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                  <span>ئەکاونتی تایبەت</span>
+                  <span>${isEn() ? 'Private Account' : 'ئەکاونتی تایبەت'}</span>
                   <div class="flex items-center gap-2">
                     <strong class="text-sm tabular-nums">${fmtIQD(pr.private)}</strong>
-                    <button type="button" onclick="addGp('${plan.id}', 'private')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-semibold cursor-pointer">کڕین</button>
+                    <button type="button" onclick="addGp('${plan.id}', 'private')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-semibold cursor-pointer">${esc(t('buyBtn'))}</button>
                   </div>
                 </div>
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                  <span>کۆدی ڕەسمی</span>
+                  <span>${isEn() ? 'Official Code' : 'کۆدی ڕەسمی'}</span>
                   <div class="flex items-center gap-2">
                     <strong class="text-sm tabular-nums">${fmtIQD(pr.code)}</strong>
-                    <button type="button" onclick="addGp('${plan.id}', 'code')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-semibold cursor-pointer">کڕین</button>
+                    <button type="button" onclick="addGp('${plan.id}', 'code')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-semibold cursor-pointer">${esc(t('buyBtn'))}</button>
                   </div>
                 </div>
               </div>
             </div>
 
             <ul class="space-y-2 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] mt-auto">
-              ${plan.features.map(f => `<li class="flex items-start gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${esc(f)}</span></li>`).join('')}
+              ${features.map(f => `<li class="flex items-start gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${esc(f)}</span></li>`).join('')}
             </ul>
           </div>
         `;
@@ -1725,14 +2268,14 @@
     }
 
     function addGp(planId, tierKey) {
-      const plan = GAME_PASS_PLANS.find(p => p.id === planId);
+      const plan = getGpPlans().find(p => p.id === planId);
       if (!plan) return;
       addToCart({
         key: `${plan.id}-${gpDuration}-${tierKey}`,
         productId: plan.id,
-        name: `${plan.name} (${gpDuration} مانگ)`,
+        name: `${plan.name} (${fmtMonths(gpDuration)})`,
         tierKey,
-        tierLabel: DELIVERY_TIERS[tierKey].label,
+        tierLabel: getTierMeta(tierKey).label,
         price: plan.prices[gpDuration][tierKey]
       });
     }
@@ -1793,26 +2336,27 @@
       const body = document.getElementById('cartDrawerBody');
       const footer = document.getElementById('cartDrawerFooter');
 
+      const en = isEn();
       if (state.cart.length === 0) {
-        title.textContent = 'سەبەتەی کڕین';
-        sub.textContent = 'سەبەتەکەت بەتاڵە';
+        title.textContent = en ? 'Shopping Cart' : 'سەبەتەی کڕین';
+        sub.textContent = en ? 'Your cart is empty' : 'سەبەتەکەت بەتاڵە';
         body.innerHTML = `
           <div class="text-center py-14 space-y-3">
             <div class="w-14 h-14 mx-auto rounded-2xl xbox-soft-bg flex items-center justify-center text-[#16a34a]">
               <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
             </div>
-            <div class="font-bold">هیچ یارییەک لە سەبەتەدا نییە</div>
-            <p class="text-xs text-[var(--muted-foreground)]">یاری یان پاکێجی گەیم پاس هەڵبژێرە بۆ کڕین.</p>
+            <div class="font-bold">${en ? 'Your cart is empty' : 'هیچ یارییەک لە سەبەتەدا نییە'}</div>
+            <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Pick a game or Game Pass plan to order.' : 'یاری یان پاکێجی گەیم پاس هەڵبژێرە بۆ کڕین.'}</p>
           </div>`;
-        footer.innerHTML = `<button type="button" onclick="closeCart()" class="w-full xbox-btn py-2.5 rounded-xl text-sm font-semibold cursor-pointer">بینینی یارییەکان</button>`;
+        footer.innerHTML = `<button type="button" onclick="closeCart()" class="w-full xbox-btn py-2.5 rounded-xl text-sm font-semibold cursor-pointer">${en ? 'Browse Games' : 'بینینی یارییەکان'}</button>`;
         return;
       }
 
       const totals = cartTotals();
 
       if (checkoutStep === 'cart') {
-        title.textContent = `سەبەتەی کڕین (${state.cart.reduce((s, i) => s + i.qty, 0)})`;
-        sub.textContent = 'پێش داواکردن، نرخ و جۆری بەرهەم بپشکنە';
+        title.textContent = en ? `Shopping Cart (${state.cart.reduce((s, i) => s + i.qty, 0)})` : `سەبەتەی کڕین (${state.cart.reduce((s, i) => s + i.qty, 0)})`;
+        sub.textContent = en ? 'Review items and prices before checkout' : 'پێش داواکردن، نرخ و جۆری بەرهەم بپشکنە';
         body.innerHTML = `
           <div class="space-y-3">
             ${state.cart.map(item => `
@@ -1848,20 +2392,20 @@
         footer.innerHTML = `
           <div class="space-y-1.5 text-sm">
             <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-              <span>کۆی سەرەتایی</span><span class="tabular-nums">${fmtIQD(totals.subtotal)}</span>
+              <span>${en ? 'Subtotal' : 'کۆی سەرەتایی'}</span><span class="tabular-nums">${fmtIQD(totals.subtotal)}</span>
             </div>
-            ${totals.discount > 0 ? `<div class="flex justify-between text-xs text-[#16a34a]"><span>داشکاندن (5%)</span><span class="tabular-nums">-${fmtIQD(totals.discount)}</span></div>` : ''}
+            ${totals.discount > 0 ? `<div class="flex justify-between text-xs text-[#16a34a]"><span>${en ? 'Discount (5%)' : 'داشکاندن (5%)'}</span><span class="tabular-nums">-${fmtIQD(totals.discount)}</span></div>` : ''}
             <div class="flex justify-between font-extrabold text-base pt-1 border-t border-[var(--border)]">
-              <span>کۆی گشتی</span><span class="text-[#16a34a] tabular-nums">${fmtIQD(totals.total)}</span>
+              <span>${en ? 'Total' : 'کۆی گشتی'}</span><span class="text-[#16a34a] tabular-nums">${fmtIQD(totals.total)}</span>
             </div>
           </div>
           <button type="button" onclick="checkoutStep='checkout'; renderCartDrawer();" class="w-full xbox-btn py-3 rounded-xl text-sm font-bold cursor-pointer">
-            تەواوکردنی داواکاری
+            ${en ? 'Proceed to Checkout' : 'تەواوکردنی داواکاری'}
           </button>
         `;
       } else {
-        title.textContent = 'تۆمارکردنی داواکاری';
-        sub.textContent = 'زانیارییەکانت بنووسە بۆ ناردن بە واتسئەپ یان مەسنجەر';
+        title.textContent = en ? 'Checkout' : 'تۆمارکردنی داواکاری';
+        sub.textContent = en ? 'Fill in your details to send via WhatsApp or Messenger' : 'زانیارییەکانت بنووسە بۆ ناردن بە واتسئەپ یان مەسنجەر';
         const u = state.currentUser;
         body.innerHTML = `
           ${u ? `
@@ -1915,11 +2459,11 @@
         `;
         footer.innerHTML = `
           <div class="flex justify-between font-extrabold text-base">
-            <span>کۆی پارەی داواکراو</span><span class="text-[#16a34a] tabular-nums">${fmtIQD(totals.total)}</span>
+            <span>${en ? 'Total Due' : 'کۆی پارەی داواکراو'}</span><span class="text-[#16a34a] tabular-nums">${fmtIQD(totals.total)}</span>
           </div>
           <div class="flex gap-2">
-            <button type="button" onclick="checkoutStep='cart'; renderCartDrawer();" class="px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-semibold cursor-pointer">گەڕانەوە</button>
-            <button type="submit" form="checkoutForm" class="flex-1 xbox-btn py-3 rounded-xl text-sm font-bold cursor-pointer">ناردن و تۆمارکردنی داواکاری</button>
+            <button type="button" onclick="checkoutStep='cart'; renderCartDrawer();" class="px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-semibold cursor-pointer">${en ? 'Back' : 'گەڕانەوە'}</button>
+            <button type="submit" form="checkoutForm" class="flex-1 xbox-btn py-3 rounded-xl text-sm font-bold cursor-pointer">${en ? 'Place Order' : 'ناردن و تۆمارکردنی داواکاری'}</button>
           </div>
         `;
       }
@@ -1983,8 +2527,8 @@
           <div class="w-12 h-12 mx-auto rounded-full xbox-btn flex items-center justify-center">
             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
           </div>
-          <h2 class="text-xl font-extrabold">داواکارییەکەت تۆمارکرا!</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">کۆدی داواکاری: <strong class="text-[var(--foreground)] text-sm" dir="ltr">${esc(order.id)}</strong></p>
+          <h2 class="text-xl font-extrabold">${isEn() ? 'Order Confirmed!' : 'داواکارییەکەت تۆمارکرا!'}</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">${isEn() ? 'Order ID:' : 'کۆدی داواکاری:'} <strong class="text-[var(--foreground)] text-sm" dir="ltr">${esc(order.id)}</strong></p>
         </div>
 
         <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5 whitespace-pre-line leading-relaxed" id="receiptSummaryBox">${esc(msg)}</div>
@@ -1992,19 +2536,19 @@
         <div class="space-y-2">
           <a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer"
             class="w-full py-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold text-sm flex items-center justify-center gap-2 transition">
-            ناردن ڕاستەوخۆ بۆ واتسئەپ
+            ${isEn() ? 'Send Directly to WhatsApp' : 'ناردن ڕاستەوخۆ بۆ واتسئەپ'}
           </a>
-          <button type="button" onclick="copyOrderById('${esc(order.id)}', 'پەیامی داواکاری کۆپیکرا — بینێرە بۆ مەسنجەر!')"
+          <button type="button" onclick="copyOrderById('${esc(order.id)}', '${isEn() ? 'Order copied — paste in Messenger!' : 'پەیامی داواکاری کۆپیکرا — بینێرە بۆ مەسنجەر!'}')"
             class="w-full py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold text-sm cursor-pointer">
-            کۆپیکردن بۆ مەسنجەری فەیسبووک
+            ${isEn() ? 'Copy for Facebook Messenger' : 'کۆپیکردن بۆ مەسنجەری فەیسبووک'}
           </button>
           <a href="${esc(state.settings.facebook || 'https://www.facebook.com/share/1CFqJwNGrY/')}" target="_blank" rel="noopener noreferrer"
             class="w-full py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
-            کردنەوەی پەیجی فەیسبووک
+            ${isEn() ? 'Open Facebook Page' : 'کردنەوەی پەیجی فەیسبووک'}
           </a>
           <button type="button" onclick="closeReceipt(); navigate('orders');"
             class="w-full py-2 text-xs font-semibold text-[#16a34a] hover:underline cursor-pointer">
-            بینینی لە بەشی داواکارییەکانم
+            ${isEn() ? 'View in My Orders' : 'بینینی لە بەشی داواکارییەکانم'}
           </button>
         </div>
       `;
@@ -2041,15 +2585,15 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <strong class="text-base tabular-nums" dir="ltr">${esc(o.id)}</strong>
-                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${meta.cls}">${meta.label}</span>
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${meta.cls}">${isEn() ? (STATUS_LABELS_EN[o.status] || meta.label) : meta.label}</span>
               </div>
               <div class="text-xs text-[var(--muted-foreground)]" dir="ltr">${esc(o.createdAt)}</div>
             </div>
 
             <div class="grid grid-cols-3 gap-2 text-xs">
-              <div class="p-2 rounded-lg text-center font-semibold ${stepIdx >= 1 ? 'xbox-soft-bg text-[#16a34a]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">1. وەرگیراوە</div>
-              <div class="p-2 rounded-lg text-center font-semibold ${stepIdx >= 2 ? 'xbox-soft-bg text-[#16a34a]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">2. ئامادەکردن</div>
-              <div class="p-2 rounded-lg text-center font-semibold ${stepIdx >= 3 ? 'xbox-soft-bg text-[#16a34a]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">3. نێردرا</div>
+              <div class="p-2 rounded-lg text-center font-semibold ${stepIdx >= 1 ? 'xbox-soft-bg text-[#16a34a]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">1. ${isEn() ? 'Received' : 'وەرگیراوە'}</div>
+              <div class="p-2 rounded-lg text-center font-semibold ${stepIdx >= 2 ? 'xbox-soft-bg text-[#16a34a]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">2. ${isEn() ? 'Preparing' : 'ئامادەکردن'}</div>
+              <div class="p-2 rounded-lg text-center font-semibold ${stepIdx >= 3 ? 'xbox-soft-bg text-[#16a34a]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">3. ${isEn() ? 'Delivered' : 'نێردرا'}</div>
             </div>
 
             <div class="space-y-1 text-xs border-t border-[var(--border)] pt-2.5">
@@ -2065,11 +2609,181 @@
       }).join('');
     }
 
-    // ---------- SELLER ADMIN PANEL ----------
+    // ---------- SELLER ADMIN PANEL (MULTI-ADMIN + PERMISSIONS + GAME PASS EDITOR) ----------
+    function renderAdminAuthGate() {
+      const gate = document.getElementById('adminAuthGate');
+      const panel = document.getElementById('adminPanelContent');
+      const activeAdmin = getCurrentAdmin();
+
+      if (activeAdmin) {
+        gate.classList.add('hidden');
+        panel.classList.remove('hidden');
+        return true;
+      }
+
+      gate.classList.remove('hidden');
+      panel.classList.add('hidden');
+      const hasOwner = state.admins.length > 0;
+      const en = isEn();
+
+      if (!hasOwner) {
+        gate.innerHTML = `
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 space-y-5 shadow-sm">
+            <div class="text-center space-y-1.5">
+              <div class="w-12 h-12 mx-auto rounded-2xl xbox-btn flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/></svg>
+              </div>
+              <h1 class="text-xl font-extrabold">${en ? 'Set Up Owner Admin Account' : 'دانانی ئەکاونتی خاوەن فرۆشگا (ئەدمین)'}</h1>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                ${en
+                  ? 'First time on this device? Create the Owner account below. Afterwards you can add your 4 staff admins inside the Team tab.'
+                  : 'یەکەم جارە لەسەر ئەم ئامێرە پانێڵ دەکەیتەوە؟ ئەکاونتی خاوەن فرۆشگا دابنێ، دواتر دەتوانیت ٤ کارمەندەکەت بکەیتە ئەدمین.'}
+              </p>
+            </div>
+            <form onsubmit="handleOwnerSetup(event)" class="space-y-3">
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Owner Name' : 'ناوی خاوەن فرۆشگا'}</span>
+                <input id="setupOwnerName" required value="${esc(state.settings.storeName || 'Muhamad Ahmad')}"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Username (for login)' : 'ناوی بەکارهێنەر (Username)'}</span>
+                <input id="setupOwnerUser" required value="muhamad" dir="ltr"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Password (min 4 characters)' : 'وشەی نهێنی (لانیکەم ٤ پیت یان ژمارە)'}</span>
+                <input id="setupOwnerPass" type="password" minlength="4" required dir="ltr" placeholder="••••••"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Confirm Password' : 'دووبارەکردنەوەی وشەی نهێنی'}</span>
+                <input id="setupOwnerPass2" type="password" minlength="4" required dir="ltr" placeholder="••••••"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+              </label>
+              <div id="adminGateErr" class="hidden text-xs text-rose-500 font-semibold"></div>
+              <button type="submit" class="w-full xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+                ${en ? 'Create Owner Account & Enter Admin' : 'دروستکردنی ئەکاونت و چوونەژوورەوە'}
+              </button>
+            </form>
+            <div class="pt-3 border-t border-[var(--border)] text-center space-y-2">
+              <div class="text-xs text-[var(--muted-foreground)]">${en ? 'Are you one of the 4 staff members with a backup file from the owner?' : 'ئەگەر یەکێکیت لە کارمەندەکان و فایلی پاشەکەوتت (JSON) لایە:'}</div>
+              <label class="inline-block px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                ${en ? 'Import Store Backup (JSON)' : 'هاوردەکردنی فایلی پاشەکەوت (JSON)'}
+                <input type="file" accept="application/json,.json" class="hidden" onchange="importBackup(this)" />
+              </label>
+            </div>
+          </div>
+        `;
+      } else {
+        gate.innerHTML = `
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 space-y-5 shadow-sm">
+            <div class="text-center space-y-1.5">
+              <div class="w-12 h-12 mx-auto rounded-2xl xbox-btn flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <h1 class="text-xl font-extrabold">${en ? 'Admin Sign In' : 'چوونەژوورەوەی ئەدمین'}</h1>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                ${en ? 'Only the Owner and authorized team members can access store management.' : 'تەنها خاوەن فرۆشگا و ئەدمینە ڕێگەپێدراوەکان دەتوانن بچنە ژوورەوە.'}
+              </p>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Username' : 'ناوی بەکارهێنەر (Username)'}</span>
+                <input id="adminLoginUser" required dir="ltr" placeholder="muhamad"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Password' : 'وشەی نهێنی'}</span>
+                <input id="adminLoginPass" type="password" required dir="ltr" placeholder="••••••"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+              </label>
+              <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer">
+                <input id="adminLoginRemember" type="checkbox" checked class="accent-[#107C10] w-4 h-4" />
+                <span>${en ? 'Keep me signed in on this device' : 'لەسەر ئەم ئامێرە بە کراوەیی بمێنێتەوە'}</span>
+              </label>
+              <div id="adminGateErr" class="hidden text-xs text-rose-500 font-semibold"></div>
+              <button type="submit" class="w-full xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+                ${en ? 'Sign In to Admin Panel' : 'چوونەژوورەوە بۆ پانێڵی ئەدمین'}
+              </button>
+            </form>
+          </div>
+        `;
+      }
+      return false;
+    }
+
+    async function handleOwnerSetup(e) {
+      e.preventDefault();
+      const err = document.getElementById('adminGateErr');
+      const name = document.getElementById('setupOwnerName').value.trim();
+      const username = document.getElementById('setupOwnerUser').value.trim().toLowerCase().replace(/\s+/g, '');
+      const pass = document.getElementById('setupOwnerPass').value;
+      const pass2 = document.getElementById('setupOwnerPass2').value;
+      if (!username || username.length < 2) {
+        err.textContent = isEn() ? 'Please enter a valid username.' : 'تکایە ناوی بەکارهێنەری دروست بنووسە.';
+        err.classList.remove('hidden'); return;
+      }
+      if (pass !== pass2) {
+        err.textContent = isEn() ? 'Passwords do not match.' : 'وشە نهێنییەکان وەک یەک نین.';
+        err.classList.remove('hidden'); return;
+      }
+      const salt = randomSalt();
+      const hash = await hashPassword(pass, salt);
+      const owner = {
+        id: 'adm-owner',
+        name: name || 'Muhamad Ahmad',
+        username,
+        role: 'owner',
+        active: true,
+        salt,
+        passHash: hash,
+        perms: { ...ROLE_PRESETS.owner },
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+      state.admins = [owner];
+      setCurrentAdminSession(owner.id, true);
+      logAdminAction(isEn() ? 'Created Owner account' : 'ئەکاونتی خاوەن فرۆشگا دروستکرا');
+      saveState();
+      renderAdmin();
+      showToast(isEn() ? 'Owner account created!' : 'ئەکاونتی خاوەن فرۆشگا دروستکرا!');
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const err = document.getElementById('adminGateErr');
+      const username = document.getElementById('adminLoginUser').value.trim().toLowerCase();
+      const pass = document.getElementById('adminLoginPass').value;
+      const remember = document.getElementById('adminLoginRemember').checked;
+      const found = state.admins.find(a => a.username.toLowerCase() === username);
+      if (!found) {
+        err.textContent = isEn() ? 'Username not found.' : 'ناوی بەکارهێنەر نەدۆزرایەوە.';
+        err.classList.remove('hidden'); return;
+      }
+      if (found.active === false) {
+        err.textContent = isEn() ? 'This admin account is disabled by the Owner.' : 'ئەم ئەکاونتی ئەدمینە ڕاگیراوە.';
+        err.classList.remove('hidden'); return;
+      }
+      const hash = await hashPassword(pass, found.salt || '');
+      if (hash !== found.passHash) {
+        err.textContent = isEn() ? 'Incorrect password.' : 'وشەی نهێنی هەڵەیە.';
+        err.classList.remove('hidden'); return;
+      }
+      setCurrentAdminSession(found.id, remember);
+      renderAdmin();
+      showToast(isEn() ? `Welcome, ${found.name}!` : `بەخێربێیت ${found.name}!`);
+    }
+
+    function adminSignOut() {
+      setCurrentAdminSession(null);
+      renderAdmin();
+      showToast(isEn() ? 'Signed out of admin panel' : 'لە پانێڵی ئەدمین چوویتە دەرەوە');
+    }
+
     function setAdminTab(tab) {
       adminTab = tab;
-      ['orders', 'products', 'settings'].forEach(t => {
-        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+      ['orders', 'products', 'admins', 'settings'].forEach(tName => {
+        document.getElementById(`admin-tab-${tName}`)?.classList.toggle('hidden', tName !== tab);
       });
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
         const active = btn.dataset.admintab === tab;
@@ -2080,33 +2794,79 @@
       renderAdmin();
     }
 
+    function roleLabel(role) {
+      const en = isEn();
+      if (role === 'owner') return en ? 'Owner' : 'خاوەن فرۆشگا';
+      if (role === 'admin') return en ? 'Full Admin' : 'ئەدمینی تەواو';
+      if (role === 'editor') return en ? 'Staff (Prices & Games)' : 'کارمەند (نرخ و یاری)';
+      return en ? 'Orders Only' : 'تەنها داواکاری';
+    }
+
     function renderAdmin() {
+      if (!renderAdminAuthGate()) return;
+      const me = getCurrentAdmin();
+      const en = isEn();
+
+      const badge = document.getElementById('adminSessionBadge');
+      if (badge && me) badge.textContent = `${me.name} • ${roleLabel(me.role)}`;
+
+      const resetBtn = document.getElementById('adminResetBtn');
+      if (resetBtn) resetBtn.classList.toggle('hidden', me.role !== 'owner');
+
+      const canOrders = hasPerm('manageOrders');
+      const canProducts = hasPerm('editPrices') || hasPerm('addProducts');
+      const canSettings = hasPerm('manageSettings');
+      const allowedTabs = [];
+      if (canProducts) allowedTabs.push('products');
+      if (canOrders) allowedTabs.push('orders');
+      allowedTabs.push('admins');
+      if (canSettings) allowedTabs.push('settings');
+      if (!allowedTabs.includes(adminTab)) {
+        adminTab = allowedTabs[0];
+      }
+      ['orders', 'products', 'admins', 'settings'].forEach(tName => {
+        document.getElementById(`admin-tab-${tName}`)?.classList.toggle('hidden', tName !== adminTab);
+      });
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        const tb = btn.dataset.admintab;
+        const active = tb === adminTab;
+        btn.className = `admin-tab-btn px-4 py-2 rounded-xl border text-sm font-semibold cursor-pointer ${
+          active ? 'xbox-chip-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'
+        }`;
+        if (tb === 'orders') btn.classList.toggle('hidden', !canOrders);
+        if (tb === 'products') btn.classList.toggle('hidden', !canProducts);
+        if (tb === 'settings') btn.classList.toggle('hidden', !canSettings);
+      });
+
       const revenue = state.orders.reduce((s, o) => s + (o.total || 0), 0);
       const pending = state.orders.filter(o => o.status !== 'completed').length;
       const activeProds = state.products.filter(p => p.inStock).length;
+      const activeAdmins = state.admins.filter(a => a.active !== false).length;
       document.getElementById('adminStats').innerHTML = `
         <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-          <div class="text-xs text-[var(--muted-foreground)]">کۆی داهات (داواکارییەکان)</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${en ? 'Total Revenue (Orders)' : 'کۆی داهات (داواکارییەکان)'}</div>
           <div class="text-xl font-extrabold text-[#16a34a] mt-1 tabular-nums">${fmtIQD(revenue)}</div>
         </div>
         <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-          <div class="text-xs text-[var(--muted-foreground)]">کۆی داواکارییەکان</div>
-          <div class="text-xl font-extrabold mt-1 tabular-nums">${state.orders.length}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${en ? 'Total Orders' : 'کۆی داواکارییەکان'}</div>
+          <div class="text-xl font-extrabold mt-1 tabular-nums">${state.orders.length} <span class="text-xs text-amber-500 font-semibold">(${pending} ${en ? 'pending' : 'چاوەڕوان'})</span></div>
         </div>
         <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-          <div class="text-xs text-[var(--muted-foreground)]">داواکاری چاوەڕوان</div>
-          <div class="text-xl font-extrabold text-amber-500 mt-1 tabular-nums">${pending}</div>
-        </div>
-        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-          <div class="text-xs text-[var(--muted-foreground)]">یارییە بەردەستەکان</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${en ? 'Available Games' : 'یارییە بەردەستەکان'}</div>
           <div class="text-xl font-extrabold mt-1 tabular-nums">${activeProds} / ${state.products.length}</div>
+        </div>
+        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+          <div class="text-xs text-[var(--muted-foreground)]">${en ? 'Team Admins' : 'ئەدمینە چالاکەکان'}</div>
+          <div class="text-xl font-extrabold mt-1 tabular-nums">${activeAdmins}</div>
         </div>
       `;
 
       // Admin Orders
       const oWrap = document.getElementById('admin-tab-orders');
-      if (state.orders.length === 0) {
-        oWrap.innerHTML = `<div class="p-8 text-center rounded-2xl border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--muted-foreground)]">هیچ داواکارییەک نییە.</div>`;
+      if (!hasPerm('manageOrders')) {
+        oWrap.innerHTML = `<div class="p-6 text-center rounded-2xl border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--muted-foreground)]">${en ? 'You do not have permission to manage orders.' : 'دەسەڵاتی بەڕێوەبردنی داواکارییەکانت نییە.'}</div>`;
+      } else if (state.orders.length === 0) {
+        oWrap.innerHTML = `<div class="p-8 text-center rounded-2xl border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--muted-foreground)]">${en ? 'No orders yet.' : 'هیچ داواکارییەک نییە.'}</div>`;
       } else {
         oWrap.innerHTML = state.orders.map(o => `
           <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -2118,32 +2878,54 @@
                 <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs">${esc(o.city)} • ${esc(o.payment)}</span>
               </div>
               <div class="text-xs text-[var(--muted-foreground)]">
-                ${o.items.map(i => `${esc(i.name)} ×${i.qty}`).join('، ')}
+                ${o.items.map(i => `${esc(i.name)} ×${i.qty}`).join(', ')}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <strong class="text-sm text-[#16a34a] tabular-nums ml-2">${fmtIQD(o.total)}</strong>
+              <strong class="text-sm text-[#16a34a] tabular-nums me-2">${fmtIQD(o.total)}</strong>
               <select onchange="updateOrderStatus('${esc(o.id)}', this.value)" class="h-9 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">
-                <option value="received" ${o.status === 'received' ? 'selected' : ''}>وەرگیراوە</option>
-                <option value="processing" ${o.status === 'processing' ? 'selected' : ''}>لە جێبەجێکردن</option>
-                <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>تەواوبوو</option>
+                <option value="received" ${o.status === 'received' ? 'selected' : ''}>${en ? 'Received' : 'وەرگیراوە'}</option>
+                <option value="processing" ${o.status === 'processing' ? 'selected' : ''}>${en ? 'Processing' : 'لە جێبەجێکردن'}</option>
+                <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>${en ? 'Completed' : 'تەواوبوو'}</option>
               </select>
-              <button type="button" onclick="deleteOrder('${esc(o.id)}')" class="h-9 px-2.5 rounded-lg border border-[var(--border)] hover:border-rose-500 text-rose-500 text-xs font-semibold cursor-pointer">سڕینەوە</button>
+              <button type="button" onclick="deleteOrder('${esc(o.id)}')" class="h-9 px-2.5 rounded-lg border border-[var(--border)] hover:border-rose-500 text-rose-500 text-xs font-semibold cursor-pointer">${esc(t('del'))}</button>
             </div>
           </div>
         `).join('');
       }
 
-      // Admin Products Table
-      document.getElementById('adminProductsBody').innerHTML = state.products.map(p => {
+      document.getElementById('addProductForm')?.classList.toggle('hidden', !hasPerm('addProducts'));
+      renderAdminProductsTable();
+      renderAdminGamePassEditor();
+      renderAdminTeamTab();
+
+      document.getElementById('setStoreName').value = state.settings.storeName;
+      document.getElementById('setWhatsapp').value = state.settings.whatsapp;
+      document.getElementById('setFacebook').value = state.settings.facebook;
+      document.getElementById('setPromo').value = state.settings.promoCode;
+      document.getElementById('setBanner').value = state.settings.bannerText;
+      document.getElementById('setPaymentInfo').value = state.settings.paymentInfo;
+    }
+
+    function renderAdminProductsTable() {
+      const tbody = document.getElementById('adminProductsBody');
+      if (!tbody) return;
+      const en = isEn();
+      const canPrice = hasPerm('editPrices');
+      const canEdit = hasPerm('addProducts');
+      const canDel = hasPerm('deleteProducts');
+      const q = (document.getElementById('adminProdSearch')?.value || '').trim().toLowerCase();
+      const list = state.products.filter(p => !q || p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q) || (p.console || '').toLowerCase().includes(q));
+
+      tbody.innerHTML = list.map(p => {
         const live = isSaleLive(p);
         const expired = p.saleActive !== false && p.saleEndsAt && Number(p.saleEndsAt) <= Date.now();
         const badge = live
           ? (p.saleEndsAt ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-600 text-xs font-bold tabular-nums">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}</span>`
-                          : `<span class="inline-block px-2 py-0.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold">داشکاندنی بەردەوام</span>`)
+                          : `<span class="inline-block px-2 py-0.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold">${en ? 'Ongoing Sale' : 'داشکاندنی بەردەوام'}</span>`)
           : expired
-            ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold">تەواوبوو → نرخی ئاسایی</span>`
-            : `<span class="inline-block px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] text-xs font-semibold">نرخی ئاسایی</span>`;
+            ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold">${en ? 'Ended → Regular' : 'تەواوبوو → نرخی ئاسایی'}</span>`
+            : `<span class="inline-block px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] text-xs font-semibold">${esc(t('regularPrice'))}</span>`;
         return `
         <tr class="hover:bg-[var(--background)]/40 align-middle">
           <td class="p-3">
@@ -2153,91 +2935,371 @@
               </div>
               <div class="min-w-0">
                 <div class="font-bold text-xs sm:text-sm truncate" dir="ltr">${esc(p.name)}</div>
-                <div class="text-xs text-[var(--muted-foreground)]" dir="ltr">${esc(p.console)} • ${esc(CATEGORY_LABELS[p.category] || p.category)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]" dir="ltr">${esc(p.console)} • ${esc(getCatLabel(p.category))}</div>
               </div>
             </div>
           </td>
           <td class="p-3">
-            <input type="number" step="500" min="500" value="${p.oldPrice}"
+            <input type="number" step="500" min="500" value="${p.oldPrice}" ${canPrice ? '' : 'disabled'}
               onchange="updateProductOldPrice('${esc(p.id)}', this.value)"
-              title="نرخی ئاسایی (بەرز)"
-              class="w-24 h-8 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold tabular-nums" />
+              class="w-24 h-8 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold tabular-nums disabled:opacity-50" />
           </td>
           <td class="p-3">
-            <input type="number" step="500" min="500" value="${p.price}"
+            <input type="number" step="500" min="500" value="${p.price}" ${canPrice ? '' : 'disabled'}
               onchange="updateProductPrice('${esc(p.id)}', this.value)"
-              title="نرخی داشکاندن"
-              class="w-24 h-8 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-bold text-[#16a34a] tabular-nums" />
+              class="w-24 h-8 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-bold text-[#16a34a] tabular-nums disabled:opacity-50" />
           </td>
           <td class="p-3 space-y-1.5">
             ${badge}
+            ${canPrice ? `
             <div class="flex flex-wrap gap-1">
-              <button type="button" onclick="setQuickSale('${esc(p.id)}', 2)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">٢ ڕۆژ</button>
-              <button type="button" onclick="setQuickSale('${esc(p.id)}', 7)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">٧ ڕۆژ</button>
-              <button type="button" onclick="endProductSale('${esc(p.id)}')" class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-semibold cursor-pointer">نرخی بەرز</button>
-            </div>
+              <button type="button" onclick="setQuickSale('${esc(p.id)}', 2)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">${en ? '2d' : '٢ ڕۆژ'}</button>
+              <button type="button" onclick="setQuickSale('${esc(p.id)}', 7)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">${en ? '7d' : '٧ ڕۆژ'}</button>
+              <button type="button" onclick="endProductSale('${esc(p.id)}')" class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-semibold cursor-pointer">${en ? 'End' : 'نرخی بەرز'}</button>
+            </div>` : ''}
           </td>
           <td class="p-3">
-            <button type="button" onclick="toggleProductStock('${esc(p.id)}')"
-              class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${p.inStock ? 'xbox-soft-bg text-[#16a34a]' : 'bg-rose-500/15 text-rose-500'}">
-              ${p.inStock ? 'بەردەستە' : 'نەماوە'}
+            <button type="button" ${canPrice || canEdit ? '' : 'disabled'} onclick="toggleProductStock('${esc(p.id)}')"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50 ${p.inStock ? 'xbox-soft-bg text-[#16a34a]' : 'bg-rose-500/15 text-rose-500'}">
+              ${p.inStock ? esc(t('inStock')) : esc(t('outOfStock'))}
             </button>
           </td>
-          <td class="p-3 whitespace-nowrap space-x-2 space-x-reverse">
-            <button type="button" onclick="openEditProductModal('${esc(p.id)}')" class="text-xs text-[#16a34a] font-bold hover:underline cursor-pointer">دەستکاری</button>
-            <button type="button" onclick="deleteProduct('${esc(p.id)}')" class="text-xs text-rose-500 font-semibold hover:underline cursor-pointer">سڕینەوە</button>
+          <td class="p-3 whitespace-nowrap flex items-center gap-3">
+            ${canEdit ? `<button type="button" onclick="openEditProductModal('${esc(p.id)}')" class="text-xs text-[#16a34a] font-bold hover:underline cursor-pointer">${esc(t('edit'))}</button>` : ''}
+            ${canDel ? `<button type="button" onclick="deleteProduct('${esc(p.id)}')" class="text-xs text-rose-500 font-semibold hover:underline cursor-pointer">${esc(t('del'))}</button>` : ''}
           </td>
         </tr>`;
       }).join('');
+    }
 
-      // Admin Settings Form
-      document.getElementById('setStoreName').value = state.settings.storeName;
-      document.getElementById('setWhatsapp').value = state.settings.whatsapp;
-      document.getElementById('setFacebook').value = state.settings.facebook;
-      document.getElementById('setPromo').value = state.settings.promoCode;
-      document.getElementById('setBanner').value = state.settings.bannerText;
-      document.getElementById('setPaymentInfo').value = state.settings.paymentInfo;
+    function renderAdminGamePassEditor() {
+      const wrap = document.getElementById('adminGamePassEditor');
+      if (!wrap) return;
+      if (!hasPerm('editPrices')) {
+        wrap.innerHTML = '';
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const en = isEn();
+      const plans = getGpPlans();
+      wrap.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold">${en ? 'Game Pass Price Editor (IQD)' : 'دەستکاری نرخی پاکێجەکانی Game Pass (د.ع)'}</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Changes update the Hero card and Game Pass page immediately.' : 'گۆڕانکارییەکان یەکسەر لەسەر سەرەتای سایت و پەڕەی گەیم پاس دەردەکەون.'}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          ${plans.map(plan => `
+            <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5">
+              <div class="font-bold text-sm" dir="ltr">${esc(plan.name)}</div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs">
+                  <thead class="text-[var(--muted-foreground)]">
+                    <tr>
+                      <th class="py-1 text-start">${en ? 'Dur' : 'ماوە'}</th>
+                      <th class="py-1 text-start">${en ? 'Home' : 'هۆم'}</th>
+                      <th class="py-1 text-start">${en ? 'Priv' : 'تایبەت'}</th>
+                      <th class="py-1 text-start">${en ? 'Code' : 'کۆد'}</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border)]">
+                    ${[1, 3, 6, 12].map(dur => {
+                      const pr = plan.prices[dur];
+                      return `
+                        <tr>
+                          <td class="py-1.5 font-bold whitespace-nowrap">${dur}m</td>
+                          <td class="py-1.5 pe-1"><input type="number" step="500" min="1000" value="${pr.home}" onchange="updateGpPrice('${plan.id}', ${dur}, 'home', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold text-[#16a34a] tabular-nums" /></td>
+                          <td class="py-1.5 pe-1"><input type="number" step="500" min="1000" value="${pr.private}" onchange="updateGpPrice('${plan.id}', ${dur}, 'private', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs tabular-nums" /></td>
+                          <td class="py-1.5"><input type="number" step="500" min="1000" value="${pr.code}" onchange="updateGpPrice('${plan.id}', ${dur}, 'code', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs tabular-nums" /></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function updateGpPrice(planId, dur, tier, val) {
+      if (!hasPerm('editPrices')) return;
+      state.gamePassPlans = structuredClone(getGpPlans());
+      const plan = state.gamePassPlans.find(p => p.id === planId);
+      const num = Math.max(1000, Math.round(Number(val) || 0));
+      if (!plan || !plan.prices[dur]) return;
+      plan.prices[dur][tier] = num;
+      logAdminAction(`${plan.name} ${dur}m (${tier}) → ${fmtIQD(num)}`);
+      saveState();
+      selectHeroDuration(heroDuration);
+      renderGamePass();
+      showToast(isEn() ? `Updated ${plan.name} (${dur}m ${tier}) to ${fmtIQD(num)}` : `نرخی ${plan.name} (${dur} مانگ) نوێکرایەوە بۆ ${fmtIQD(num)}`);
+    }
+
+    function renderAdminTeamTab() {
+      const wrap = document.getElementById('admin-tab-admins');
+      if (!wrap) return;
+      const en = isEn();
+      const me = getCurrentAdmin();
+      const canManage = hasPerm('manageAdmins');
+      const permLabels = en ? ADMIN_PERM_LABELS.en : ADMIN_PERM_LABELS.ckb;
+      const staffCount = state.admins.filter(a => a.role !== 'owner').length;
+      const logs = Array.isArray(state.adminLogs) ? state.adminLogs.slice(0, 20) : [];
+
+      wrap.innerHTML = `
+        <div class="p-4 rounded-2xl border border-amber-500/35 bg-amber-500/10 text-xs leading-relaxed space-y-1">
+          <div class="font-bold text-amber-700">${en ? 'Important Note for Multi-Device Teams (Owner + 4 Staff):' : 'تێبینی گرنگ بۆ کارکردن لەسەر چەند ئامێرێک (خاوەن فرۆشگا + ٤ کارمەند):'}</div>
+          <div class="text-[var(--foreground)]/90">
+            ${en
+              ? 'This site runs on static GitHub Pages, so changes & admin accounts save in this browser. To share your team accounts, new games, and edited prices with your 4 workers on their phones, click "Export Backup (JSON)" above and send the file on WhatsApp — they click "Import Backup (JSON)" on their device to sign in.'
+              : 'ئەم سایتە لەسەر GitHub Pages ـی بێبەرامبەرە، بۆیە گۆڕانکاری و ئەدمینەکان لە هەمان براوزەر پاشەکەوت دەبن. بۆ ئەوەی هەموو یاری و نرخ و ئەکاونتی ٤ کارمەندەکەت بدەیتە مۆبایلەکانیان، کرتە لە «پاشەکەوت (JSON)» بکە و فایلەکەیان بۆ بنێرە لە واتسئەپ تا لەلای خۆیان «هاوردە (JSON)» بکەن.'}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+              <h2 class="text-base font-bold">${en ? `Team Admins (${staffCount} staff added)` : `تیمی ئەدمینەکان (${staffCount} کارمەند زیادکراوە)`}</h2>
+              <div class="space-y-2.5">
+                ${state.admins.map(a => {
+                  const isSelf = me && me.id === a.id;
+                  const activePerms = Object.entries(a.perms || {}).filter(([, v]) => v).map(([k]) => permLabels[k] || k);
+                  return `
+                    <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2">
+                      <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <strong class="text-sm">${esc(a.name)}</strong>
+                            <span class="text-xs text-[var(--muted-foreground)] font-mono" dir="ltr">@${esc(a.username)}</span>
+                            <span class="px-2 py-0.5 rounded-md text-xs font-bold ${a.role === 'owner' ? 'xbox-btn' : 'xbox-soft-bg text-[#16a34a]'}">${esc(roleLabel(a.role))}</span>
+                            ${a.active === false ? `<span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-500 text-xs font-bold">${en ? 'Disabled' : 'ڕاگیراوە'}</span>` : ''}
+                          </div>
+                          <div class="text-xs text-[var(--muted-foreground)] mt-1">${a.role === 'owner' ? (en ? 'All permissions' : 'هەموو دەسەڵاتەکان') : esc(activePerms.join(' • ') || (en ? 'View only' : 'تەنها بینین'))}</div>
+                        </div>
+                        ${canManage && a.role !== 'owner' ? `
+                          <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="toggleAdminActive('${esc(a.id)}')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold cursor-pointer">${a.active === false ? (en ? 'Enable' : 'چالاککردن') : (en ? 'Disable' : 'ڕاگرتن')}</button>
+                            <button type="button" onclick="promptResetAdminPass('${esc(a.id)}')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold cursor-pointer">${en ? 'Reset Pass' : 'وشەی نهێنی'}</button>
+                            ${!isSelf ? `<button type="button" onclick="deleteTeamAdmin('${esc(a.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-semibold cursor-pointer">${esc(t('del'))}</button>` : ''}
+                          </div>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+              <h3 class="text-sm font-bold">${en ? 'Recent Team Activity' : 'تۆماری چالاکی تیم'}</h3>
+              ${logs.length === 0
+                ? `<div class="text-xs text-[var(--muted-foreground)]">${en ? 'No actions logged yet.' : 'هێشتا هیچ چالاکییەک تۆمار نەکراوە.'}</div>`
+                : `<div class="divide-y divide-[var(--border)] text-xs max-h-60 overflow-y-auto">
+                    ${logs.map(l => `
+                      <div class="py-2 flex flex-wrap items-center justify-between gap-2">
+                        <span><strong>${esc(l.admin)}</strong> — ${esc(l.action)}</span>
+                        <span class="text-[var(--muted-foreground)] tabular-nums" dir="ltr">${esc(l.ts)}</span>
+                      </div>
+                    `).join('')}
+                  </div>`
+              }
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            ${canManage ? `
+              <form onsubmit="handleAddTeamAdmin(event)" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+                <h2 class="text-base font-bold">${en ? '+ Add New Admin (Staff)' : '+ زیادکردنی ئەدمینی نوێ (کارمەند)'}</h2>
+                <label class="block space-y-1 text-xs">
+                  <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Full Name' : 'ناوی تەواو'}</span>
+                  <input id="newAdminName" required placeholder="${en ? 'e.g. Ali Hassan' : 'نموونە: عەلی حەسەن'}"
+                    class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label class="block space-y-1 text-xs">
+                    <span class="font-semibold text-[var(--muted-foreground)]">Username</span>
+                    <input id="newAdminUser" required dir="ltr" placeholder="ali"
+                      class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+                  </label>
+                  <label class="block space-y-1 text-xs">
+                    <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Password' : 'وشەی نهێنی'}</span>
+                    <input id="newAdminPass" type="password" minlength="4" required dir="ltr" placeholder="••••"
+                      class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+                  </label>
+                </div>
+                <label class="block space-y-1 text-xs">
+                  <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Role Preset' : 'ڕۆڵ / ئاست'}</span>
+                  <select id="newAdminRole" onchange="applyRolePresetCheckboxes(this.value)" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
+                    <option value="editor">${en ? 'Staff (Edit Prices, Add Games & Orders)' : 'کارمەند (نرخ، یاری نوێ و داواکاری)'}</option>
+                    <option value="admin">${en ? 'Full Admin (Everything except Team)' : 'ئەدمینی تەواو (بێجگە لە بەڕێوەبردنی تیم)'}</option>
+                    <option value="orders">${en ? 'Orders Staff (Orders Only)' : 'تەنها داواکارییەکان'}</option>
+                  </select>
+                </label>
+                <div class="space-y-1.5 pt-1">
+                  <div class="text-xs font-semibold text-[var(--muted-foreground)]">${en ? 'Permissions:' : 'دەسەڵاتەکان:'}</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                    ${Object.keys(permLabels).map(k => `
+                      <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="new-adm-perm accent-[#107C10] w-4 h-4" data-perm="${k}" ${ROLE_PRESETS.editor[k] ? 'checked' : ''} />
+                        <span>${esc(permLabels[k])}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+                <button type="submit" class="w-full xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+                  ${en ? 'Add Team Admin' : 'زیادکردن وەک ئەدمین'}
+                </button>
+              </form>
+            ` : ''}
+
+            <form onsubmit="handleChangeMyAdminPass(event)" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+              <h3 class="text-sm font-bold">${en ? 'Change My Password' : 'گۆڕینی وشەی نهێنی خۆم'}</h3>
+              <label class="block space-y-1 text-xs">
+                <span class="text-[var(--muted-foreground)]">${en ? 'New Password (min 4 chars)' : 'وشەی نهێنی نوێ (لانیکەم ٤ پیت)'}</span>
+                <input id="myNewAdminPass" type="password" minlength="4" required dir="ltr" placeholder="••••••"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+              </label>
+              <button type="submit" class="w-full px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                ${en ? 'Update My Password' : 'نوێکردنەوەی وشەی نهێنی'}
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyRolePresetCheckboxes(role) {
+      const preset = ROLE_PRESETS[role] || ROLE_PRESETS.editor;
+      document.querySelectorAll('.new-adm-perm').forEach(cb => {
+        cb.checked = Boolean(preset[cb.dataset.perm]);
+      });
+    }
+
+    async function handleAddTeamAdmin(e) {
+      e.preventDefault();
+      if (!hasPerm('manageAdmins')) return;
+      const name = document.getElementById('newAdminName').value.trim();
+      const username = document.getElementById('newAdminUser').value.trim().toLowerCase().replace(/\s+/g, '');
+      const pass = document.getElementById('newAdminPass').value;
+      const role = document.getElementById('newAdminRole').value;
+      if (!name || !username) return;
+      if (state.admins.some(a => a.username.toLowerCase() === username)) {
+        showToast(isEn() ? 'Username already exists!' : 'ئەم ناوی بەکارهێنەرە پێشتر هەیە!');
+        return;
+      }
+      const perms = {};
+      document.querySelectorAll('.new-adm-perm').forEach(cb => { perms[cb.dataset.perm] = cb.checked; });
+      const salt = randomSalt();
+      const passHash = await hashPassword(pass, salt);
+      state.admins.push({ id: 'adm-' + Date.now(), name, username, role, active: true, salt, passHash, perms, createdAt: new Date().toISOString().slice(0, 10) });
+      logAdminAction(isEn() ? `Added admin: ${name} (@${username})` : `ئەدمینی نوێ زیادکرا: ${name} (@${username})`);
+      saveState();
+      renderAdmin();
+      showToast(isEn() ? `${name} added as admin!` : `${name} وەک ئەدمین زیادکرا!`);
+    }
+
+    function toggleAdminActive(id) {
+      if (!hasPerm('manageAdmins')) return;
+      const a = state.admins.find(x => x.id === id);
+      if (!a || a.role === 'owner') return;
+      a.active = a.active === false ? true : false;
+      logAdminAction(`${a.active ? (isEn() ? 'Enabled' : 'چالاککرا') : (isEn() ? 'Disabled' : 'ڕاگیرا')}: ${a.name}`);
+      saveState();
+      renderAdmin();
+    }
+
+    async function promptResetAdminPass(id) {
+      if (!hasPerm('manageAdmins')) return;
+      const a = state.admins.find(x => x.id === id);
+      if (!a) return;
+      const np = window.prompt(isEn() ? `Enter new password for ${a.name} (min 4 chars):` : `وشەی نهێنی نوێ بۆ ${a.name} بنووسە (لانیکەم ٤ پیت):`);
+      if (!np || np.length < 4) return;
+      const salt = randomSalt();
+      a.salt = salt;
+      a.passHash = await hashPassword(np, salt);
+      logAdminAction(isEn() ? `Reset password for ${a.name}` : `وشەی نهێنی ${a.name} گۆڕدرا`);
+      saveState();
+      renderAdmin();
+      showToast(isEn() ? 'Password updated!' : 'وشەی نهێنی نوێکرایەوە!');
+    }
+
+    function deleteTeamAdmin(id) {
+      if (!hasPerm('manageAdmins')) return;
+      const a = state.admins.find(x => x.id === id);
+      if (!a || a.role === 'owner') return;
+      state.admins = state.admins.filter(x => x.id !== id);
+      logAdminAction(isEn() ? `Removed admin: ${a.name}` : `ئەدمین لابرا: ${a.name}`);
+      saveState();
+      renderAdmin();
+      showToast(isEn() ? 'Admin removed' : 'ئەدمین لابرا');
+    }
+
+    async function handleChangeMyAdminPass(e) {
+      e.preventDefault();
+      const me = getCurrentAdmin();
+      if (!me) return;
+      const np = document.getElementById('myNewAdminPass').value;
+      if (!np || np.length < 4) return;
+      const salt = randomSalt();
+      me.salt = salt;
+      me.passHash = await hashPassword(np, salt);
+      logAdminAction(isEn() ? 'Changed own password' : 'وشەی نهێنی خۆی گۆڕی');
+      saveState();
+      e.target.reset();
+      showToast(isEn() ? 'Your password has been updated!' : 'وشەی نهێنیەکەت نوێکرایەوە!');
     }
 
     function updateOrderStatus(id, status) {
+      if (!hasPerm('manageOrders')) return;
       const o = state.orders.find(x => x.id === id);
       if (!o) return;
       o.status = status;
+      logAdminAction(`Order ${id} → ${status}`);
       saveState();
       renderAdmin();
-      showToast(`دۆخی داواکاری ${id} نوێکرایەوە`);
+      showToast(isEn() ? `Order ${id} updated` : `دۆخی داواکاری ${id} نوێکرایەوە`);
     }
 
     function deleteOrder(id) {
+      if (!hasPerm('manageOrders')) return;
       state.orders = state.orders.filter(x => x.id !== id);
+      logAdminAction(`Deleted order ${id}`);
       saveState();
       renderAdmin();
-      showToast('داواکاری سڕایەوە');
+      showToast(isEn() ? 'Order deleted' : 'داواکاری سڕایەوە');
     }
 
     function updateProductPrice(id, val) {
+      if (!hasPerm('editPrices')) return;
       const p = state.products.find(x => x.id === id);
       const num = Math.max(500, Math.round(Number(val) || 0));
       if (!p) return;
       p.price = num;
+      logAdminAction(`${p.name} sale price → ${fmtIQD(num)}`);
       saveState();
       renderCatalog();
       renderAdmin();
-      showToast(`نرخی داشکاندنی ${p.name} نوێکرایەوە بۆ ${fmtIQD(num)}`);
+      showToast(isEn() ? `${p.name} price updated to ${fmtIQD(num)}` : `نرخی داشکاندنی ${p.name} نوێکرایەوە بۆ ${fmtIQD(num)}`);
     }
 
     function updateProductOldPrice(id, val) {
+      if (!hasPerm('editPrices')) return;
       const p = state.products.find(x => x.id === id);
       const num = Math.max(500, Math.round(Number(val) || 0));
       if (!p) return;
       p.oldPrice = num;
+      logAdminAction(`${p.name} regular price → ${fmtIQD(num)}`);
       saveState();
       renderCatalog();
       renderAdmin();
-      showToast(`نرخی ئاسایی ${p.name} نوێکرایەوە بۆ ${fmtIQD(num)}`);
+      showToast(isEn() ? `${p.name} regular price updated to ${fmtIQD(num)}` : `نرخی ئاسایی ${p.name} نوێکرایەوە بۆ ${fmtIQD(num)}`);
     }
 
     function setQuickSale(id, days) {
+      if (!hasPerm('editPrices')) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       if (p.price >= p.oldPrice) {
@@ -2246,29 +3308,31 @@
       p.saleActive = true;
       p.saleEndsAt = Date.now() + days * 24 * 60 * 60 * 1000;
       p.hot = true;
+      logAdminAction(`${p.name}: ${days}d sale`);
       saveState();
       renderAdmin();
       renderCatalog();
-      showToast(`داشکاندنی ${days} ڕۆژ بۆ ${p.name} چالاک کرا!`);
+      showToast(isEn() ? `${days}-day sale enabled for ${p.name}` : `داشکاندنی ${days} ڕۆژ بۆ ${p.name} چالاک کرا!`);
     }
 
     function endProductSale(id) {
+      if (!hasPerm('editPrices')) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       p.saleActive = false;
       p.saleEndsAt = null;
       p.hot = false;
+      logAdminAction(`${p.name}: sale ended`);
       saveState();
       renderAdmin();
       renderCatalog();
-      showToast(`داشکاندنی ${p.name} کۆتایی هات — گەڕایەوە سەر نرخی ئاسایی (${fmtIQD(p.oldPrice)})`);
+      showToast(isEn() ? `${p.name} sale ended` : `داشکاندنی ${p.name} کۆتایی هات — گەڕایەوە سەر نرخی ئاسایی (${fmtIQD(p.oldPrice)})`);
     }
 
     function toggleCustomDate(wrapId, val) {
       document.getElementById(wrapId)?.classList.toggle('hidden', val !== 'custom');
     }
 
-    // Image Picker State (Add & Edit forms)
     const pickedImages = { new: '', edit: '' };
     const AUTO_THEME_PRESETS = [
       { keys: ['battlefield', 'bf'], theme: ['#0f2942', '#0ea5e9', '#f97316'], image: BF6_COVER },
@@ -2288,7 +3352,7 @@
       if (src) {
         box.innerHTML = `<img src="${esc(src)}" alt="Preview" class="w-full h-full object-cover" />`;
       } else {
-        box.innerHTML = `<span class="text-xs text-[var(--muted-foreground)] px-2 text-center">${name ? 'کۆڤەری خۆکار ئامادەیە' : 'پێشبینینی وێنە'}</span>`;
+        box.innerHTML = `<span class="text-xs text-[var(--muted-foreground)] px-2 text-center">${name ? (isEn() ? 'Auto cover ready' : 'کۆڤەری خۆکار ئامادەیە') : (isEn() ? 'Image preview' : 'پێشبینینی وێنە')}</span>`;
       }
     }
 
@@ -2308,7 +3372,7 @@
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           pickedImages[slot] = canvas.toDataURL('image/jpeg', 0.78);
           updateImagePreview(slot);
-          showToast('وێنەکە بە سەرکەوتوویی دانرا');
+          showToast(isEn() ? 'Image ready!' : 'وێنەکە بە سەرکەوتوویی دانرا');
         };
         img.src = reader.result;
       };
@@ -2336,59 +3400,65 @@
       if (match && match.image) {
         pickedImages[slot] = match.image;
         updateImagePreview(slot, nm);
-        showToast('وێنەی گونجاو بە خۆکاری هەڵبژێردرا!');
+        showToast(isEn() ? 'Matching cover selected!' : 'وێنەی گونجاو بە خۆکاری هەڵبژێردرا!');
       } else {
         pickedImages[slot] = '';
         updateImagePreview(slot, nm || 'game');
-        showToast('ڕەنگ و کۆڤەری تایبەت بە خۆکاری ئامادەکرا (دەتوانیت وێنەش دابنێیت)');
+        showToast(isEn() ? 'Custom cover theme ready' : 'ڕەنگ و کۆڤەری تایبەت بە خۆکاری ئامادەکرا (دەتوانیت وێنەش دابنێیت)');
       }
     }
 
     let editingProductId = null;
     function openEditProductModal(id) {
+      if (!hasPerm('addProducts')) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
+      const en = isEn();
       editingProductId = id;
       pickedImages.edit = p.image || '';
       const curMode = !p.saleActive ? 'none' : (!p.saleEndsAt ? 'forever' : 'custom');
       const dtVal = p.saleEndsAt ? new Date(p.saleEndsAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
       document.getElementById('editProductModalContent').innerHTML = `
         <form onsubmit="handleSaveEditProduct(event)" class="space-y-3.5 pt-1">
-          <h2 class="text-lg font-extrabold">دەستکاری یاری و داشکاندن</h2>
+          <h2 class="text-lg font-extrabold">${en ? 'Edit Game & Price' : 'دەستکاری یاری و داشکاندن'}</h2>
           <label class="block space-y-1 text-xs">
-            <span class="font-semibold text-[var(--muted-foreground)]">ناوی یاری</span>
+            <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Game Name' : 'ناوی یاری'}</span>
             <input id="editProdName" required value="${esc(p.name)}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
           </label>
           <div class="grid grid-cols-2 gap-2.5">
             <label class="block space-y-1 text-xs">
-              <span class="font-semibold text-[var(--muted-foreground)]">نرخی ئاسایی (بەرز - د.ع)</span>
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Regular Price (IQD)' : 'نرخی ئاسایی (بەرز - د.ع)'}</span>
               <input id="editProdOldPrice" type="number" min="500" step="500" required value="${p.oldPrice}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" />
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="font-semibold text-[var(--muted-foreground)]">نرخی داشکاندن (د.ع)</span>
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Sale Price (IQD)' : 'نرخی داشکاندن (د.ع)'}</span>
               <input id="editProdPrice" type="number" min="500" step="500" required value="${p.price}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-bold text-[#16a34a] tabular-nums" />
             </label>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <label class="block space-y-1 text-xs">
-              <span class="font-semibold text-[var(--muted-foreground)]">ماوەی داشکاندن</span>
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Sale Duration' : 'ماوەی داشکاندن'}</span>
               <select id="editProdSaleDuration" onchange="toggleCustomDate('editProdCustomDateWrap', this.value)" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
-                <option value="none" ${curMode === 'none' ? 'selected' : ''}>بێ داشکاندن (نرخی ئاسایی)</option>
-                <option value="2">داشکاندن بۆ ٢ ڕۆژ</option>
-                <option value="7">داشکاندن بۆ ٧ ڕۆژ</option>
-                <option value="14">داشکاندن بۆ ١٤ ڕۆژ</option>
-                <option value="forever" ${curMode === 'forever' ? 'selected' : ''}>بەردەوام (بێ کات)</option>
-                <option value="custom" ${curMode === 'custom' ? 'selected' : ''}>بەرواری دیاریکراو</option>
+                <option value="none" ${curMode === 'none' ? 'selected' : ''}>${en ? 'No sale (regular)' : 'بێ داشکاندن (نرخی ئاسایی)'}</option>
+                <option value="2">${en ? '2 Days Flash Sale' : 'داشکاندن بۆ ٢ ڕۆژ'}</option>
+                <option value="7">${en ? '7 Days Sale' : 'داشکاندن بۆ ٧ ڕۆژ'}</option>
+                <option value="14">${en ? '14 Days Sale' : 'داشکاندن بۆ ١٤ ڕۆژ'}</option>
+                <option value="forever" ${curMode === 'forever' ? 'selected' : ''}>${en ? 'Ongoing Sale' : 'بەردەوام (بێ کات)'}</option>
+                <option value="custom" ${curMode === 'custom' ? 'selected' : ''}>${en ? 'Custom Date' : 'بەرواری دیاریکراو'}</option>
               </select>
             </label>
             <label id="editProdCustomDateWrap" class="${curMode === 'custom' ? '' : 'hidden'} block space-y-1 text-xs">
-              <span class="font-semibold text-[var(--muted-foreground)]">کاتی تەواوبوون</span>
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Ends At' : 'کاتی تەواوبوون'}</span>
               <input id="editProdCustomDate" type="datetime-local" value="${dtVal}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
             </label>
           </div>
           <label class="block space-y-1 text-xs">
-            <span class="font-semibold text-[var(--muted-foreground)]">وەسف</span>
-            <textarea id="editProdDesc" rows="2" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">${esc(p.desc)}</textarea>
+            <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Description (Kurdish)' : 'وەسف (کوردی)'}</span>
+            <textarea id="editProdDesc" rows="2" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">${esc(p.desc || '')}</textarea>
+          </label>
+          <label class="block space-y-1 text-xs">
+            <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Description (English)' : 'وەسف (ئینگلیزی - ئارەزوومەندانە)'}</span>
+            <textarea id="editProdDescEn" rows="2" dir="ltr" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">${esc(p.descEn || PRODUCT_DESC_EN[p.id] || '')}</textarea>
           </label>
           <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2">
             <div class="aspect-[16/9] rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--card)] flex items-center justify-center" id="editProdImagePreview">
@@ -2396,22 +3466,22 @@
             </div>
             <div class="flex flex-wrap gap-2">
               <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
-                📷 گۆڕینی وێنە
+                📷 ${en ? 'Change Image' : 'گۆڕینی وێنە'}
                 <input id="editProdImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'edit')" />
               </label>
-              <button type="button" onclick="autoPickCover('edit')" class="px-3 py-1.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold cursor-pointer">✨ خۆکار</button>
-              <button type="button" onclick="clearPickedImage('edit')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-rose-500 cursor-pointer">سڕینەوە</button>
+              <button type="button" onclick="autoPickCover('edit')" class="px-3 py-1.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold cursor-pointer">✨ ${en ? 'Auto' : 'خۆکار'}</button>
+              <button type="button" onclick="clearPickedImage('edit')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-rose-500 cursor-pointer">${esc(t('del'))}</button>
             </div>
             <input id="editProdImageUrl" type="url" dir="ltr" value="${p.image && !p.image.startsWith('data:') ? esc(p.image) : ''}" oninput="handleImageUrlInput('edit', this.value)"
-              placeholder="یان لینکی وێنە https://..." class="w-full h-9 px-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+              placeholder="https://..." class="w-full h-9 px-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
           </div>
           <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
             <input id="editProdHot" type="checkbox" ${p.hot ? 'checked' : ''} class="accent-[#107C10] w-4 h-4" />
-            ئۆفەری گەرم (Hot Deal)
+            ${esc(t('hotDeal'))}
           </label>
           <div class="flex gap-2">
-            <button type="button" onclick="closeEditProductModal()" class="px-4 py-2.5 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer">هەڵوەشاندنەوە</button>
-            <button type="submit" class="flex-1 xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">پاشەکەوتکردنی گۆڕانکاری</button>
+            <button type="button" onclick="closeEditProductModal()" class="px-4 py-2.5 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer">${esc(t('cancel'))}</button>
+            <button type="submit" class="flex-1 xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">${esc(t('save'))}</button>
           </div>
         </form>
       `;
@@ -2424,12 +3494,14 @@
 
     function handleSaveEditProduct(e) {
       e.preventDefault();
+      if (!hasPerm('addProducts')) return;
       const p = state.products.find(x => x.id === editingProductId);
       if (!p) return;
       p.name = document.getElementById('editProdName').value.trim();
       p.oldPrice = Math.max(500, Number(document.getElementById('editProdOldPrice').value) || p.oldPrice);
       p.price = Math.max(500, Number(document.getElementById('editProdPrice').value) || p.price);
       p.desc = document.getElementById('editProdDesc').value.trim();
+      p.descEn = document.getElementById('editProdDescEn').value.trim();
       p.hot = document.getElementById('editProdHot').checked;
       p.image = pickedImages.edit || '';
       const durVal = document.getElementById('editProdSaleDuration').value;
@@ -2437,38 +3509,46 @@
       const saleMeta = saleEndsFromDuration(durVal, customVal);
       p.saleActive = saleMeta.saleActive;
       p.saleEndsAt = saleMeta.saleEndsAt;
+      logAdminAction(`Edited ${p.name} (${fmtIQD(p.price)})`);
       saveState();
       closeEditProductModal();
       renderAdmin();
       renderCatalog();
-      showToast(`${p.name} نوێکرایەوە!`);
+      showToast(isEn() ? `${p.name} updated!` : `${p.name} نوێکرایەوە!`);
     }
 
     function toggleProductStock(id) {
+      if (!hasPerm('editPrices') && !hasPerm('addProducts')) return;
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       p.inStock = !p.inStock;
+      logAdminAction(`${p.name} → ${p.inStock ? 'in stock' : 'out of stock'}`);
       saveState();
       renderAdmin();
       renderCatalog();
     }
 
     function deleteProduct(id) {
+      if (!hasPerm('deleteProducts')) return;
+      const p = state.products.find(x => x.id === id);
       state.products = state.products.filter(x => x.id !== id);
+      if (p) logAdminAction(`Deleted game: ${p.name}`);
       saveState();
       renderAdmin();
       renderCatalog();
-      showToast('یارییەکە لابرا');
+      showToast(isEn() ? 'Game removed' : 'یارییەکە لابرا');
     }
 
     function handleAddProduct(e) {
       e.preventDefault();
+      if (!hasPerm('addProducts')) return;
       const name = document.getElementById('newProdName').value.trim();
       const cat = document.getElementById('newProdCategory').value;
       const con = document.getElementById('newProdConsole').value;
       const oldP = Number(document.getElementById('newProdOldPrice').value) || 40000;
       const price = Number(document.getElementById('newProdPrice').value) || 15000;
       const desc = document.getElementById('newProdDesc').value.trim() || 'بە گەرەنتی تەواو و گەیاندنی خێرا لە کوردستان.';
+      const descEn = document.getElementById('newProdDescEn')?.value.trim() || '';
       const hot = document.getElementById('newProdHot').checked;
       const durVal = document.getElementById('newProdSaleDuration').value;
       const customVal = document.getElementById('newProdCustomDate')?.value;
@@ -2497,20 +3577,24 @@
         hot: hot || saleMeta.saleActive,
         inStock: true,
         desc,
+        descEn,
         theme,
         tag: name.split(' ').slice(0, 2).join(' ').toUpperCase()
       });
+      logAdminAction(`Added game: ${name} (${fmtIQD(price)})`);
       saveState();
       e.target.reset();
       clearPickedImage('new');
       toggleCustomDate('newProdCustomDateWrap', '2');
       renderAdmin();
       renderCatalog();
-      showToast(`${name} زیادکرا بۆ فرۆشگا!`);
+      renderGiftCards();
+      showToast(isEn() ? `${name} added to store!` : `${name} زیادکرا بۆ فرۆشگا!`);
     }
 
     function handleSaveSettings(e) {
       e.preventDefault();
+      if (!hasPerm('manageSettings')) return;
       state.settings = {
         storeName: document.getElementById('setStoreName').value.trim() || 'Muhamad Ahmad',
         whatsapp: document.getElementById('setWhatsapp').value.trim(),
@@ -2519,9 +3603,10 @@
         bannerText: document.getElementById('setBanner').value.trim(),
         paymentInfo: document.getElementById('setPaymentInfo').value.trim()
       };
+      logAdminAction('Updated store settings');
       saveState();
       syncBranding();
-      showToast('ڕێکخستنەکانی فرۆشگا پاشەکەوتکران');
+      showToast(isEn() ? 'Store settings saved!' : 'ڕێکخستنەکانی فرۆشگا پاشەکەوتکران');
     }
 
     function exportBackup() {
@@ -2532,22 +3617,70 @@
       a.download = 'muhamad-ahmad-xbox-store-backup.json';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('فایلی پاشەکەوت داگیرا');
+      showToast(isEn() ? 'Backup file downloaded!' : 'فایلی پاشەکەوت داگیرا');
+    }
+
+    function importBackup(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.products)) {
+            showToast(isEn() ? 'Invalid backup file' : 'فایلی پاشەکەوت دروست نییە');
+            return;
+          }
+          state = {
+            ...state,
+            ...parsed,
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            products: parsed.products,
+            gamePassPlans: Array.isArray(parsed.gamePassPlans) && parsed.gamePassPlans.length ? parsed.gamePassPlans : structuredClone(GAME_PASS_PLANS),
+            admins: Array.isArray(parsed.admins) ? parsed.admins : state.admins,
+            adminLogs: Array.isArray(parsed.adminLogs) ? parsed.adminLogs : []
+          };
+          logAdminAction(isEn() ? 'Imported backup JSON' : 'فایلی پاشەکەوت هاوردەکرا');
+          saveState();
+          applyLanguage();
+          syncBranding();
+          selectHeroDuration(heroDuration);
+          renderCategoryChips();
+          renderCatalog();
+          renderGamePass();
+          renderGiftCards();
+          renderOrders();
+          renderAdmin();
+          showToast(isEn() ? 'Store backup imported! Sign in with your admin account.' : 'داتای فرۆشگا هاوردەکرا! ئێستا دەتوانیت بچیتە ژوورەوە.');
+        } catch {
+          showToast(isEn() ? 'Could not read JSON file' : 'هەڵە لە خوێندنەوەی فایلی JSON');
+        }
+      };
+      reader.readAsText(file);
+      input.value = '';
     }
 
     function resetDemoData() {
+      const me = getCurrentAdmin();
+      if (!me || me.role !== 'owner') return;
       localStorage.removeItem(STORAGE_KEY);
+      setCurrentAdminSession(null);
       state = loadState();
+      applyLanguage();
       syncBranding();
+      selectHeroDuration(1);
       renderCategoryChips();
       renderCatalog();
+      renderGamePass();
+      renderGiftCards();
       renderAdmin();
-      showToast('داتای بنەڕەتی گەڕێندرایەوە');
+      showToast(isEn() ? 'Default store data restored' : 'داتای بنەڕەتی گەڕێندرایەوە');
     }
 
     // ---------- FAQ ----------
     function renderFaq() {
-      document.getElementById('faqList').innerHTML = FAQ_ITEMS.map((f, i) => `
+      const list = isEn() ? FAQ_ITEMS_EN : FAQ_ITEMS;
+      document.getElementById('faqList').innerHTML = list.map((f, i) => `
         <details class="py-3 group" ${i === 0 ? 'open' : ''}>
           <summary class="flex items-center justify-between gap-2 font-bold text-sm cursor-pointer list-none">
             <span>${esc(f.q)}</span>
@@ -2912,13 +4045,15 @@
       copyText(state.settings.promoCode, `کۆدی ${state.settings.promoCode} کۆپیکرا!`);
     });
 
+    applyLanguage();
     syncBranding();
     selectHeroDuration(1);
     renderCategoryChips();
     renderCatalog();
+    renderGiftCards();
     renderFaq();
     navigate('store');
-    setAdminTab('orders');
+    setAdminTab('products');
     setInterval(() => {
       if (currentView === 'store') renderCatalog();
       if (currentView === 'admin' && adminTab === 'products') renderAdmin();
