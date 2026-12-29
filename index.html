@@ -3632,26 +3632,56 @@
       return { hd: thumb, fallback: '', tag: 'Cover' };
     }
 
-    function scoreGameEdition(title, query) {
-      const t = (title || '').toLowerCase().trim();
-      const q = (query || '').toLowerCase().trim();
-      let score = 0;
-      if (t === q) score += 120;
-      if (t.includes('standard edition')) score += 70;
-      if (t.startsWith(q)) score += 35;
-      const nonStdWords = [
-        'deluxe', 'ultimate', 'premium', 'gold', 'definitive', 'complete',
-        'goty', 'game of the year', 'content', 'bundle', 'collection',
-        'master assassin', 'cross-gen', 'vault', 'starter', 'pack',
-        'dlc', 'add-on', 'season', 'pass', 'demo', 'trial', 'lite',
-        'beta', 'upgrade', 'points', 'coins', 'credits', 'edition:'
+    const EDITION_META = {
+      standard:   { label: 'Standard',   rank: 1, cls: 'bg-[#107C10] text-white' },
+      special:    { label: 'Special',    rank: 2, cls: 'bg-teal-600 text-white' },
+      deluxe:     { label: 'Deluxe',     rank: 3, cls: 'bg-blue-600 text-white' },
+      gold:       { label: 'Gold',       rank: 4, cls: 'bg-yellow-500 text-black' },
+      premium:    { label: 'Premium',    rank: 5, cls: 'bg-purple-600 text-white' },
+      ultimate:   { label: 'Ultimate',   rank: 6, cls: 'bg-amber-500 text-black' },
+      definitive: { label: 'Definitive', rank: 7, cls: 'bg-rose-600 text-white' },
+      complete:   { label: 'Complete',   rank: 8, cls: 'bg-indigo-600 text-white' }
+    };
+
+    function isAddonOrJunk(title, query) {
+      const t = (title || '').toLowerCase();
+      const q = (query || '').toLowerCase();
+      const junkTerms = [
+        'upgrade', 'add-on', 'addon', 'dlc', 'starter pack', 'car pack',
+        'treasure map', 'season pass', 'expansion', 'pre-order', 'bonus',
+        'points', 'coins', 'credits', 'currency', 'vc ', 'pack', 'mount',
+        'hat', 'skin', 'cosmetic', 'soundtrack', 'artbook', 'demo', 'trial',
+        'beta', 'lite', 'story mode only', 'content', ' + '
       ];
-      for (const w of nonStdWords) {
-        if (t.includes(w) && !q.includes(w)) score -= 45;
+      for (const term of junkTerms) {
+        if (t.includes(term) && !q.includes(term)) return true;
       }
-      // Prefer shorter, cleaner exact title
-      score -= t.length * 0.15;
-      return score;
+      // Reject bundles of multiple games
+      if (t.includes('bundle') && !q.includes('bundle')) return true;
+      // Reject "Edition Content" etc.
+      if (t.includes('edition content') && !q.includes('content')) return true;
+      return false;
+    }
+
+    function detectEditionKey(title) {
+      const t = (title || '').toLowerCase();
+      if (t.includes('ultimate')) return 'ultimate';
+      if (t.includes('premium')) return 'premium';
+      if (t.includes('gold')) return 'gold';
+      if (t.includes('deluxe')) return 'deluxe';
+      if (t.includes('special')) return 'special';
+      if (t.includes('definitive')) return 'definitive';
+      if (t.includes('complete') || t.includes('goty') || t.includes('game of the year')) return 'complete';
+      return 'standard';
+    }
+
+    function titleMatchesQuery(title, query) {
+      const t = (title || '').toLowerCase().replace(/[®™:–—\-]/g, ' ').replace(/\s+/g, ' ').trim();
+      const q = (query || '').toLowerCase().replace(/[®™:–—\-]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!q) return true;
+      if (t.includes(q)) return true;
+      const words = q.split(' ').filter(Boolean);
+      return words.every(w => t.includes(w));
     }
 
     async function searchXboxStoreCovers(query) {
@@ -3660,114 +3690,123 @@
       const res = await fetch(suggestUrl);
       if (!res.ok) throw new Error('MS suggest ' + res.status);
       const data = await res.json();
-      const candidates = [];
+
+      // Gather matching real game products and group by edition (1 best product per edition)
+      const byEdition = {};
       const seenIds = new Set();
       for (const group of (data.Results || [])) {
         for (const p of (group.Products || [])) {
           const pid = p.ProductId;
-          const title = p.Title || '';
-          if (pid && !seenIds.has(pid)) {
-            seenIds.add(pid);
-            candidates.push({ pid, title, score: scoreGameEdition(title, query) });
+          const title = (p.Title || '').trim();
+          if (!pid || seenIds.has(pid)) continue;
+          seenIds.add(pid);
+          if (isAddonOrJunk(title, query)) continue;
+          if (!titleMatchesQuery(title, query)) continue;
+
+          const edKey = detectEditionKey(title);
+          const exactBoost = title.toLowerCase().includes('standard edition') ? 2 : (title.toLowerCase() === query.toLowerCase().trim() ? 3 : 0);
+          const cand = { pid, title, edKey, pref: exactBoost - title.length * 0.01 };
+          if (!byEdition[edKey] || cand.pref > byEdition[edKey].pref) {
+            byEdition[edKey] = cand;
           }
         }
       }
-      if (!candidates.length) return [];
-      // Sort so Standard / Base Edition ALWAYS comes FIRST
-      candidates.sort((a, b) => b.score - a.score);
-      const topIds = candidates.slice(0, 6).map(c => c.pid);
-      const prodUrl = `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${topIds.join(',')}&market=US&languages=en-us`;
+
+      const selected = Object.values(byEdition)
+        .sort((a, b) => (EDITION_META[a.edKey]?.rank || 99) - (EDITION_META[b.edKey]?.rank || 99));
+      if (!selected.length) return [];
+
+      const prodUrl = `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${selected.map(c => c.pid).join(',')}&market=US&languages=en-us`;
       const res2 = await fetch(prodUrl);
       if (!res2.ok) throw new Error('MS products ' + res2.status);
       const d2 = await res2.json();
-      const byId = {};
-      for (const p of (d2.Products || [])) byId[p.ProductId] = p;
+      const prodById = {};
+      for (const p of (d2.Products || [])) prodById[p.ProductId] = p;
 
       const hits = [];
-      const seenUrls = new Set();
-      const pushImg = (title, purpose, img, baseScore) => {
-        if (!img || !img.Uri) return;
-        const url = img.Uri.startsWith('http') ? img.Uri : 'https:' + img.Uri;
-        if (seenUrls.has(url)) return;
-        seenUrls.add(url);
-        const w = Number(img.Width) || 0;
-        const h = Number(img.Height) || 0;
-        const shortTag = purpose === 'BoxArt'
-          ? 'BoxArt HD'
-          : purpose === 'SuperHeroArt'
-            ? '4K Art'
-            : purpose === 'TitledHeroArt'
-              ? (w >= 2000 ? '4K' : '1080p')
-              : 'HD';
-        hits.push({ title, hd: url, fallback: '', tag: shortTag, dim: w && h ? `${w}×${h}` : '', purpose, score: baseScore });
-      };
-
-      // Prioritize best-matching (Standard) product first: take TitledHeroArt + BoxArt + SuperHeroArt
-      for (const cand of candidates.slice(0, 4)) {
-        const prod = byId[cand.pid];
+      for (const cand of selected) {
+        const prod = prodById[cand.pid];
         if (!prod) continue;
         const lp = (prod.LocalizedProperties || [])[0] || {};
         const title = lp.ProductTitle || cand.title;
         const imgs = lp.Images || [];
-        for (const purp of ['TitledHeroArt', 'BoxArt', 'SuperHeroArt', 'FeaturePromotionalSquareArt']) {
-          const match = imgs.find(im => im.ImagePurpose === purp && im.Uri);
-          if (match) pushImg(title, purp, match, cand.score);
+        // Prefer clean 1:1 square covers (PlayStation Store style): BoxArt -> FeaturePromotionalSquareArt -> TitledHeroArt
+        let chosen = null;
+        for (const purp of ['BoxArt', 'FeaturePromotionalSquareArt', 'TitledHeroArt', 'SuperHeroArt']) {
+          const m = imgs.find(im => im.ImagePurpose === purp && im.Uri);
+          if (m) { chosen = m; break; }
         }
-        // If we already got 3+ crisp covers from the exact Standard product, stop pulling Deluxe/Content editions!
-        if (hits.length >= 3 && cand.score >= 0) break;
+        if (!chosen) continue;
+        const url = chosen.Uri.startsWith('http') ? chosen.Uri : 'https:' + chosen.Uri;
+        const meta = EDITION_META[cand.edKey] || EDITION_META.standard;
+        hits.push({
+          title,
+          hd: url,
+          fallback: '',
+          editionKey: cand.edKey,
+          editionLabel: meta.label,
+          editionCls: meta.cls,
+          tag: meta.label,
+          dim: chosen.Width && chosen.Height ? `${chosen.Width}×${chosen.Height}` : ''
+        });
       }
       return hits;
     }
 
     async function searchCheapSharkFallback(query) {
-      const url = `https://www.cheapshark.com/api/1.0/games?limit=10&title=${encodeURIComponent(query)}`;
+      const url = `https://www.cheapshark.com/api/1.0/games?limit=12&title=${encodeURIComponent(query)}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
-      return (Array.isArray(data) ? data : [])
-        .filter(x => x && (x.steamAppID || (x.thumb && !x.thumb.includes('capsule_231x87'))))
-        .map(item => ({ item, score: scoreGameEdition(item.external || '', query) }))
-        .sort((a, b) => b.score - a.score)
+      const byEdition = {};
+      for (const item of (Array.isArray(data) ? data : [])) {
+        if (!item || (!item.steamAppID && (!item.thumb || item.thumb.includes('capsule_231x87')))) continue;
+        const title = item.external || query;
+        if (isAddonOrJunk(title, query)) continue;
+        if (!titleMatchesQuery(title, query)) continue;
+        const edKey = detectEditionKey(title);
+        if (!byEdition[edKey]) byEdition[edKey] = item;
+      }
+      return Object.entries(byEdition)
+        .sort(([a], [b]) => (EDITION_META[a]?.rank || 99) - (EDITION_META[b]?.rank || 99))
         .slice(0, 6)
-        .map(({ item }) => {
+        .map(([edKey, item]) => {
           const urls = upgradeSteamCoverUrl(item);
-          return { title: item.external || query, hd: urls.hd, fallback: urls.fallback, tag: urls.tag, dim: item.steamAppID ? '616×353' : '' };
+          const meta = EDITION_META[edKey] || EDITION_META.standard;
+          return {
+            title: item.external || query,
+            hd: urls.hd,
+            fallback: urls.fallback,
+            editionKey: edKey,
+            editionLabel: meta.label,
+            editionCls: meta.cls,
+            tag: meta.label,
+            dim: item.steamAppID ? '616×353' : ''
+          };
         });
     }
 
     let lastCoverHits = { new: [], edit: [] };
-    let showAllCoverHits = { new: false, edit: false };
-
-    function toggleAllCoverHits(slot) {
-      showAllCoverHits[slot] = !showAllCoverHits[slot];
-      renderCoverHitsGrid(slot);
-    }
 
     function renderCoverHitsGrid(slot) {
       const resultsEl = document.getElementById(slot === 'new' ? 'newCoverSearchResults' : 'editCoverSearchResults');
       if (!resultsEl) return;
       const hits = lastCoverHits[slot] || [];
       if (!hits.length) { resultsEl.innerHTML = ''; resultsEl.classList.add('hidden'); return; }
-      const en = isEn();
-      const visible = showAllCoverHits[slot] ? hits.slice(0, 6) : hits.slice(0, 3);
-      const hasMore = hits.length > 3;
       resultsEl.classList.remove('hidden');
       resultsEl.innerHTML = `
-        <div class="grid grid-cols-3 gap-2">
-          ${visible.map((h, i) => `
+        <div class="flex flex-wrap gap-2.5">
+          ${hits.map((h, i) => `
             <button type="button" data-cover-idx="${i}" onclick="selectSearchedCover('${slot}', ${i}, true)"
-              class="cover-hit-btn group relative h-16 sm:h-20 rounded-lg overflow-hidden border-2 ${pickedImages[slot] === h.hd ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} hover:border-[#107C10] bg-[var(--card)] cursor-pointer text-start">
-              <img src="${esc(h.hd)}" ${h.fallback ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(h.fallback)}';}"` : ''} alt="${esc(h.title)}" class="w-full h-full object-cover" loading="lazy" />
-              <span class="absolute top-1 start-1 px-1 py-0.5 rounded bg-[#107C10]/90 text-white text-[10px] font-bold leading-none" dir="ltr">${esc(h.tag || 'HD')}</span>
-              <span class="absolute bottom-0 inset-x-0 px-1 py-0.5 bg-black/70 text-white text-[10px] truncate leading-tight" dir="ltr">${esc(h.title)}</span>
+              class="cover-hit-btn group relative w-24 sm:w-28 shrink-0 rounded-xl overflow-hidden border-2 ${pickedImages[slot] === h.hd ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} hover:border-[#107C10] bg-[var(--card)] cursor-pointer text-start transition">
+              <div class="relative aspect-square w-full overflow-hidden bg-[var(--background)]">
+                <img src="${esc(h.hd)}" ${h.fallback ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(h.fallback)}';}"` : ''} alt="${esc(h.title)}" class="w-full h-full object-cover" loading="lazy" />
+                <span class="absolute top-1 start-1 px-1.5 py-0.5 rounded text-[10px] font-bold leading-none shadow ${esc(h.editionCls || 'bg-[#107C10] text-white')}" dir="ltr">${esc(h.editionLabel || h.tag || 'Standard')}</span>
+              </div>
+              <div class="px-1.5 py-1 text-[10px] font-semibold truncate text-[var(--foreground)]" dir="ltr">${esc(h.editionLabel || h.title)}</div>
             </button>
           `).join('')}
         </div>
-        ${hasMore ? `
-          <button type="button" onclick="toggleAllCoverHits('${slot}')" class="text-xs font-semibold text-[#16a34a] hover:underline cursor-pointer">
-            ${showAllCoverHits[slot] ? (en ? 'Show fewer (3)' : 'کەمکردنەوە بۆ ٣ وێنە') : (en ? `+ Show ${Math.min(6, hits.length) - 3} more covers` : `+ پیشاندانی ${Math.min(6, hits.length) - 3} وێنەی تر`)}
-          </button>
-        ` : ''}
       `;
     }
 
@@ -3782,37 +3821,33 @@
         return;
       }
       const seq = ++coverSearchSeq[slot];
-      showAllCoverHits[slot] = false;
       if (statusEl) {
         statusEl.classList.remove('hidden');
-        statusEl.textContent = en ? `Searching Standard Edition covers for "${q}"...` : `گەڕان بۆ وێنەی فەرمی (Standard) ـی «${q}»...`;
+        statusEl.textContent = en ? `Searching all editions for "${q}"...` : `گەڕان بۆ هەموو ڤێرژنەکانی «${q}»...`;
       }
       try {
         let hits = [];
         try { hits = await searchXboxStoreCovers(q); } catch {}
         if (seq !== coverSearchSeq[slot]) return;
-        if (hits.length < 2) {
-          try {
-            const fbHits = await searchCheapSharkFallback(q);
-            hits = [...hits, ...fbHits];
-          } catch {}
+        if (!hits.length) {
+          try { hits = await searchCheapSharkFallback(q); } catch {}
         }
         if (seq !== coverSearchSeq[slot]) return;
         hits = hits.slice(0, 6);
         lastCoverHits[slot] = hits;
         if (!hits.length) {
-          if (statusEl) statusEl.textContent = en ? 'No official cover found — upload an image or paste a URL.' : 'وێنەی فەرمی نەدۆزرایەوە — دەتوانیت وێنە باربکەیت یان لینک دابنێیت.';
+          if (statusEl) statusEl.textContent = en ? 'No official cover found — upload an image or paste a URL.' : 'وێنەی فەرمی نەدۆزرایەوە — وێنە باربکە یان لینک دابنێ.';
           if (resultsEl) { resultsEl.innerHTML = ''; resultsEl.classList.add('hidden'); }
           return;
         }
         if (force || !pickedManual[slot]) {
           selectSearchedCover(slot, 0, false);
         }
+        const edList = hits.map(h => h.editionLabel).join(' • ');
         if (statusEl) {
-          const shown = Math.min(3, hits.length);
           statusEl.textContent = en
-            ? `Pick your favorite cover (${shown} best Standard matches):`
-            : `کام وێنەیەت بە دڵە هەڵیبژێرە (${shown} باشترین وێنەی فەرمی Standard):`;
+            ? `Found ${hits.length} edition(s): ${edList} — click to pick:`
+            : `${hits.length} ڤێرژن دۆزرایەوە (${edList}) — کلیک لە هەر کامیان بکە:`;
         }
         renderCoverHitsGrid(slot);
       } catch {
