@@ -461,6 +461,9 @@
       <!-- Admin Sub-Tabs -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap">
         <button type="button" onclick="setAdminTab('products')" data-admintab="products" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabProducts">یارییەکان و نرخ</button>
+        <button type="button" onclick="setAdminTab('gp')" data-admintab="gp" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabGp">گەیم پاس</button>
+        <button type="button" onclick="setAdminTab('homeswitch')" data-admintab="homeswitch" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabHomeSwitch">هۆم و سویچ</button>
+        <button type="button" onclick="setAdminTab('postmaker')" data-admintab="postmaker" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabPostMaker">🎨 وێنەی پۆست</button>
         <button type="button" onclick="setAdminTab('orders')" data-admintab="orders" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabOrders">داواکارییەکان</button>
         <button type="button" onclick="setAdminTab('admins')" data-admintab="admins" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabAdmins">ئەدمینەکان (تیم)</button>
         <button type="button" onclick="setAdminTab('settings')" data-admintab="settings" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabSettings">ڕێکخستنی فرۆشگا</button>
@@ -603,10 +606,19 @@
 
         <!-- Admin Products Search + Table -->
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
-          <div class="p-3.5 border-b border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h3 class="text-sm font-bold" data-i18n="prodListTitle">لیستی یارییەکان و دەستکاری نرخ</h3>
+          <div class="p-3.5 border-b border-[var(--border)] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold" data-i18n="prodListTitle">لیستی یارییەکان و دەستکاری نرخ</h3>
+              <div class="flex flex-wrap items-center gap-1 text-xs">
+                <span class="text-[var(--muted-foreground)] ms-1" data-i18n="bulkAdjustLbl">گۆڕینی هەمووی:</span>
+                <button type="button" onclick="bulkAdjustPrices(-1000, 'flat')" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-rose-500 font-semibold cursor-pointer">-1k</button>
+                <button type="button" onclick="bulkAdjustPrices(1000, 'flat')" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold cursor-pointer">+1k</button>
+                <button type="button" onclick="bulkAdjustPrices(-5, 'pct')" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-rose-500 font-semibold cursor-pointer">-5%</button>
+                <button type="button" onclick="bulkAdjustPrices(5, 'pct')" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold cursor-pointer">+5%</button>
+              </div>
+            </div>
             <input id="adminProdSearch" type="search" oninput="renderAdminProductsTable()" data-i18n-placeholder="adminSearchPh" placeholder="گەڕان بەناوی یاری بۆ گۆڕینی نرخ..."
-              class="h-9 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-xs sm:w-64" />
+              class="h-9 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-xs lg:w-64" />
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-start">
@@ -625,9 +637,18 @@
           </div>
         </div>
 
-        <!-- Game Pass Prices Editor -->
-        <div id="adminGamePassEditor" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4"></div>
       </div>
+
+      <!-- Admin: Game Pass Customizer & Logo Studio -->
+      <div id="admin-tab-gp" class="hidden space-y-5">
+        <div id="adminGamePassEditor" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5"></div>
+      </div>
+
+      <!-- Admin: Home & Switch Games Manager -->
+      <div id="admin-tab-homeswitch" class="hidden space-y-5"></div>
+
+      <!-- Admin: Square Post Image Generator (1080x1080) -->
+      <div id="admin-tab-postmaker" class="hidden space-y-5"></div>
 
       <!-- Admin: Team / Admins Management -->
       <div id="admin-tab-admins" class="hidden space-y-5"></div>
@@ -833,8 +854,17 @@
       const plans = Array.isArray(state.gamePassPlans) && state.gamePassPlans.length ? state.gamePassPlans : GAME_PASS_PLANS;
       const durs = getGpDurations();
       return plans.map(plan => {
+        if (plan.id === 'gp-core' && plan.name === 'Game Pass Core') {
+          plan = { ...plan, name: 'Game Pass Essential' };
+        }
         if (plan.id === 'gp-standard' && plan.name === 'Game Pass Standard') {
           plan = { ...plan, name: 'Game Pass Premium', badge: plan.badge === 'مامناوەند' ? 'پریمیۆم' : plan.badge };
+        }
+        if (!plan.logoStyle) {
+          plan = { ...plan, logoStyle: plan.id === 'gp-ultimate' ? 'neon' : (plan.id === 'gp-standard' ? 'gold' : 'azure') };
+        }
+        if (!plan.accentColor) {
+          plan = { ...plan, accentColor: (GP_LOGO_STYLES[plan.logoStyle] || GP_LOGO_STYLES.neon).accent };
         }
         const prices = { ...(plan.prices || {}) };
         durs.forEach(d => {
@@ -880,7 +910,7 @@
     }
 
     // ---------- DEFAULT DATA ----------
-    const STORAGE_KEY = 'muhamad_ahmad_xbox_store_v5';
+    const STORAGE_KEY = 'muhamad_ahmad_xbox_store_v6';
 
     const DEFAULT_SETTINGS = {
       storeName: 'Muhamad Ahmad',
@@ -1159,8 +1189,10 @@
     const GAME_PASS_PLANS = [
       {
         id: 'gp-core',
-        name: 'Game Pass Core',
+        name: 'Game Pass Essential',
         badge: 'ئابووری',
+        logoStyle: 'azure',
+        accentColor: '#2563eb',
         popular: false,
         tagline: 'بۆ یاریکردنی ئۆنلاین و زیاتر لە 25 یاری هەڵبژێردراو',
         features: [
@@ -1180,6 +1212,8 @@
         id: 'gp-ultimate',
         name: 'Game Pass Ultimate',
         badge: 'پڕفرۆشترین',
+        logoStyle: 'neon',
+        accentColor: '#107C10',
         popular: true,
         tagline: 'باشترین هەڵبژاردن: کۆنسۆڵ + PC + ئۆنلاین + EA Play',
         features: [
@@ -1199,6 +1233,8 @@
         id: 'gp-standard',
         name: 'Game Pass Premium',
         badge: 'پریمیۆم',
+        logoStyle: 'gold',
+        accentColor: '#eab308',
         popular: false,
         tagline: 'کتێبخانەی گەورەی یارییەکانی کۆنسۆڵ بە نرخێکی گونجاو',
         features: [
@@ -1231,6 +1267,36 @@
       'gp-ultimate': { '20d': { home: 8500, private: 13000, code: 18000, old: 20000 }, '2': { home: 21000, private: 32000, code: 44000, old: 50000 } },
       'gp-standard': { '20d': { home: 6500, private: 9500, code: 14000, old: 16000 }, '2': { home: 16000, private: 24000, code: 34000, old: 40000 } }
     };
+
+
+    const GP_LOGO_STYLES = {
+      neon:   { id: 'neon',   labelCkb: 'ئێکس بۆکس نیۆن',  labelEn: 'Xbox Neon',     bg1: '#052e16', bg2: '#0b110d', accent: '#22c55e', text: '#ffffff' },
+      gold:   { id: 'gold',   labelCkb: 'ئاڵتوونی شاھانە', labelEn: 'Ultimate Gold', bg1: '#271e05', bg2: '#0c0a09', accent: '#eab308', text: '#ffffff' },
+      azure:  { id: 'azure',  labelCkb: 'شینی ئاسمانی',    labelEn: 'Azure Blue',    bg1: '#0c2340', bg2: '#060c18', accent: '#3b82f6', text: '#ffffff' },
+      carbon: { id: 'carbon', labelCkb: 'کاربۆنی تاریک',   labelEn: 'Dark Carbon',   bg1: '#18181b', bg2: '#09090b', accent: '#a855f7', text: '#ffffff' }
+    };
+
+    const POST_COLORS = [
+      { id: 'green',  hex: '#16a34a', fg: '#ffffff', label: 'Green' },
+      { id: 'red',    hex: '#ef4444', fg: '#ffffff', label: 'Red' },
+      { id: 'blue',   hex: '#2563eb', fg: '#ffffff', label: 'Blue' },
+      { id: 'yellow', hex: '#facc15', fg: '#0f172a', label: 'Yellow' },
+      { id: 'purple', hex: '#a855f7', fg: '#ffffff', label: 'Purple' },
+      { id: 'dark',   hex: '#334155', fg: '#ffffff', label: 'Dark' }
+    ];
+
+    const DEFAULT_HS_GAMES = [
+      {
+        id: 'hs-mw4',
+        name: 'Call of Duty: MW4',
+        fullPrice: 95000,
+        homePrice: 52000,
+        switchPrice: 47500,
+        console: 'Series X|S',
+        image: '',
+        caption: 'بە هۆم یان سویچ نزیکەی نیوەی پارەکەت بۆ دەگەڕێتەوە! بە گەرەنتی تەواو و ٧ ساڵ ئەزموون.'
+      }
+    ];
 
     // Normal Game Purchase Tiers — ONLY 2 options requested by owner
     const DELIVERY_TIERS = {
@@ -1373,7 +1439,7 @@
     ];
 
     const GP_PLAN_EN = {
-      'gp-core': { badge: 'Budget', tagline: 'Online multiplayer plus 25+ curated console games', features: ['Online Multiplayer', '25+ popular games', 'Member discounts', 'Full-period warranty'] },
+      'gp-core': { badge: 'Essential', tagline: 'Online multiplayer plus 25+ curated console games', features: ['Online Multiplayer', '25+ popular games', 'Member discounts', 'Full-period warranty'] },
       'gp-ultimate': { badge: 'Best Seller', tagline: 'Best value: Console + PC + Online + EA Play', features: ['400+ Xbox & PC games', 'Day-one new releases', 'EA Play included (FC, Battlefield, NFS)', 'Online multiplayer + discounts + full warranty'] },
       'gp-standard': { badge: 'Premium', tagline: 'Huge console game library at a great price', features: ['Hundreds of Xbox Series X|S & One games', 'Online Multiplayer', 'Full-period warranty', 'Delivery in 15–30 minutes'] }
     };
@@ -1469,6 +1535,10 @@
         resetBtn: 'داتای بنەڕەتی',
         adminLogout: 'چوونەدەرەوە',
         tabProducts: 'یارییەکان و نرخ',
+        tabGp: 'گەیم پاس',
+        tabHomeSwitch: 'هۆم و سویچ',
+        tabPostMaker: '🎨 وێنەی پۆست',
+        bulkAdjustLbl: 'گۆڕینی هەمووی:',
         tabOrders: 'داواکارییەکان',
         tabAdmins: 'ئەدمینەکان (تیم)',
         tabSettings: 'ڕێکخستنی فرۆشگا',
@@ -1620,6 +1690,10 @@
         resetBtn: 'Reset Defaults',
         adminLogout: 'Log Out',
         tabProducts: 'Games & Prices',
+        tabGp: 'Game Pass',
+        tabHomeSwitch: 'Home & Switch',
+        tabPostMaker: '🎨 Post Image',
+        bulkAdjustLbl: 'Bulk adjust:',
         tabOrders: 'Orders',
         tabAdmins: 'Admins (Team)',
         tabSettings: 'Store Settings',
@@ -1751,6 +1825,8 @@
             products: prods,
             gpDurations: Array.isArray(parsed.gpDurations) && parsed.gpDurations.length ? parsed.gpDurations : structuredClone(DEFAULT_GP_DURATIONS),
             gamePassPlans: Array.isArray(parsed.gamePassPlans) && parsed.gamePassPlans.length ? parsed.gamePassPlans : structuredClone(GAME_PASS_PLANS),
+            homeSwitchGames: Array.isArray(parsed.homeSwitchGames) ? parsed.homeSwitchGames : structuredClone(DEFAULT_HS_GAMES),
+            customPostLogo: parsed.customPostLogo || '',
             orders: Array.isArray(parsed.orders) ? parsed.orders : structuredClone(DEFAULT_ORDERS),
             cart: Array.isArray(parsed.cart) ? parsed.cart : [],
             wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
@@ -1767,6 +1843,8 @@
         products: structuredClone(DEFAULT_PRODUCTS).map(p => ({ ...p, image: p.image || DEFAULT_HD_COVERS[p.id] || '' })),
         gpDurations: structuredClone(DEFAULT_GP_DURATIONS),
         gamePassPlans: structuredClone(GAME_PASS_PLANS),
+        homeSwitchGames: structuredClone(DEFAULT_HS_GAMES),
+        customPostLogo: '',
         orders: structuredClone(DEFAULT_ORDERS),
         cart: [],
         wishlist: [],
@@ -2431,6 +2509,55 @@
           </div>
         </div>
 
+        <!-- Available Home & Switch Games -->
+        ${(Array.isArray(state.homeSwitchGames) && state.homeSwitchGames.length) ? `
+          <div class="space-y-3">
+            <h2 class="text-lg font-extrabold">${en ? 'Available Home & Switch Games' : 'یارییە بەردەستەکانی هۆم و سویچ'}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${state.homeSwitchGames.map(g => {
+                const saveAmt = g.fullPrice > 0 ? Math.max(0, g.fullPrice - Math.min(g.homePrice || 0, g.switchPrice || 0)) : 0;
+                const msgHome = en
+                  ? `Hello ${state.settings.storeName}, I want to buy ${g.name} (HOME) - ${fmtIQD(g.homePrice)}`
+                  : `سڵاو ${state.settings.storeName}، دەمەوێت یاری ${g.name} بە (هۆم / Home) بکڕم — نرخ: ${fmtIQD(g.homePrice)}`;
+                const msgSwitch = en
+                  ? `Hello ${state.settings.storeName}, I want to buy ${g.name} (SWITCH) - ${fmtIQD(g.switchPrice)}`
+                  : `سڵاو ${state.settings.storeName}، دەمەوێت یاری ${g.name} بە (سویچ / Switch) بکڕم — نرخ: ${fmtIQD(g.switchPrice)}`;
+                const capText = g.caption || (en ? 'Full warranty • 7 years experience' : 'گەرەنتی تەواو • ٧ ساڵ ئەزموون');
+                return `
+                  <article class="rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col">
+                    <div class="relative aspect-[16/10] w-full bg-[var(--background)] overflow-hidden">
+                      ${g.image
+                        ? `<img src="${esc(g.image)}" alt="${esc(g.name)}" class="w-full h-full object-cover" loading="lazy" />`
+                        : makeCoverSVG({ id: g.id, name: g.name, tag: g.name.split(' ').slice(0,2).join(' ').toUpperCase(), theme: ['#064e3b','#107C10','#eab308'] })}
+                      <span class="absolute bottom-2 start-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#107C10]/95 text-white text-xs font-bold" dir="ltr">${XBOX_ORB_SVG}<span>${esc(g.console || 'Series X|S')}</span></span>
+                      ${saveAmt > 0 ? `<span class="absolute top-2 end-2 px-2 py-0.5 rounded-md bg-amber-500 text-black text-xs font-bold">${en ? 'Save' : 'پاشەکەوت'} ${fmtIQD(saveAmt)}</span>` : ''}
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col gap-3">
+                      <div>
+                        <h3 class="font-extrabold text-base" dir="ltr">${esc(g.name)}</h3>
+                        <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">${esc(capText)}</p>
+                      </div>
+                      ${g.fullPrice > 0 ? `<div class="text-xs text-[var(--muted-foreground)]">${en ? 'Full Store Price:' : 'نرخی تەواو:'} <span class="line-through text-rose-500 font-semibold tabular-nums">${fmtIQD(g.fullPrice)}</span></div>` : ''}
+                      <div class="grid grid-cols-2 gap-2 mt-auto">
+                        <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(msgHome)}" target="_blank" rel="noopener noreferrer"
+                          class="p-2.5 rounded-xl border border-[#107C10]/40 xbox-soft-bg hover:border-[#107C10] text-center transition">
+                          <div class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'HOME' : 'هۆم (Home)'}</div>
+                          <div class="text-sm font-extrabold text-[#16a34a] tabular-nums">${fmtIQD(g.homePrice)}</div>
+                        </a>
+                        <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(msgSwitch)}" target="_blank" rel="noopener noreferrer"
+                          class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-center transition">
+                          <div class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'SWITCH' : 'سویچ (Switch)'}</div>
+                          <div class="text-sm font-extrabold text-[var(--foreground)] tabular-nums">${fmtIQD(g.switchPrice)}</div>
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
         <!-- Home vs Switch Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="rounded-2xl border-2 border-[#107C10]/40 bg-[var(--card)] p-5 sm:p-6 space-y-3">
@@ -2530,6 +2657,55 @@
       updateHsCalc();
     }
 
+
+    function isLightHex(hex) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+      if (!m) return false;
+      const n = parseInt(m[1], 16);
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 175;
+    }
+
+    function makeGpLogoSVG(plan, sizeClass = 'w-12 h-12') {
+      const st = GP_LOGO_STYLES[plan?.logoStyle] || GP_LOGO_STYLES.neon;
+      const accent = plan?.accentColor || st.accent;
+      const uid = String(plan?.id || 'gp').replace(/[^a-z0-9]/gi, '');
+      const styleKey = st.id;
+      if (styleKey === 'gold') {
+        return `<svg viewBox="0 0 64 64" class="${sizeClass} shrink-0 rounded-2xl shadow-sm" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="gpl-${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${st.bg1}"/><stop offset="100%" stop-color="${st.bg2}"/></linearGradient></defs>
+          <rect width="64" height="64" rx="16" fill="url(#gpl-${uid})" stroke="${accent}" stroke-width="2.5"/>
+          <path d="M18 42l4-18 10 9 10-9 4 18H18z" fill="${accent}" opacity="0.95"/>
+          <circle cx="32" cy="18" r="3" fill="${accent}"/>
+          <rect x="20" y="45" width="24" height="4" rx="2" fill="${accent}" opacity="0.7"/>
+        </svg>`;
+      }
+      if (styleKey === 'azure') {
+        return `<svg viewBox="0 0 64 64" class="${sizeClass} shrink-0 rounded-2xl shadow-sm" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="gpl-${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${st.bg1}"/><stop offset="100%" stop-color="${st.bg2}"/></linearGradient></defs>
+          <rect width="64" height="64" rx="16" fill="url(#gpl-${uid})" stroke="${accent}" stroke-width="2.5"/>
+          <path d="M32 13l16 8v12c0 10.5-6.8 16.5-16 19-9.2-2.5-16-8.5-16-19V21l16-8z" fill="none" stroke="${accent}" stroke-width="3.2"/>
+          <path d="M24 31l6 6 11-12" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      if (styleKey === 'carbon') {
+        return `<svg viewBox="0 0 64 64" class="${sizeClass} shrink-0 rounded-2xl shadow-sm" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="gpl-${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${st.bg1}"/><stop offset="100%" stop-color="${st.bg2}"/></linearGradient></defs>
+          <rect width="64" height="64" rx="16" fill="url(#gpl-${uid})" stroke="${accent}" stroke-width="2.5"/>
+          <rect x="14" y="21" width="36" height="22" rx="11" fill="none" stroke="${accent}" stroke-width="3"/>
+          <path d="M22 32h8M26 28v8" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="40" cy="29" r="2.2" fill="${accent}"/><circle cx="44" cy="35" r="2.2" fill="#ffffff"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 64 64" class="${sizeClass} shrink-0 rounded-2xl shadow-sm" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="gpl-${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${st.bg1}"/><stop offset="100%" stop-color="${st.bg2}"/></linearGradient></defs>
+        <rect width="64" height="64" rx="16" fill="url(#gpl-${uid})" stroke="${accent}" stroke-width="2.5"/>
+        <circle cx="32" cy="32" r="18" fill="none" stroke="${accent}" stroke-width="3.2"/>
+        <path d="M20.5 22.5c4.5 3.8 8.7 8.8 11.5 14.5 2.8-5.7 7-10.7 11.5-14.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M22.8 43.2c2.8-4.2 5.9-7.8 9.2-10.6 3.3 2.8 6.4 6.4 9.2 10.6" fill="none" stroke="${accent}" stroke-width="3" stroke-linecap="round"/>
+      </svg>`;
+    }
+
     // ---------- GAME PASS PAGE ----------
     function setGpDuration(dur) {
       gpDuration = String(dur);
@@ -2557,17 +2733,22 @@
         const pr = plan.prices[gpDuration] || { home: 0, private: 0, code: 0, old: 0 };
         const pct = discountPct(pr.old, pr.home);
         const enInfo = isEn() ? (GP_PLAN_EN[plan.id] || {}) : {};
-        const badge = enInfo.badge || plan.badge;
-        const tagline = enInfo.tagline || plan.tagline;
+        const badge = (plan.badgeCustom ? plan.badge : (enInfo.badge || plan.badge)) || '';
+        const tagline = (plan.taglineCustom ? plan.tagline : (enInfo.tagline || plan.tagline)) || '';
         const features = enInfo.features || plan.features;
+        const acc = plan.accentColor || '#107C10';
+        const badgeFg = isLightHex(acc) ? '#0f172a' : '#ffffff';
         return `
-          <div class="rounded-2xl border ${plan.popular ? 'border-[#107C10] ring-1 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[var(--card)] p-5 flex flex-col gap-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h2 class="text-xl font-extrabold" dir="ltr">${esc(plan.name)}</h2>
-                <p class="text-xs text-[var(--muted-foreground)] mt-1">${esc(tagline)}</p>
+          <div class="rounded-2xl border ${plan.popular ? 'ring-1' : ''} bg-[var(--card)] p-5 flex flex-col gap-4" style="border-color: ${esc(acc)}${plan.popular ? '' : '66'};">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${makeGpLogoSVG(plan, 'w-12 h-12')}
+                <div class="min-w-0">
+                  <h2 class="text-lg sm:text-xl font-extrabold leading-tight" dir="ltr">${esc(plan.name)}</h2>
+                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(tagline)}</p>
+                </div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${plan.popular ? 'xbox-btn' : 'xbox-soft-bg text-[#16a34a]'}">${esc(badge)}</span>
+              ${badge ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
             </div>
 
             <div class="space-y-2">
@@ -3121,7 +3302,7 @@
 
     function setAdminTab(tab) {
       adminTab = tab;
-      ['orders', 'products', 'admins', 'settings'].forEach(tName => {
+      ['products', 'gp', 'homeswitch', 'postmaker', 'orders', 'admins', 'settings'].forEach(tName => {
         document.getElementById(`admin-tab-${tName}`)?.classList.toggle('hidden', tName !== tab);
       });
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
@@ -3156,14 +3337,14 @@
       const canProducts = hasPerm('editPrices') || hasPerm('addProducts');
       const canSettings = hasPerm('manageSettings');
       const allowedTabs = [];
-      if (canProducts) allowedTabs.push('products');
+      if (canProducts) allowedTabs.push('products', 'gp', 'homeswitch', 'postmaker');
       if (canOrders) allowedTabs.push('orders');
       allowedTabs.push('admins');
       if (canSettings) allowedTabs.push('settings');
       if (!allowedTabs.includes(adminTab)) {
         adminTab = allowedTabs[0];
       }
-      ['orders', 'products', 'admins', 'settings'].forEach(tName => {
+      ['products', 'gp', 'homeswitch', 'postmaker', 'orders', 'admins', 'settings'].forEach(tName => {
         document.getElementById(`admin-tab-${tName}`)?.classList.toggle('hidden', tName !== adminTab);
       });
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
@@ -3173,7 +3354,7 @@
           active ? 'xbox-chip-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'
         }`;
         if (tb === 'orders') btn.classList.toggle('hidden', !canOrders);
-        if (tb === 'products') btn.classList.toggle('hidden', !canProducts);
+        if (['products', 'gp', 'homeswitch', 'postmaker'].includes(tb)) btn.classList.toggle('hidden', !canProducts);
         if (tb === 'settings') btn.classList.toggle('hidden', !canSettings);
       });
 
@@ -3236,6 +3417,8 @@
       document.getElementById('addProductForm')?.classList.toggle('hidden', !hasPerm('addProducts'));
       renderAdminProductsTable();
       renderAdminGamePassEditor();
+      renderAdminHomeSwitchTab();
+      renderPostMakerTab();
       renderAdminTeamTab();
 
       document.getElementById('setStoreName').value = state.settings.storeName;
@@ -3303,9 +3486,12 @@
               ${p.inStock ? esc(t('inStock')) : esc(t('outOfStock'))}
             </button>
           </td>
-          <td class="p-3 whitespace-nowrap flex items-center gap-3">
-            ${canEdit ? `<button type="button" onclick="openEditProductModal('${esc(p.id)}')" class="text-xs text-[#16a34a] font-bold hover:underline cursor-pointer">${esc(t('edit'))}</button>` : ''}
-            ${canDel ? `<button type="button" onclick="deleteProduct('${esc(p.id)}')" class="text-xs text-rose-500 font-semibold hover:underline cursor-pointer">${esc(t('del'))}</button>` : ''}
+          <td class="p-3 whitespace-nowrap">
+            <div class="inline-flex items-center gap-2.5">
+              <button type="button" onclick="openProductInPostMaker('${esc(p.id)}')" title="${en ? 'Create Post Image' : 'دروستکردنی وێنەی پۆست'}" class="px-2 py-1 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold hover:opacity-85 cursor-pointer">🎨 ${en ? 'Post' : 'پۆست'}</button>
+              ${canEdit ? `<button type="button" onclick="openEditProductModal('${esc(p.id)}')" class="text-xs text-[#16a34a] font-bold hover:underline cursor-pointer">${esc(t('edit'))}</button>` : ''}
+              ${canDel ? `<button type="button" onclick="deleteProduct('${esc(p.id)}')" class="text-xs text-rose-500 font-semibold hover:underline cursor-pointer">${esc(t('del'))}</button>` : ''}
+            </div>
           </td>
         </tr>`;
       }).join('');
@@ -3347,14 +3533,17 @@
     function updateGpPlanMeta(planId, field, val) {
       if (!hasPerm('editPrices')) return;
       const trimmed = (val || '').trim();
-      if (!trimmed) return;
+      if (!trimmed && (field === 'name' || field === 'logoStyle' || field === 'accentColor')) return;
       state.gamePassPlans = structuredClone(getGpPlans());
       const plan = state.gamePassPlans.find(p => p.id === planId);
       if (!plan) return;
       plan[field] = trimmed;
+      if (field === 'badge') plan.badgeCustom = true;
+      if (field === 'tagline') plan.taglineCustom = true;
       logAdminAction(`Updated ${planId} ${field} → ${trimmed}`);
       saveState();
       renderGamePass();
+      renderAdminGamePassEditor();
       showToast(isEn() ? `Updated plan ${field}` : 'زانیاری پاکێج نوێکرایەوە');
     }
 
@@ -3389,6 +3578,7 @@
             <button type="button" onclick="quickAddGpPreset('٢٠ ڕۆژ', '20 Days')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">+ ٢٠ ڕۆژ</button>
             <button type="button" onclick="quickAddGpPreset('٤٥ ڕۆژ', '45 Days')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">+ ٤٥ ڕۆژ</button>
             <button type="button" onclick="quickAddGpPreset('2 مانگ', '2 Months')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">+ 2 مانگ</button>
+            <button type="button" onclick="handleAddGpPlan()" class="px-2.5 py-1.5 rounded-lg xbox-soft-bg border border-[#107C10]/40 text-[#16a34a] text-xs font-bold cursor-pointer">${en ? '+ New Plan' : '+ پاکێجی نوێ'}</button>
           </div>
         </div>
 
@@ -3434,16 +3624,46 @@
               const pct = discountPct(pr.old || pr.code, pr.home);
               return `
                 <div class="rounded-2xl border ${plan.popular ? 'border-[#107C10] ring-1 ring-[#107C10]/25' : 'border-[var(--border)]'} bg-[var(--background)] p-4 space-y-3.5">
-                  <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-3">
+                    ${makeGpLogoSVG(plan, 'w-12 h-12')}
                     <div class="flex-1 min-w-0 space-y-1.5">
                       <input value="${esc(plan.name)}" dir="ltr" onchange="updateGpPlanMeta('${esc(plan.id)}', 'name', this.value)"
                         title="${en ? 'Edit plan name' : 'گۆڕینی ناوی پاکێج'}"
                         class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm font-extrabold" />
-                      <input value="${esc(plan.badge || '')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'badge', this.value)"
-                        placeholder="${en ? 'Badge label' : 'نیشانە (نموونە: پریمیۆم)'}"
-                        class="w-full h-7 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[#16a34a]" />
+                      <div class="flex items-center gap-1.5">
+                        <input value="${esc(plan.badge || '')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'badge', this.value)"
+                          placeholder="${en ? 'Badge' : 'نیشانە'}"
+                          class="flex-1 min-w-0 h-7 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[#16a34a]" />
+                        ${pct > 0 ? `<span class="px-2 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold shrink-0 tabular-nums">-${pct}%</span>` : ''}
+                      </div>
                     </div>
-                    ${pct > 0 ? `<span class="px-2 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold shrink-0 tabular-nums">-${pct}%</span>` : ''}
+                  </div>
+
+                  <!-- Logo Style & Color Picker -->
+                  <div class="space-y-2 p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Logo Style' : 'لۆگۆ'}</span>
+                      <div class="flex items-center gap-1.5">
+                        ${Object.values(GP_LOGO_STYLES).map(st => `
+                          <button type="button" onclick="updateGpPlanMeta('${esc(plan.id)}', 'logoStyle', '${st.id}')" title="${esc(en ? st.labelEn : st.labelCkb)}"
+                            class="px-2 py-0.5 rounded-md border text-[10px] font-bold cursor-pointer ${plan.logoStyle === st.id ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">
+                            ${st.id === 'neon' ? 'Neon' : st.id === 'gold' ? 'Gold' : st.id === 'azure' ? 'Blue' : 'Dark'}
+                          </button>
+                        `).join('')}
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Color' : 'ڕەنگ'}</span>
+                      <div class="flex items-center gap-1.5">
+                        ${['#107C10', '#eab308', '#2563eb', '#ef4444', '#a855f7', '#0f172a'].map(hex => `
+                          <button type="button" onclick="updateGpPlanMeta('${esc(plan.id)}', 'accentColor', '${hex}')"
+                            class="w-5 h-5 rounded-full border-2 cursor-pointer ${(plan.accentColor || '#107C10').toLowerCase() === hex.toLowerCase() ? 'border-[var(--foreground)] scale-110' : 'border-transparent'}"
+                            style="background-color:${hex}"></button>
+                        `).join('')}
+                        <input type="color" value="${esc(plan.accentColor || '#107C10')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'accentColor', this.value)"
+                          class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer" title="${en ? 'Custom color' : 'ڕەنگی دڵخواز'}" />
+                      </div>
+                    </div>
                   </div>
 
                   <div class="text-xs font-semibold text-[var(--muted-foreground)] border-t border-[var(--border)] pt-2">
@@ -3475,6 +3695,22 @@
                         onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'old', this.value)"
                         class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-[var(--muted-foreground)] tabular-nums" dir="ltr" />
                     </label>
+                  </div>
+
+                  <div class="pt-2 border-t border-[var(--border)] space-y-2">
+                    <input value="${esc(plan.tagline || '')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'tagline', this.value)"
+                      placeholder="${en ? 'Short description' : 'تێبینی کورت...'}"
+                      class="w-full h-8 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+                    <div class="flex gap-2">
+                      <button type="button" onclick="openGpInPostMaker('${esc(plan.id)}', '${esc(curDur.id)}')"
+                        class="flex-1 py-2 rounded-xl xbox-btn text-xs font-bold cursor-pointer">
+                        🎨 ${en ? 'Create Post Image' : 'وێنەی پۆست'}
+                      </button>
+                      ${plans.length > 1 ? `
+                        <button type="button" onclick="deleteGpPlan('${esc(plan.id)}')"
+                          class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold cursor-pointer">✕</button>
+                      ` : ''}
+                    </div>
                   </div>
                 </div>
               `;
@@ -3592,6 +3828,1077 @@
       renderAdminGamePassEditor();
       showToast(isEn() ? `Updated ${plan.name} (${findGpDurLabel(dur)} ${tier}) to ${fmtIQD(num)}` : `نرخی ${plan.name} (${findGpDurLabel(dur)}) نوێکرایەوە بۆ ${fmtIQD(num)}`);
     }
+
+
+    // ---------- BULK PRICE ADJUSTER ----------
+    function bulkAdjustPrices(amount, mode) {
+      if (!hasPerm('editPrices')) return;
+      state.products.forEach(p => {
+        if (mode === 'pct') {
+          p.price = Math.max(500, Math.round((p.price * (1 + amount / 100)) / 500) * 500);
+        } else {
+          p.price = Math.max(500, Math.round((p.price + amount) / 500) * 500);
+        }
+      });
+      logAdminAction(`Bulk price adjust: ${amount > 0 ? '+' : ''}${amount}${mode === 'pct' ? '%' : ' IQD'}`);
+      saveState();
+      renderCatalog();
+      renderGiftCards();
+      renderAdminProductsTable();
+      showToast(isEn() ? `Adjusted all game prices (${amount > 0 ? '+' : ''}${amount}${mode === 'pct' ? '%' : ' IQD'})` : `نرخی هەموو یارییەکان گۆڕدرا (${amount > 0 ? '+' : ''}${amount}${mode === 'pct' ? '%' : ' د.ع'})`);
+    }
+
+    function handleAddGpPlan() {
+      if (!hasPerm('editPrices')) return;
+      const name = window.prompt(isEn() ? 'New Game Pass plan name:' : 'ناوی پاکێجی نوێ (بۆ نموونە: Game Pass PC):', 'Game Pass PC');
+      if (!name || !name.trim()) return;
+      state.gamePassPlans = structuredClone(getGpPlans());
+      const prices = {};
+      getGpDurations().forEach(d => {
+        prices[d.id] = { home: 10000, private: 15000, code: 20000, old: 25000 };
+      });
+      state.gamePassPlans.push({
+        id: 'gp-' + Date.now().toString(36),
+        name: name.trim(),
+        badge: isEn() ? 'New' : 'نوێ',
+        logoStyle: 'carbon',
+        accentColor: '#a855f7',
+        popular: false,
+        tagline: isEn() ? 'Custom Xbox Game Pass package' : 'پاکێجی تایبەتی Xbox Game Pass',
+        features: [isEn() ? 'Full-period warranty' : 'گەرەنتی تەواوی ماوە', isEn() ? 'Fast delivery 15–30 min' : 'گەیاندنی خێرا ١٥–٣٠ خولەک'],
+        prices
+      });
+      logAdminAction(`Added GP plan: ${name.trim()}`);
+      saveState();
+      renderGamePass();
+      renderAdminGamePassEditor();
+      showToast(isEn() ? `Added "${name.trim()}"!` : `پاکێجی «${name.trim()}» زیادکرا!`);
+    }
+
+    function deleteGpPlan(planId) {
+      if (!hasPerm('editPrices')) return;
+      const cur = getGpPlans();
+      if (cur.length <= 1) return;
+      const target = cur.find(p => p.id === planId);
+      state.gamePassPlans = structuredClone(cur.filter(p => p.id !== planId));
+      if (target) logAdminAction(`Deleted GP plan: ${target.name}`);
+      saveState();
+      renderGamePass();
+      renderAdminGamePassEditor();
+      showToast(isEn() ? 'Plan deleted' : 'پاکێجەکە لابرا');
+    }
+
+    // ---------- HOME & SWITCH ADMIN MANAGER ----------
+    let hsPickedImg = '';
+    let hsPickedCovers = [];
+    let hsSearchTimer = null;
+
+    function buildHsCaption(g) {
+      const en = isEn();
+      const saveAmt = g.fullPrice > 0 ? Math.max(0, g.fullPrice - Math.min(g.homePrice || 0, g.switchPrice || 0)) : 0;
+      if (en) {
+        return `🔥 ${g.name} (${g.console || 'Xbox Series X|S'})\n\n${g.caption ? g.caption + '\n\n' : ''}✅ HOME: ${fmtIQD(g.homePrice)}\n✅ SWITCH: ${fmtIQD(g.switchPrice)}${g.fullPrice > 0 ? `\n❌ Full Price: ${fmtIQD(g.fullPrice)} (Save ${fmtIQD(saveAmt)}!)` : ''}\n\n🛡️ Full warranty — 7 years experience\n⚡ FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 WhatsApp: https://wa.me/${(state.settings.whatsapp || '').replace(/\D/g, '')}`;
+      }
+      return `🔥 ${g.name} (${g.console || 'Xbox Series X|S'})\n\n${g.caption ? g.caption + '\n\n' : ''}✅ نرخی هۆم (Home): ${fmtIQD(g.homePrice)}\n✅ نرخی سویچ (Switch): ${fmtIQD(g.switchPrice)}${g.fullPrice > 0 ? `\n❌ نرخی ئاسایی: ${fmtIQD(g.fullPrice)} (نزیکەی ${fmtIQD(saveAmt)} بۆت دەگەڕێتەوە!)` : ''}\n\n🛡️ زەمانەت و گەرەنتی تەواو — ٧ ساڵ ئەزموون لە کوردستان\n⚡ گەیاندنی خێرا (١٥–٣٠ خولەک)\n💳 FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 واتسئەپ: https://wa.me/${(state.settings.whatsapp || '').replace(/\D/g, '')}`;
+    }
+
+    function scheduleHsSearch(val) {
+      clearTimeout(hsSearchTimer);
+      if ((val || '').trim().length < 3) return;
+      hsSearchTimer = setTimeout(() => searchHsCovers(), 650);
+    }
+
+    async function fetchProductMultipleCovers(pid, fallbackTitle) {
+      const url = `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${encodeURIComponent(pid)}&market=US&languages=en-us`;
+      const res = await fetch(url);
+      if (!res.ok) return [];
+      const d = await res.json();
+      const prod = (d.Products || [])[0];
+      if (!prod) return [];
+      const lp = (prod.LocalizedProperties || [])[0] || {};
+      const imgs = lp.Images || [];
+      const order = ['BoxArt', 'TitledHeroArt', 'FeaturePromotionalSquareArt', 'SuperHeroArt', 'Poster'];
+      const out = [];
+      const seen = new Set();
+      for (const purp of order) {
+        const m = imgs.find(im => im.ImagePurpose === purp && im.Uri);
+        if (m) {
+          const u = m.Uri.startsWith('http') ? m.Uri : 'https:' + m.Uri;
+          if (!seen.has(u)) {
+            seen.add(u);
+            out.push({ url: u, label: purp, dim: `${m.Width || ''}×${m.Height || ''}` });
+          }
+        }
+      }
+      // Also include up to 1 crisp screenshot if under 5 covers
+      for (const m of imgs.filter(im => im.ImagePurpose === 'Screenshot' && im.Uri)) {
+        if (out.length >= 5) break;
+        const u = m.Uri.startsWith('http') ? m.Uri : 'https:' + m.Uri;
+        if (!seen.has(u)) {
+          seen.add(u);
+          out.push({ url: u, label: 'Shot', dim: `${m.Width || ''}×${m.Height || ''}` });
+        }
+      }
+      return out.slice(0, 5);
+    }
+
+    async function searchHsCovers() {
+      const nameEl = document.getElementById('hsNewName');
+      const statusEl = document.getElementById('hsSearchStatus');
+      const gridEl = document.getElementById('hsSearchCovers');
+      const q = (nameEl?.value || '').trim();
+      const en = isEn();
+      if (q.length < 2) {
+        showToast(en ? 'Type a game name first' : 'سەرەتا ناوی یارییەکە بنووسە');
+        return;
+      }
+      if (statusEl) { statusEl.classList.remove('hidden'); statusEl.textContent = en ? 'Searching Xbox.com...' : 'گەڕان لە Xbox.com...'; }
+      try {
+        let hits = [];
+        try { hits = await searchXboxStoreCovers(q); } catch {}
+        if (!hits.length) {
+          try { hits = await searchCheapSharkFallback(q); } catch {}
+        }
+        if (!hits.length) {
+          if (statusEl) statusEl.textContent = en ? 'No cover found — paste an image URL or xbox.com link.' : 'وێنە نەدۆزرایەوە — دەتوانیت لینکی xbox.com یان وێنە دابنێیت.';
+          return;
+        }
+        // Get up to 5 covers from the first matched Xbox product if pid exists!
+        let covers = [];
+        if (hits[0].pid) {
+          covers = await fetchProductMultipleCovers(hits[0].pid, hits[0].title);
+        }
+        if (!covers.length) {
+          covers = hits.slice(0, 5).map(h => ({ url: h.hd, label: h.editionLabel || 'HD', dim: h.dim || '' }));
+        }
+        hsPickedCovers = covers;
+        hsPickedImg = covers[0].url;
+        const imgUrlInp = document.getElementById('hsNewImage');
+        if (imgUrlInp) imgUrlInp.value = hsPickedImg;
+        if (statusEl) statusEl.textContent = en ? `Found ${covers.length} covers — pick one:` : `${covers.length} وێنە دۆزرایەوە — دانەیەک هەڵبژێرە:`;
+        if (gridEl) {
+          gridEl.classList.remove('hidden');
+          gridEl.innerHTML = covers.map((c, i) => `
+            <button type="button" onclick="pickHsCover(${i})" class="hs-cov-btn relative h-16 w-20 sm:w-24 rounded-lg overflow-hidden border-2 ${i === 0 ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} cursor-pointer">
+              <img src="${esc(c.url)}" class="w-full h-full object-cover" loading="lazy" />
+              <span class="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[10px] truncate px-1" dir="ltr">${esc(c.label)}</span>
+            </button>
+          `).join('');
+        }
+      } catch {
+        if (statusEl) statusEl.textContent = en ? 'Search unavailable right now.' : 'ئێستا سێرچ بەردەست نییە.';
+      }
+    }
+
+    function pickHsCover(i) {
+      const c = hsPickedCovers[i];
+      if (!c) return;
+      hsPickedImg = c.url;
+      const inp = document.getElementById('hsNewImage');
+      if (inp) inp.value = c.url;
+      document.querySelectorAll('.hs-cov-btn').forEach((btn, idx) => {
+        btn.classList.toggle('border-[#107C10]', idx === i);
+        btn.classList.toggle('ring-2', idx === i);
+        btn.classList.toggle('ring-[#107C10]/30', idx === i);
+        btn.classList.toggle('border-[var(--border)]', idx !== i);
+      });
+    }
+
+    function renderAdminHomeSwitchTab() {
+      const wrap = document.getElementById('admin-tab-homeswitch');
+      if (!wrap) return;
+      const en = isEn();
+      const list = Array.isArray(state.homeSwitchGames) ? state.homeSwitchGames : [];
+      wrap.innerHTML = `
+        <form onsubmit="handleAddHsGame(event)" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold">${en ? 'Add Home & Switch Game (with Xbox.com Search)' : 'زیادکردنی یاری بۆ هۆم و سویچ (لەگەڵ سێرچ و کاپشن)'}</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${en ? 'Search a game, pick its cover, set BOTH Home and Switch prices, and auto-generate ready captions + post images.' : 'ناوی یارییەکە بنووسە یان سێرچ بکە، وێنە هەڵبژێرە، نرخی هەردوو هۆم و سویچ دابنێ و کاپشنی ئامادەکراو وەربگرە.'}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <label class="block space-y-1 text-xs lg:col-span-2">
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Game Name or Xbox.com Link' : 'ناوی یاری یان لینکی Xbox.com'}</span>
+              <div class="flex gap-1.5">
+                <input id="hsNewName" required dir="ltr" oninput="scheduleHsSearch(this.value)" placeholder="MW4 / GTA VI / Forza Horizon 5"
+                  class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+                <button type="button" onclick="searchHsCovers()" class="h-10 px-3 rounded-xl xbox-btn text-xs font-bold shrink-0 cursor-pointer">🔎</button>
+              </div>
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold text-[#16a34a]">${en ? 'Home Price (IQD)' : 'نرخی هۆم / Home (د.ع)'}</span>
+              <input id="hsNewHomePrice" type="number" min="1000" step="500" required value="52000"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[#107C10]/50 text-sm font-bold text-[#16a34a] tabular-nums" dir="ltr" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold text-[var(--foreground)]">${en ? 'Switch Price (IQD)' : 'نرخی سویچ / Switch (د.ع)'}</span>
+              <input id="hsNewSwitchPrice" type="number" min="1000" step="500" required value="47500"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-bold tabular-nums" dir="ltr" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Full Store Price (Optional)' : 'نرخی تەواو / ئاسایی (د.ع)'}</span>
+              <input id="hsNewFullPrice" type="number" min="1000" step="500" value="95000"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" dir="ltr" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Console' : 'کۆنسۆڵ'}</span>
+              <select id="hsNewConsole" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
+                <option value="Series X|S">Xbox Series X|S</option>
+                <option value="Xbox One">Xbox One</option>
+                <option value="Series X|S + One">Series X|S + One</option>
+              </select>
+            </label>
+            <label class="block space-y-1 text-xs sm:col-span-2">
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Cover URL (auto-filled by search)' : 'لینکی وێنە (لە سێرچەوە پڕ دەبێت)'}</span>
+              <input id="hsNewImage" type="url" dir="ltr" placeholder="https://..."
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </label>
+            <label class="block space-y-1 text-xs sm:col-span-2 lg:col-span-4">
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Caption / Note (Kurdish or English)' : 'کاپشن / تێبینی بۆ پۆست و فرۆشگا'}</span>
+              <input id="hsNewCaption" placeholder="بە هۆم یان سویچ نزیکەی نیوەی پارەکەت بۆ دەگەڕێتەوە! بە گەرەنتی ٧ ساڵ."
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+            </label>
+          </div>
+          <div id="hsSearchStatus" class="hidden text-xs text-[var(--muted-foreground)]"></div>
+          <div id="hsSearchCovers" class="hidden flex flex-wrap gap-2"></div>
+          <div class="flex justify-end">
+            <button type="submit" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">${en ? '+ Add to Home & Switch' : '+ زیادکردن بۆ هۆم و سویچ'}</button>
+          </div>
+        </form>
+
+        <!-- Home & Switch Games List -->
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+          <h3 class="text-sm font-bold">${en ? `Home & Switch Games (${list.length})` : `یارییەکانی هۆم و سویچ (${list.length})`}</h3>
+          ${list.length === 0 ? `<div class="text-xs text-[var(--muted-foreground)] py-4 text-center">${en ? 'No Home & Switch games added yet.' : 'هێشتا هیچ یارییەکی هۆم و سویچ دانەنراوە.'}</div>` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${list.map(g => `
+                <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5">
+                  <div class="flex items-start gap-3">
+                    <div class="w-16 h-16 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] shrink-0">
+                      ${g.image ? `<img src="${esc(g.image)}" class="w-full h-full object-cover" />` : makeCoverSVG({ id: g.id, name: g.name, tag: 'HS', theme: ['#064e3b','#107C10','#eab308'] })}
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1">
+                      <div class="font-extrabold text-sm truncate" dir="ltr">${esc(g.name)}</div>
+                      <div class="grid grid-cols-2 gap-2 text-xs">
+                        <label class="block"><span class="text-[#16a34a] font-bold">Home</span>
+                          <input type="number" step="500" value="${g.homePrice}" onchange="updateHsPrice('${esc(g.id)}','homePrice',this.value)" class="w-full h-7 px-2 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums" dir="ltr" />
+                        </label>
+                        <label class="block"><span class="font-bold">Switch</span>
+                          <input type="number" step="500" value="${g.switchPrice}" onchange="updateHsPrice('${esc(g.id)}','switchPrice',this.value)" class="w-full h-7 px-2 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums" dir="ltr" />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                  <input value="${esc(g.caption || '')}" onchange="updateHsCaption('${esc(g.id)}', this.value)"
+                    placeholder="${en ? 'Caption...' : 'کاپشن...'}" class="w-full h-8 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+                  <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="copyHsCaption('${esc(g.id)}')" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-xs font-bold cursor-pointer">📋 ${en ? 'Copy Caption' : 'کۆپی کاپشن'}</button>
+                    <button type="button" onclick="openHsInPostMaker('${esc(g.id)}')" class="px-2.5 py-1.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold cursor-pointer">🎨 ${en ? 'Post Image' : 'وێنەی پۆست'}</button>
+                    <button type="button" onclick="deleteHsGame('${esc(g.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-500 text-xs font-bold cursor-pointer ms-auto">✕ ${esc(t('del'))}</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function handleAddHsGame(e) {
+      e.preventDefault();
+      if (!hasPerm('addProducts')) return;
+      const name = document.getElementById('hsNewName').value.trim();
+      const homePrice = Math.max(1000, Number(document.getElementById('hsNewHomePrice').value) || 0);
+      const switchPrice = Math.max(1000, Number(document.getElementById('hsNewSwitchPrice').value) || 0);
+      const fullPrice = Number(document.getElementById('hsNewFullPrice').value) || 0;
+      const consoleName = document.getElementById('hsNewConsole').value;
+      const image = (document.getElementById('hsNewImage').value || hsPickedImg || '').trim();
+      const caption = document.getElementById('hsNewCaption').value.trim() || 'بە هۆم یان سویچ نزیکەی نیوەی پارەکەت بۆ دەگەڕێتەوە! بە گەرەنتی تەواو و ٧ ساڵ ئەزموون.';
+      state.homeSwitchGames = Array.isArray(state.homeSwitchGames) ? state.homeSwitchGames : [];
+      state.homeSwitchGames.unshift({ id: 'hs-' + Date.now().toString(36), name, homePrice, switchPrice, fullPrice, console: consoleName, image, caption });
+      hsPickedImg = '';
+      hsPickedCovers = [];
+      logAdminAction(`Added Home & Switch game: ${name}`);
+      saveState();
+      renderAdminHomeSwitchTab();
+      renderHomeSwitch();
+      showToast(isEn() ? `${name} added to Home & Switch!` : `${name} زیادکرا بۆ هۆم و سویچ!`);
+    }
+
+    function updateHsPrice(id, field, val) {
+      if (!hasPerm('editPrices')) return;
+      const g = (state.homeSwitchGames || []).find(x => x.id === id);
+      if (!g) return;
+      g[field] = Math.max(1000, Math.round(Number(val) || 0));
+      saveState();
+      renderHomeSwitch();
+      showToast(isEn() ? 'Price updated' : 'نرخ نوێکرایەوە');
+    }
+
+    function updateHsCaption(id, val) {
+      const g = (state.homeSwitchGames || []).find(x => x.id === id);
+      if (!g) return;
+      g.caption = (val || '').trim();
+      saveState();
+      renderHomeSwitch();
+    }
+
+    function copyHsCaption(id) {
+      const g = (state.homeSwitchGames || []).find(x => x.id === id);
+      if (!g) return;
+      copyText(buildHsCaption(g), isEn() ? 'Caption copied!' : 'کاپشن کۆپیکرا!');
+    }
+
+    function deleteHsGame(id) {
+      state.homeSwitchGames = (state.homeSwitchGames || []).filter(x => x.id !== id);
+      saveState();
+      renderAdminHomeSwitchTab();
+      renderHomeSwitch();
+      showToast(isEn() ? 'Removed' : 'لابرا');
+    }
+
+    // ---------- SQUARE 1080×1080 SOCIAL POST IMAGE STUDIO ----------
+    const postState = {
+      mode: 'game', // 'game' | 'gp' | 'hs'
+      title: 'Battlefield 6',
+      subtitle: '',
+      priceText: '29,000',
+      currency: 'IQD', // 'IQD' | 'د.ع'
+      oldPriceText: '88,000',
+      homePriceText: '52,000',
+      switchPriceText: '47,500',
+      colorHex: '#16a34a',
+      colorFg: '#ffffff',
+      platformBadge: 'xbox', // 'xbox' | 'pc' | 'custom' | 'none'
+      posX: 50,
+      showDiscount: true,
+      discountPctText: '',
+      showEndDate: false,
+      endDateText: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
+      showWatermark: true,
+      covers: [],
+      selectedCoverIdx: 0,
+      gpLogoStyle: 'neon',
+      gpAccent: '#107C10',
+      gpDurationLabel: '1 Month',
+      gpOwnPrice: '18,000',
+      gpCodePrice: '24,000'
+    };
+
+    function openProductInPostMaker(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      postState.mode = 'game';
+      postState.title = p.name;
+      postState.priceText = Math.round(effectivePrice(p)).toLocaleString('en-US');
+      postState.oldPriceText = p.oldPrice > effectivePrice(p) ? Math.round(p.oldPrice).toLocaleString('en-US') : '';
+      postState.discountPctText = isSaleLive(p) ? String(discountPct(p.oldPrice, p.price)) : '';
+      postState.endDateText = p.saleEndsAt ? new Date(p.saleEndsAt).toISOString().slice(0, 10) : new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+      postState.showEndDate = Boolean(p.saleEndsAt);
+      const baseCovers = [];
+      if (p.image) baseCovers.push({ url: p.image, label: 'Current' });
+      if (Array.isArray(p.altImages)) p.altImages.forEach((u, idx) => { if (u && !baseCovers.some(b => b.url === u)) baseCovers.push({ url: u, label: `Cover ${idx+1}` }); });
+      postState.covers = baseCovers;
+      postState.selectedCoverIdx = 0;
+      setAdminTab('postmaker');
+      if (baseCovers.length < 4) searchPostCovers(p.name, true);
+    }
+
+    function openGpInPostMaker(planId, durId) {
+      const plan = getGpPlans().find(p => p.id === planId) || getGpPlans()[0];
+      const dur = getGpDurations().find(d => String(d.id) === String(durId)) || getGpDurations()[0];
+      const pr = plan.prices[dur.id] || { home: 12000, private: 18000, code: 24000, old: 26000 };
+      postState.mode = 'gp';
+      postState.title = plan.name;
+      postState.gpLogoStyle = plan.logoStyle || 'neon';
+      postState.gpAccent = plan.accentColor || '#107C10';
+      postState.gpDurationLabel = getGpDurLabel(dur);
+      postState.priceText = Math.round(pr.home).toLocaleString('en-US');
+      postState.gpOwnPrice = Math.round(pr.private).toLocaleString('en-US');
+      postState.gpCodePrice = Math.round(pr.code).toLocaleString('en-US');
+      postState.oldPriceText = pr.old > pr.home ? Math.round(pr.old).toLocaleString('en-US') : '';
+      postState.discountPctText = pr.old > pr.home ? String(discountPct(pr.old, pr.home)) : '';
+      setAdminTab('postmaker');
+    }
+
+    function openHsInPostMaker(hsId) {
+      const g = (state.homeSwitchGames || []).find(x => x.id === hsId);
+      if (!g) return;
+      postState.mode = 'hs';
+      postState.title = g.name;
+      postState.homePriceText = Math.round(g.homePrice).toLocaleString('en-US');
+      postState.switchPriceText = Math.round(g.switchPrice).toLocaleString('en-US');
+      postState.oldPriceText = g.fullPrice > 0 ? Math.round(g.fullPrice).toLocaleString('en-US') : '';
+      postState.covers = g.image ? [{ url: g.image, label: 'Cover' }] : [];
+      postState.selectedCoverIdx = 0;
+      setAdminTab('postmaker');
+      if (postState.covers.length < 4) searchPostCovers(g.name, true);
+    }
+
+    async function searchPostCovers(queryOverride, keepCurrent = false) {
+      const q = (queryOverride || document.getElementById('pmSearchInput')?.value || postState.title || '').trim();
+      if (q.length < 2) return;
+      const st = document.getElementById('pmCoverStatus');
+      if (st) st.textContent = isEn() ? `Fetching 4–5 HD covers for "${q}"...` : `هێنانی ٤–٥ وێنەی فەرمی بۆ «${q}»...`;
+      try {
+        let hits = [];
+        try { hits = await searchXboxStoreCovers(q); } catch {}
+        if (!hits.length) {
+          try { hits = await searchCheapSharkFallback(q); } catch {}
+        }
+        let found = [];
+        if (hits[0]?.pid) {
+          found = await fetchProductMultipleCovers(hits[0].pid, hits[0].title);
+        }
+        if (found.length < 4 && hits.length > 1) {
+          hits.forEach(h => { if (found.length < 5 && !found.some(f => f.url === h.hd)) found.push({ url: h.hd, label: h.editionLabel || 'HD' }); });
+        }
+        if (!found.length && hits[0]) found = [{ url: hits[0].hd, label: 'HD' }];
+        if (keepCurrent && postState.covers[0]?.url) {
+          found.forEach(f => { if (postState.covers.length < 5 && !postState.covers.some(c => c.url === f.url)) postState.covers.push(f); });
+        } else if (found.length) {
+          postState.covers = found.slice(0, 5);
+          postState.selectedCoverIdx = 0;
+          if (!queryOverride && hits[0]?.title) postState.title = hits[0].title;
+        }
+        if (st) st.textContent = isEn() ? `${postState.covers.length} covers ready — pick one:` : `${postState.covers.length} وێنە ئامادەیە — دانەیەک هەڵبژێرە:`;
+        renderPostMakerCoverStrip();
+        drawPostCanvas();
+      } catch {
+        if (st) st.textContent = isEn() ? 'Could not fetch covers right now.' : 'هێنانی وێنە بەردەست نەبوو.';
+      }
+    }
+
+    function handleCustomLogoUpload(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.customPostLogo = reader.result;
+        postState.platformBadge = 'custom';
+        saveState();
+        renderPostMakerTab();
+        showToast(isEn() ? 'Custom logo saved!' : 'لۆگۆکەت پاشەکەوتکرا!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function buildPostCaptionText() {
+      const en = isEn();
+      const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
+      if (postState.mode === 'gp') {
+        return en
+          ? `🎮 ${postState.title} (${postState.gpDurationLabel})\n✅ Home: ${postState.priceText} ${postState.currency}\n✅ Own Account: ${postState.gpOwnPrice} ${postState.currency}\n✅ Official Code: ${postState.gpCodePrice} ${postState.currency}\n\n🛡️ Full warranty — ${state.settings.storeName}\n📲 WhatsApp: https://wa.me/${wa}`
+          : `🎮 ${postState.title} (${postState.gpDurationLabel})\n✅ ئەکاونتی هۆم: ${postState.priceText} ${postState.currency}\n✅ ئەکاونتی خۆت: ${postState.gpOwnPrice} ${postState.currency}\n✅ کۆدی ڕەسمی: ${postState.gpCodePrice} ${postState.currency}\n\n🛡️ گەرەنتی تەواو — ${state.settings.storeName}\n💳 FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 واتسئەپ: https://wa.me/${wa}`;
+      }
+      if (postState.mode === 'hs') {
+        return en
+          ? `🔥 ${postState.title} (Home & Switch)\n✅ HOME: ${postState.homePriceText} ${postState.currency}\n✅ SWITCH: ${postState.switchPriceText} ${postState.currency}\n${postState.oldPriceText ? `❌ Full Price: ${postState.oldPriceText} ${postState.currency}\n` : ''}\n🛡️ 7 Years Experience — ${state.settings.storeName}\n📲 WhatsApp: https://wa.me/${wa}`
+          : `🔥 ${postState.title} (هۆم و سویچ)\n✅ هۆم (Home): ${postState.homePriceText} ${postState.currency}\n✅ سویچ (Switch): ${postState.switchPriceText} ${postState.currency}\n${postState.oldPriceText ? `❌ نرخی ئاسایی: ${postState.oldPriceText} ${postState.currency}\n` : ''}\n🛡️ زەمانەت و گەرەنتی تەواو — ٧ ساڵ ئەزموون\n💳 FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 واتسئەپ: https://wa.me/${wa}`;
+      }
+      return en
+        ? `🔥 ${postState.title}\n💰 Price: ${postState.priceText} ${postState.currency}${postState.oldPriceText ? ` (was ${postState.oldPriceText})` : ''}\n${postState.showEndDate && postState.endDateText ? `⏳ Ends: ${postState.endDateText}\n` : ''}\n✅ Own Account or New Account available\n🛡️ Full warranty — ${state.settings.storeName}\n📲 WhatsApp: https://wa.me/${wa}`
+        : `🔥 ${postState.title}\n💰 نرخ: ${postState.priceText} ${postState.currency}${postState.oldPriceText ? ` (لە جیاتی ${postState.oldPriceText})` : ''}\n${postState.showEndDate && postState.endDateText ? `⏳ کاتی تەواوبوون: ${postState.endDateText}\n` : ''}\n✅ بۆ ناو ئەکاونتی خۆت یان ئەکاونتی نوێ\n💳 FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 واتسئەپ: https://wa.me/${wa}`;
+    }
+
+    function renderPostMakerCoverStrip() {
+      const strip = document.getElementById('pmCoverStrip');
+      if (!strip) return;
+      if (!postState.covers.length) { strip.innerHTML = ''; return; }
+      strip.innerHTML = postState.covers.map((c, i) => `
+        <button type="button" onclick="postState.selectedCoverIdx=${i}; renderPostMakerCoverStrip(); drawPostCanvas();"
+          class="relative h-16 w-20 sm:w-24 shrink-0 rounded-xl overflow-hidden border-2 ${i === postState.selectedCoverIdx ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} cursor-pointer">
+          <img src="${esc(c.url)}" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
+    }
+
+    function renderPostMakerTab() {
+      const wrap = document.getElementById('admin-tab-postmaker');
+      if (!wrap) return;
+      const en = isEn();
+      if (!postState.covers.length && state.products[0]?.image) {
+        postState.title = state.products[0].name;
+        postState.priceText = Math.round(effectivePrice(state.products[0])).toLocaleString('en-US');
+        postState.oldPriceText = Math.round(state.products[0].oldPrice || 0).toLocaleString('en-US');
+        postState.discountPctText = String(discountPct(state.products[0].oldPrice, state.products[0].price) || '');
+        postState.covers = [{ url: state.products[0].image, label: 'Cover 1' }];
+      }
+
+      wrap.innerHTML = `
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+            <div>
+              <h2 class="text-lg font-extrabold">${en ? 'Post Image Studio (1080×1080 Square)' : 'دروستکەری وێنەی پۆست (چوارگۆشە 1080×1080)'}</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Create Facebook, Instagram & WhatsApp posts with Xbox logos, custom prices, colors, and Game Pass art.' : 'وێنەی ئامادە بۆ فەیسبووک و ئینستاگرام و واتسئەپ دروست بکە — لۆگۆ، نرخ، ڕەنگ، ٤–٥ وێنە و دیزاینی گەیم پاس!'}</p>
+            </div>
+            <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1">
+              <button type="button" onclick="postState.mode='game'; renderPostMakerTab();" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='game' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game' : 'یاری'}</button>
+              <button type="button" onclick="postState.mode='gp'; renderPostMakerTab();" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='gp' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game Pass' : 'گەیم پاس'}</button>
+              <button type="button" onclick="postState.mode='hs'; renderPostMakerTab();" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='hs' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Home & Switch' : 'هۆم و سویچ'}</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Controls -->
+            <div class="lg:col-span-6 space-y-4">
+              <!-- Platform Badge -->
+              <div class="space-y-1.5">
+                <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'Platform Badge' : 'لۆگۆی سەر وێنە'}</div>
+                <div class="grid grid-cols-4 gap-2">
+                  ${[['xbox','Xbox'],['pc','PC'],['custom', en ? 'Custom' : 'لۆگۆی خۆم'],['none', en ? 'None' : 'بێ لۆگۆ']].map(([k,lbl]) => `
+                    <button type="button" onclick="postState.platformBadge='${k}'; renderPostMakerTab();"
+                      class="py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer ${postState.platformBadge===k ? 'xbox-btn border-[#107C10]' : 'border-[var(--border)] bg-[var(--background)]'}">${lbl}</button>
+                  `).join('')}
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                  <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                    ↑ ${en ? 'Upload Logo (PNG)' : 'بارکردنی لۆگۆی خۆت (PNG)'}
+                    <input type="file" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(this)" />
+                  </label>
+                  <span class="text-xs text-[var(--muted-foreground)]">${state.customPostLogo ? (en ? 'Using saved logo ✓' : 'لۆگۆ پاشەکەوتکراوە ✓') : ''}</span>
+                </div>
+              </div>
+
+              ${postState.mode !== 'gp' ? `
+                <!-- Cover Search & 4-5 Covers Strip -->
+                <div class="space-y-2">
+                  <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'Cover Art (4–5 options)' : 'هەڵبژاردنی وێنە (٤–٥ دانە)'}</div>
+                  <div class="flex gap-1.5">
+                    <input id="pmSearchInput" dir="ltr" value="${esc(postState.title)}" placeholder="Search game on Xbox.com..."
+                      onkeydown="if(event.key==='Enter'){event.preventDefault();searchPostCovers(null,false);}"
+                      class="flex-1 min-w-0 h-9 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs" />
+                    <button type="button" onclick="searchPostCovers(null, false)" class="h-9 px-3 rounded-xl xbox-btn text-xs font-bold cursor-pointer">🔎</button>
+                  </div>
+                  <div id="pmCoverStatus" class="text-xs text-[var(--muted-foreground)]"></div>
+                  <div id="pmCoverStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+
+                <!-- Image Position Slider -->
+                <label class="block space-y-1 text-xs">
+                  <div class="flex justify-between font-bold text-[var(--muted-foreground)]">
+                    <span>${en ? 'IMAGE POSITION' : 'شوێنی وێنە (چەپ ↔ ڕاست)'}</span>
+                    <span id="pmPosReadout" class="tabular-nums">${postState.posX}%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="${postState.posX}" oninput="postState.posX=Number(this.value); document.getElementById('pmPosReadout').textContent=this.value+'%'; drawPostCanvas();"
+                    class="w-full accent-[#107C10]" />
+                </label>
+              ` : `
+                <!-- Game Pass Logo Style & Accent Color -->
+                <div class="space-y-2">
+                  <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'Game Pass Logo & Theme (4 Styles)' : 'ستایل و لۆگۆی گەیم پاس (٤ دانە)'}</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    ${Object.values(GP_LOGO_STYLES).map(st => `
+                      <button type="button" onclick="postState.gpLogoStyle='${st.id}'; postState.gpAccent='${st.accent}'; renderPostMakerTab();"
+                        class="p-2 rounded-xl border text-[11px] font-bold cursor-pointer flex flex-col items-center gap-1.5 ${postState.gpLogoStyle===st.id ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[var(--background)]">
+                        ${makeGpLogoSVG({ id: 'pm-' + st.id, logoStyle: st.id, accentColor: st.accent }, 'w-9 h-9')}
+                        <span class="leading-tight text-center">${esc(en ? st.labelEn : st.labelCkb)}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                    <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Theme Color:' : 'ڕەنگی تێم:'}</span>
+                    ${['#107C10','#eab308','#2563eb','#ef4444','#a855f7','#06b6d4'].map(hex => `
+                      <button type="button" onclick="postState.gpAccent='${hex}'; renderPostMakerTab();" class="w-6 h-6 rounded-full border-2 cursor-pointer transition ${(postState.gpAccent||'').toLowerCase()===hex.toLowerCase() ? 'border-[var(--foreground)] scale-110 ring-2 ring-[#107C10]/30' : 'border-white/60'}" style="background:${hex}"></button>
+                    `).join('')}
+                    <input type="color" value="${esc(postState.gpAccent)}" onchange="postState.gpAccent=this.value; drawPostCanvas();" class="w-7 h-7 rounded border-0 cursor-pointer" />
+                  </div>
+                </div>
+              `}
+
+              <!-- Title -->
+              <label class="block space-y-1 text-xs">
+                <span class="font-bold text-[var(--muted-foreground)]">${en ? 'TITLE TO SHOW' : 'ناوی یاری / پاکێج'}</span>
+                <input value="${esc(postState.title)}" dir="ltr" oninput="postState.title=this.value; drawPostCanvas();"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-bold" />
+              </label>
+
+              ${postState.mode === 'hs' ? `
+                <div class="grid grid-cols-3 gap-2">
+                  <label class="block space-y-1 text-xs">
+                    <span class="font-bold text-[#16a34a]">HOME</span>
+                    <input value="${esc(postState.homePriceText)}" dir="ltr" oninput="postState.homePriceText=this.value; drawPostCanvas();" class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[#107C10]/50 text-sm font-extrabold tabular-nums" />
+                  </label>
+                  <label class="block space-y-1 text-xs">
+                    <span class="font-bold">SWITCH</span>
+                    <input value="${esc(postState.switchPriceText)}" dir="ltr" oninput="postState.switchPriceText=this.value; drawPostCanvas();" class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-extrabold tabular-nums" />
+                  </label>
+                  <label class="block space-y-1 text-xs">
+                    <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Full' : 'ئاسایی'}</span>
+                    <input value="${esc(postState.oldPriceText)}" dir="ltr" oninput="postState.oldPriceText=this.value; drawPostCanvas();" class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" />
+                  </label>
+                </div>
+              ` : postState.mode === 'gp' ? `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <label class="block space-y-1 text-xs">
+                    <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Duration' : 'ماوە'}</span>
+                    <input value="${esc(postState.gpDurationLabel)}" oninput="postState.gpDurationLabel=this.value; drawPostCanvas();" class="w-full h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold" />
+                  </label>
+                  <label class="block space-y-1 text-xs">
+                    <span class="font-bold text-[#16a34a]">Home</span>
+                    <input value="${esc(postState.priceText)}" dir="ltr" oninput="postState.priceText=this.value; drawPostCanvas();" class="w-full h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[#107C10]/50 text-xs font-bold tabular-nums" />
+                  </label>
+                  <label class="block space-y-1 text-xs">
+                    <span class="font-bold">Own Acc</span>
+                    <input value="${esc(postState.gpOwnPrice)}" dir="ltr" oninput="postState.gpOwnPrice=this.value; drawPostCanvas();" class="w-full h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold tabular-nums" />
+                  </label>
+                  <label class="block space-y-1 text-xs">
+                    <span class="font-bold">Code</span>
+                    <input value="${esc(postState.gpCodePrice)}" dir="ltr" oninput="postState.gpCodePrice=this.value; drawPostCanvas();" class="w-full h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold tabular-nums" />
+                  </label>
+                </div>
+              ` : `
+                <div class="space-y-1.5">
+                  <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'PRICE TO SHOW' : 'نرخی سەر وێنەکە'}</span>
+                  <div class="flex rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--background)]">
+                    <input value="${esc(postState.priceText)}" dir="ltr" oninput="postState.priceText=this.value; drawPostCanvas();"
+                      class="flex-1 h-11 px-3 bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                    <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; this.textContent=postState.currency; drawPostCanvas();"
+                      class="px-4 h-11 bg-[#16a34a] text-white font-extrabold text-sm cursor-pointer">${esc(postState.currency)}</button>
+                  </div>
+                </div>
+              `}
+
+              ${postState.mode !== 'game' ? `
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Currency:' : 'دراو:'}</span>
+                  <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; renderPostMakerTab();"
+                    class="px-3 py-1 rounded-lg bg-[#16a34a] text-white font-extrabold cursor-pointer">${esc(postState.currency)}</button>
+                </div>
+              ` : ''}
+
+              <!-- Price Label Color Circles -->
+              <div class="space-y-1.5">
+                <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'PRICE LABEL COLOR' : 'ڕەنگی نرخی سەر وێنە'}</span>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  ${POST_COLORS.map(c => `
+                    <button type="button" onclick="postState.colorHex='${c.hex}'; postState.colorFg='${c.fg}'; renderPostMakerTab();"
+                      class="w-9 h-9 rounded-full border-2 cursor-pointer transition ${postState.colorHex===c.hex ? 'border-[var(--foreground)] scale-110 ring-2 ring-[#107C10]/30' : 'border-transparent'}"
+                      style="background-color:${c.hex}" title="${c.label}"></button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Toggles -->
+              <div class="space-y-2 text-xs font-bold">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" ${postState.showDiscount ? 'checked' : ''} onchange="postState.showDiscount=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
+                  <span>${en ? 'SHOW "DISCOUNT" TAG (%)' : 'نیشاندانی تاگی داشکاندن (%)'}</span>
+                  <input type="number" min="1" max="99" value="${esc(postState.discountPctText || '')}" placeholder="%"
+                    oninput="postState.discountPctText=this.value.replace(/[^0-9]/g,'').slice(0,2); drawPostCanvas();"
+                    class="ms-auto w-16 h-7 px-2 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-bold tabular-nums text-center" dir="ltr" />
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" ${postState.showEndDate ? 'checked' : ''} onchange="postState.showEndDate=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
+                  <span>${en ? 'SHOW OFFER END DATE' : 'نیشاندانی بەرواری تەواوبوونی داشکاندن'}</span>
+                  <input type="date" value="${esc(postState.endDateText)}" onchange="postState.endDateText=this.value; drawPostCanvas();" class="ms-auto h-7 px-2 rounded bg-[var(--background)] border border-[var(--border)] text-xs" dir="ltr" />
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" ${postState.showWatermark ? 'checked' : ''} onchange="postState.showWatermark=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
+                  <span>${en ? 'Show Store Name Watermark' : 'نیشاندانی ناوی فرۆشگا (Muhamad Ahmad)'}</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Live 1080x1080 Canvas Preview + Copy/Save/Caption -->
+            <div class="lg:col-span-6 space-y-3">
+              <div class="aspect-square w-full max-w-[440px] mx-auto rounded-2xl overflow-hidden border border-[var(--border)] shadow-lg bg-[#0b110d]">
+                <canvas id="postMakerCanvas" width="1080" height="1080" class="w-full h-full block"></canvas>
+              </div>
+              <div class="grid grid-cols-3 gap-2 max-w-[440px] mx-auto">
+                <button type="button" onclick="copyPostImage()" class="py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                  📋 ${en ? 'Copy Img' : 'کۆپی وێنە'}
+                </button>
+                <button type="button" onclick="savePostImage()" class="py-2.5 px-3 rounded-xl xbox-btn text-xs font-bold cursor-pointer">
+                  ⬇ ${en ? 'Save PNG' : 'داگرتن'}
+                </button>
+                <button type="button" onclick="copyText(buildPostCaptionText(), isEn() ? 'Caption copied!' : 'کاپشن کۆپیکرا!')" class="py-2.5 px-3 rounded-xl xbox-soft-bg text-[#16a34a] text-xs font-bold cursor-pointer">
+                  📝 ${en ? 'Caption' : 'کاپشن'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      renderPostMakerCoverStrip();
+      drawPostCanvas();
+    }
+
+    function loadCanvasImg(src) {
+      return new Promise((resolve) => {
+        if (!src) { resolve(null); return; }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    let _pmDrawGen = 0;
+
+    async function drawPostCanvas() {
+      const canvas = document.getElementById('postMakerCanvas');
+      if (!canvas) return;
+      const gen = ++_pmDrawGen;
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1080;
+      ctx.clearRect(0, 0, W, H);
+
+      if (postState.mode === 'gp') {
+        const st = GP_LOGO_STYLES[postState.gpLogoStyle] || GP_LOGO_STYLES.neon;
+        const accent = postState.gpAccent || st.accent;
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, st.bg1);
+        grad.addColorStop(1, st.bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft radial glow
+        const rg = ctx.createRadialGradient(W * 0.5, H * 0.34, 40, W * 0.5, H * 0.34, 480);
+        rg.addColorStop(0, accent + '55');
+        rg.addColorStop(1, accent + '00');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Sleek border
+        ctx.strokeStyle = accent + 'aa';
+        ctx.lineWidth = 10;
+        drawRoundRect(ctx, 36, 36, W - 72, H - 72, 48);
+        ctx.stroke();
+
+        // Draw matching Game Pass Emblem (4 distinct logo styles)
+        ctx.save();
+        ctx.translate(W / 2, 262);
+        drawRoundRect(ctx, -124, -124, 248, 248, 56);
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 10;
+        ctx.stroke();
+        if (st.id === 'gold') {
+          // Crown emblem
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.moveTo(-78, 56);
+          ctx.lineTo(-56, -42);
+          ctx.lineTo(0, 8);
+          ctx.lineTo(56, -42);
+          ctx.lineTo(78, 56);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, -64, 16, 0, Math.PI * 2);
+          ctx.fill();
+          drawRoundRect(ctx, -70, 68, 140, 20, 10);
+          ctx.globalAlpha = 0.78;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        } else if (st.id === 'azure') {
+          // Shield + check emblem
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 15;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, -86);
+          ctx.lineTo(74, -46);
+          ctx.lineTo(74, 12);
+          ctx.quadraticCurveTo(74, 68, 0, 94);
+          ctx.quadraticCurveTo(-74, 68, -74, 12);
+          ctx.lineTo(-74, -46);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 16;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-36, 4);
+          ctx.lineTo(-6, 36);
+          ctx.lineTo(44, -22);
+          ctx.stroke();
+        } else if (st.id === 'carbon') {
+          // Controller emblem
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 14;
+          drawRoundRect(ctx, -84, -48, 168, 96, 48);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 13;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-50, 0); ctx.lineTo(-14, 0);
+          ctx.moveTo(-32, -18); ctx.lineTo(-32, 18);
+          ctx.stroke();
+          ctx.fillStyle = accent;
+          ctx.beginPath(); ctx.arc(30, -14, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(50, 14, 11, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Classic Xbox Neon orb emblem
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 14;
+          ctx.beginPath();
+          ctx.arc(0, 0, 84, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 13;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-52, -40);
+          ctx.quadraticCurveTo(-14, -4, 0, 42);
+          ctx.moveTo(52, -40);
+          ctx.quadraticCurveTo(14, -4, 0, 42);
+          ctx.stroke();
+          ctx.strokeStyle = accent;
+          ctx.beginPath();
+          ctx.moveTo(-42, 52);
+          ctx.quadraticCurveTo(0, -6, 42, 52);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Optional discount / end-date badges on GP card
+        if (postState.showDiscount) {
+          const pctTxt = postState.discountPctText ? `-${postState.discountPctText}%` : '%';
+          drawRoundRect(ctx, W - 210, 74, 136, 70, 20);
+          ctx.fillStyle = '#ef4444';
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.font = '900 34px system-ui, sans-serif';
+          ctx.fillText(pctTxt, W - 142, 121);
+        }
+        if (postState.showEndDate && postState.endDateText) {
+          drawRoundRect(ctx, 74, 74, 290, 58, 18);
+          ctx.fillStyle = 'rgba(245,158,11,0.95)';
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'center';
+          ctx.font = '800 24px system-ui, sans-serif';
+          ctx.fillText(`ENDS: ${postState.endDateText}`, 219, 111);
+        }
+
+        // Plan Title & Duration Pill
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 66px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(postState.title || 'Xbox Game Pass', W / 2, 470);
+
+        drawRoundRect(ctx, W / 2 - 140, 505, 280, 66, 33);
+        ctx.fillStyle = accent;
+        ctx.fill();
+        ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
+        ctx.font = '800 34px system-ui, sans-serif';
+        ctx.fillText(postState.gpDurationLabel || '1 Month', W / 2, 550);
+
+        // 3 Clean Price Bars (Home / Own Account / Code)
+        const rows = [
+          { lbl: 'HOME ACCOUNT', val: `${postState.priceText} ${postState.currency}`, hi: true },
+          { lbl: 'OWN ACCOUNT', val: `${postState.gpOwnPrice} ${postState.currency}`, hi: false },
+          { lbl: 'OFFICIAL CODE', val: `${postState.gpCodePrice} ${postState.currency}`, hi: false }
+        ];
+        rows.forEach((r, i) => {
+          const y = 620 + i * 112;
+          drawRoundRect(ctx, 100, y, W - 200, 92, 24);
+          ctx.fillStyle = r.hi ? postState.colorHex : 'rgba(255,255,255,0.09)';
+          ctx.fill();
+          ctx.textAlign = 'left';
+          ctx.fillStyle = r.hi ? postState.colorFg : '#d4d4d8';
+          ctx.font = '700 32px system-ui, sans-serif';
+          ctx.fillText(r.lbl, 145, y + 57);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = r.hi ? postState.colorFg : '#ffffff';
+          ctx.font = '800 42px system-ui, sans-serif';
+          ctx.fillText(r.val, W - 145, y + 60);
+        });
+
+        if (postState.showWatermark) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.font = '700 30px system-ui, sans-serif';
+          ctx.fillText(`${state.settings.storeName} • WhatsApp: 0770 474 1165`, W / 2, 1012);
+        }
+        return;
+      }
+
+      // Background for Game / Home & Switch
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0f172a');
+      bg.addColorStop(1, '#020617');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      const curUrl = postState.covers[postState.selectedCoverIdx]?.url || '';
+      const img = await loadCanvasImg(curUrl);
+      if (gen !== _pmDrawGen) return;
+      if (img) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const scale = Math.max(W / iw, H / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const overflowX = Math.max(0, dw - W);
+        const overflowY = Math.max(0, dh - H);
+        const dx = -overflowX * (postState.posX / 100);
+        const dy = -overflowY * 0.35;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      }
+
+      // Dark bottom gradient for crisp text & badges
+      const ov = ctx.createLinearGradient(0, H * 0.48, 0, H);
+      ov.addColorStop(0, 'rgba(0,0,0,0)');
+      ov.addColorStop(0.55, 'rgba(0,0,0,0.68)');
+      ov.addColorStop(1, 'rgba(0,0,0,0.92)');
+      ctx.fillStyle = ov;
+      ctx.fillRect(0, 0, W, H);
+
+      // Platform Badge / Custom Logo top-left
+      if (postState.platformBadge === 'custom' && state.customPostLogo) {
+        const logoImg = await loadCanvasImg(state.customPostLogo);
+        if (gen !== _pmDrawGen) return;
+        if (logoImg) {
+          ctx.save();
+          drawRoundRect(ctx, 42, 42, 160, 100, 20);
+          ctx.fillStyle = 'rgba(0,0,0,0.45)';
+          ctx.fill();
+          ctx.clip();
+          const sc = Math.min(136 / logoImg.width, 78 / logoImg.height);
+          ctx.drawImage(logoImg, 42 + (160 - logoImg.width * sc) / 2, 42 + (100 - logoImg.height * sc) / 2, logoImg.width * sc, logoImg.height * sc);
+          ctx.restore();
+        }
+      } else if (postState.platformBadge === 'xbox' || postState.platformBadge === 'pc') {
+        const label = postState.platformBadge === 'xbox' ? 'XBOX' : 'PC';
+        drawRoundRect(ctx, 42, 42, 188, 66, 33);
+        ctx.fillStyle = postState.platformBadge === 'xbox' ? 'rgba(16,124,16,0.95)' : 'rgba(15,23,42,0.9)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = '800 32px system-ui, sans-serif';
+        ctx.fillText(label, 136, 86);
+      }
+
+      // Store name watermark top-right
+      if (postState.showWatermark) {
+        drawRoundRect(ctx, W - 310, 42, 268, 56, 28);
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = '700 26px system-ui, sans-serif';
+        ctx.fillText(state.settings.storeName || 'Muhamad Ahmad', W - 176, 79);
+      }
+
+      // End date pill if enabled
+      if (postState.showEndDate && postState.endDateText) {
+        drawRoundRect(ctx, 50, H - 305, 320, 56, 18);
+        ctx.fillStyle = 'rgba(245,158,11,0.95)';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.font = '800 28px system-ui, sans-serif';
+        ctx.fillText(`ENDS: ${postState.endDateText}`, 210, H - 267);
+      }
+
+      if (postState.mode === 'hs') {
+        // Two side-by-side pills: HOME & SWITCH
+        const boxW = 470, y = H - 235;
+        drawRoundRect(ctx, 50, y, boxW, 118, 26);
+        ctx.fillStyle = postState.colorHex;
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = postState.colorFg;
+        ctx.font = '800 28px system-ui, sans-serif';
+        ctx.fillText('HOME (PRIMARY)', 50 + boxW / 2, y + 40);
+        ctx.font = '900 50px system-ui, sans-serif';
+        ctx.fillText(`${postState.homePriceText} ${postState.currency}`, 50 + boxW / 2, y + 96);
+
+        drawRoundRect(ctx, W - 50 - boxW, y, boxW, 118, 26);
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '800 28px system-ui, sans-serif';
+        ctx.fillText('SWITCH (SECONDARY)', W - 50 - boxW / 2, y + 40);
+        ctx.font = '900 50px system-ui, sans-serif';
+        ctx.fillText(`${postState.switchPriceText} ${postState.currency}`, W - 50 - boxW / 2, y + 96);
+      } else {
+        // Single Price Pill + Discount Tag (matching user's reference screenshot!)
+        const priceStr = `${postState.priceText} ${postState.currency}`;
+        ctx.font = '900 62px system-ui, sans-serif';
+        const pw = Math.max(250, ctx.measureText(priceStr).width + 72);
+        const py = H - 225;
+        drawRoundRect(ctx, 50, py, pw, 102, 24);
+        ctx.fillStyle = postState.colorHex;
+        ctx.fill();
+        ctx.fillStyle = postState.colorFg;
+        ctx.textAlign = 'center';
+        ctx.fillText(priceStr, 50 + pw / 2, py + 72);
+
+        if (postState.showDiscount) {
+          const pctTxt = postState.discountPctText ? `-${postState.discountPctText}%` : '%';
+          ctx.font = '900 44px system-ui, sans-serif';
+          const dw = Math.max(104, ctx.measureText(pctTxt).width + 44);
+          drawRoundRect(ctx, 50 + pw + 18, py + 8, dw, 86, 20);
+          ctx.fillStyle = '#ef4444';
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(pctTxt, 50 + pw + 18 + dw / 2, py + 66);
+        }
+      }
+
+      // Game Title Bottom Bar (auto-fit so long titles never clip)
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      const title = (postState.title || '').toUpperCase().slice(0, 42);
+      let tSize = 52;
+      ctx.font = `900 ${tSize}px system-ui, -apple-system, sans-serif`;
+      while (tSize > 30 && ctx.measureText(title).width > W - 100) {
+        tSize -= 2;
+        ctx.font = `900 ${tSize}px system-ui, -apple-system, sans-serif`;
+      }
+      ctx.fillText(title, 50, H - 52);
+    }
+
+    function savePostImage() {
+      const canvas = document.getElementById('postMakerCanvas');
+      if (!canvas) return;
+      try {
+        const a = document.createElement('a');
+        a.download = `${xboxSlugify(postState.title || 'post')}-1080x1080.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast(isEn() ? 'Post image saved (PNG)!' : 'وێنەی پۆستەکە داگیرا (PNG)!');
+      } catch {
+        showToast(isEn() ? 'Could not export remote image — upload cover directly.' : 'نەتوانرا داگیرێت — وێنەکە خۆت باربکە.');
+      }
+    }
+
+    async function copyPostImage() {
+      const canvas = document.getElementById('postMakerCanvas');
+      if (!canvas) return;
+      try {
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast(isEn() ? 'Post image copied to clipboard!' : 'وێنەی پۆست کۆپیکرا!');
+          } else {
+            savePostImage();
+          }
+        }, 'image/png');
+      } catch {
+        savePostImage();
+      }
+    }
+
 
     function renderAdminTeamTab() {
       const wrap = document.getElementById('admin-tab-admins');
@@ -4581,6 +5888,7 @@
         category: cat,
         console: con,
         image,
+        altImages: (lastCoverHits.new || []).slice(0, 5).map(h => h.hd),
         fallbackImage,
         xboxUrl,
         showXboxBadge,
@@ -4654,6 +5962,8 @@
             products: parsed.products,
             gpDurations: Array.isArray(parsed.gpDurations) && parsed.gpDurations.length ? parsed.gpDurations : structuredClone(DEFAULT_GP_DURATIONS),
             gamePassPlans: Array.isArray(parsed.gamePassPlans) && parsed.gamePassPlans.length ? parsed.gamePassPlans : structuredClone(GAME_PASS_PLANS),
+            homeSwitchGames: Array.isArray(parsed.homeSwitchGames) ? parsed.homeSwitchGames : structuredClone(DEFAULT_HS_GAMES),
+            customPostLogo: parsed.customPostLogo || '',
             admins: Array.isArray(parsed.admins) ? parsed.admins : state.admins,
             adminLogs: Array.isArray(parsed.adminLogs) ? parsed.adminLogs : []
           };
@@ -4664,6 +5974,7 @@
           selectHeroDuration(heroDuration);
           renderCategoryChips();
           renderCatalog();
+          renderHomeSwitch();
           renderGamePass();
           renderGiftCards();
           renderOrders();
