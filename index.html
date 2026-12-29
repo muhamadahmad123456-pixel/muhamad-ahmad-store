@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muhamad Ahmad | فرۆشگای یاری ئێکس بۆکس و گەیم پاس</title>
+  <meta name="description" content="هەرزانترین فرۆشگای یاری Xbox و Game Pass لە کوردستان بە دیناری عێراقی - ٧ ساڵ ئەزموون و گەرەنتی تەواو." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23107C10'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Cpath d='M9.8 11c2.4 2.2 4.7 5 6.2 8.2 1.5-3.2 3.8-6 6.2-8.2'/%3E%3Cpath d='M11.2 21.8c1.4-2.3 3.1-4.2 4.8-5.7 1.7 1.5 3.4 3.4 4.8 5.7'/%3E%3C/g%3E%3C/svg%3E" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f6f8f7;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #52606d;
+      --border: #dce3de;
+      --xbox: #107C10;
+      --xbox-hover: #0b5d0b;
+      --xbox-soft: rgba(16, 124, 16, 0.12);
+      --xbox-text: #15803d;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b110d;
+        --card: #131c16;
+        --foreground: #eef4ef;
+        --muted-foreground: #9fb0a3;
+        --border: #243328;
+        --xbox-soft: rgba(16, 124, 16, 0.22);
+      }
+    }
+    html, body {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", "Vazirmatn", "Geeza Pro", "Tahoma", Arial, sans-serif;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-lift {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 124, 16, 0.55);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes slideInStart {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-enter { animation: slideInStart 0.22s ease-out; }
+    .xbox-btn {
+      background-color: var(--xbox);
+      color: #ffffff;
+    }
+    .xbox-btn:hover { background-color: var(--xbox-hover); }
+    .xbox-chip-active {
+      background-color: var(--xbox);
+      color: #ffffff;
+      border-color: var(--xbox);
+    }
+    .xbox-soft-bg { background-color: var(--xbox-soft); }
+    .cover-svg { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen pb-20 md:pb-8">
+
+  <!-- Top Utility Banner -->
+  <div class="bg-[#0e6b0e] text-white text-xs">
+    <div class="max-w-7xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 truncate">
+        <span class="font-semibold">٧ ساڵ ئەزموون لە کوردستان</span>
+        <span class="opacity-70">•</span>
+        <span id="topBannerText" class="truncate opacity-95">گەیاندنی خێرا (١٥–٣٠ خولەک) • گەرەنتی ١٠٠٪</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-3 shrink-0">
+        <button id="promoCopyBtn" type="button" class="underline decoration-dotted hover:opacity-80 cursor-pointer">
+          کۆدی داشکاندن: <strong id="topPromoCode" dir="ltr">MUHAMAD7</strong> (5%)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header -->
+  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button type="button" onclick="navigate('store')" class="flex items-center gap-2.5 text-start shrink-0 cursor-pointer">
+        <div class="w-10 h-10 rounded-xl xbox-btn flex items-center justify-center shadow-sm shrink-0">
+          <!-- Custom Xbox-inspired emblem -->
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M6.2 7.4C8.4 9.5 10.6 12.2 12 15.2c1.4-3 3.6-5.7 5.8-7.8" />
+            <path d="M7.5 17.5c1.3-2.1 2.9-3.9 4.5-5.3 1.6 1.4 3.2 3.2 4.5 5.3" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div id="headerStoreName" class="font-bold text-base tracking-tight" dir="ltr">Muhamad Ahmad</div>
+          <div class="text-xs text-[var(--muted-foreground)]">ئێکس بۆکس ستۆر • د.ع (IQD)</div>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="سەرەکی">
+        <button data-nav="store" onclick="navigate('store')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer">فرۆشگا</button>
+        <button data-nav="gamepass" onclick="navigate('gamepass')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer">گەیم پاس</button>
+        <button data-nav="giftcards" onclick="navigate('giftcards')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer">گیفت کارت</button>
+        <button data-nav="orders" onclick="navigate('orders')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer">داواکارییەکانم</button>
+        <button data-nav="admin" onclick="navigate('admin')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/></svg>
+          بەڕێوەبردن
+        </button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="authHeaderBtn" type="button" onclick="openAuthOrProfile()"
+          class="h-10 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] flex items-center gap-2 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span id="authHeaderLabel" class="hidden sm:inline">چوونەژوورەوە</span>
+        </button>
+
+        <button id="wishlistFilterBtn" type="button" onclick="toggleWishlistView()" title="دڵخوازەکانم"
+          class="relative w-10 h-10 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] flex items-center justify-center transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span id="wishlistCountBadge" class="hidden absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center tabular-nums">0</span>
+        </button>
+
+        <button id="openCartBtn" type="button" onclick="openCart()"
+          class="relative h-10 px-3 rounded-xl xbox-btn flex items-center gap-2 font-medium text-sm shadow-sm transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+          <span class="hidden sm:inline">سەبەتە</span>
+          <span id="cartCountBadge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-white text-[#0e6b0e] text-xs font-bold flex items-center justify-center tabular-nums">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[#107C10] text-[var(--foreground)] shadow-lg text-sm font-medium flex items-center gap-2 max-w-[92vw]">
+    <svg class="w-4 h-4 text-[#16a34a] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- ==================== VIEW: STORE ==================== -->
+    <section id="view-store" class="space-y-6 animate-in">
+      <!-- Hero Banner -->
+      <div class="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)] relative">
+        <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 12% 20%, rgba(16,124,16,0.18), transparent 48%), radial-gradient(circle at 88% 85%, rgba(16,124,16,0.12), transparent 42%);"></div>
+        <div class="relative p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug tracking-tight">
+              یارییەکانی Xbox و گەیم پاس بە هەرزانترین نرخ لە کوردستان
+            </h1>
+            <p class="text-sm sm:text-base text-[var(--muted-foreground)] max-w-2xl leading-relaxed">
+              لە فەیسبووکەوە بەرەو ئەپی تایبەتی خۆمان! چیتر پێویست ناکات چاوەڕێی جواب بیت — یارییەکەت هەڵبژێرە، جۆری ئەکاونت یان کۆد دیاری بکە، و ڕاستەوخۆ بە دیناری عێراقی داوای بکە.
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button type="button" onclick="navigate('gamepass')" class="xbox-btn px-5 py-2.5 rounded-xl font-semibold text-sm shadow-sm transition cursor-pointer flex items-center gap-2">
+                <span>پاکێجەکانی گەیم پاس</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
+              </button>
+              <button type="button" onclick="document.getElementById('catalogAnchor').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold text-sm transition cursor-pointer">
+                سەیرکردنی هەموو یارییەکان
+              </button>
+            </div>
+            <!-- Trust Stats -->
+            <div class="grid grid-cols-3 gap-3 pt-3 border-t border-[var(--border)] max-w-lg">
+              <div>
+                <div class="text-lg sm:text-xl font-extrabold tabular-nums">7+ ساڵ</div>
+                <div class="text-xs text-[var(--muted-foreground)]">ئەزموون و متمانە</div>
+              </div>
+              <div>
+                <div class="text-lg sm:text-xl font-extrabold tabular-nums">40,000+</div>
+                <div class="text-xs text-[var(--muted-foreground)]">کڕیار لە کوردستان</div>
+              </div>
+              <div>
+                <div class="text-lg sm:text-xl font-extrabold tabular-nums">15–30 خ</div>
+                <div class="text-xs text-[var(--muted-foreground)]">گەیاندنی خێرا</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Featured Card: Game Pass Ultimate Quick Picker -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)]/90 p-5 space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-semibold text-[#16a34a] mb-1">پڕفرۆشترین پاکێج</div>
+                  <h2 class="text-lg font-bold" dir="ltr">Xbox Game Pass Ultimate</h2>
+                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5">زیاتر لە 400 یاری + ئۆنلاین + EA Play</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg xbox-soft-bg text-xs font-bold text-[#16a34a] shrink-0">داشکاندنی تایبەت</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2" id="heroDurationPicker">
+                <button type="button" onclick="selectHeroDuration(1)" data-dur="1" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer">1 مانگ</button>
+                <button type="button" onclick="selectHeroDuration(3)" data-dur="3" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer">3 مانگ</button>
+                <button type="button" onclick="selectHeroDuration(12)" data-dur="12" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer">12 مانگ</button>
+              </div>
+
+              <div class="flex items-end justify-between gap-2 pt-1">
+                <div>
+                  <div class="text-xs text-[var(--muted-foreground)]">نرخی تایبەتی فرۆشگا (هۆم):</div>
+                  <div class="flex items-baseline gap-2">
+                    <span id="heroGpuPrice" class="text-2xl font-extrabold tabular-nums">12,000 د.ع</span>
+                    <span id="heroGpuOld" class="text-xs text-[var(--muted-foreground)] line-through tabular-nums">26,000 د.ع</span>
+                  </div>
+                </div>
+                <button type="button" onclick="buyHeroGpu()" class="xbox-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer shrink-0">
+                  زیادکردن بۆ سەبەتە
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
+                <span>✓ FIB</span>
+                <span>✓ FastPay</span>
+                <span>✓ ZainCash</span>
+                <span>✓ AsiaPay</span>
+                <span>✓ Qi Card</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Filter Bar -->
+      <div id="catalogAnchor" class="space-y-3 scroll-mt-20">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1 min-w-0">
+            <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="searchInput" type="search" oninput="renderCatalog()" placeholder="گەڕان بەدوای یاری، FC 25، GTA، گەیم پاس..."
+              class="w-full h-11 pr-10 pl-4 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+          </div>
+          <div class="flex gap-2">
+            <select id="consoleFilter" onchange="renderCatalog()" aria-label="کۆنسۆڵ"
+              class="h-11 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm flex-1 sm:flex-none">
+              <option value="all">هەموو ئامێرەکان</option>
+              <option value="Series X|S">Xbox Series X|S</option>
+              <option value="Xbox One">Xbox One</option>
+              <option value="PC + Xbox">PC + Xbox</option>
+            </select>
+            <select id="sortFilter" onchange="renderCatalog()" aria-label="ڕیزکردن"
+              class="h-11 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm flex-1 sm:flex-none">
+              <option value="popular">بەناوبانگترین</option>
+              <option value="price-asc">هەرزانترین بۆ گرانترین</option>
+              <option value="price-desc">گرانترین بۆ هەرزانترین</option>
+              <option value="discount">زۆرترین داشکاندن</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Chips -->
+        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap"></div>
+      </div>
+
+      <!-- Wishlist Banner when active -->
+      <div id="wishlistActiveBar" class="hidden flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm">
+        <span>پیشاندانی تەنها یارییە دڵخوازەکانت</span>
+        <button type="button" onclick="toggleWishlistView()" class="text-[#16a34a] font-semibold hover:underline cursor-pointer">گەڕانەوە بۆ هەمووی</button>
+      </div>
+
+      <!-- Results Count -->
+      <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <span id="catalogCountText">پیشاندانی یارییەکان...</span>
+        <button type="button" onclick="resetFilters()" id="resetFiltersBtn" class="hidden text-[#16a34a] font-semibold hover:underline cursor-pointer">سڕینەوەی فلتەرەکان</button>
+      </div>
+
+      <!-- Games Grid -->
+      <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="emptyCatalog" class="hidden text-center py-14 px-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-3">
+        <div class="text-lg font-bold">هیچ یارییەک نەدۆزرایەوە</div>
+        <p class="text-sm text-[var(--muted-foreground)]">تکایە وشەیەکی تر بنووسە یان فلتەرەکان پاک بکەوە.</p>
+        <button type="button" onclick="resetFilters()" class="xbox-btn px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer">پیشاندانی هەموو یارییەکان</button>
+      </div>
+
+      <!-- Why Buy From Muhamad Ahmad -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+          <div class="w-9 h-9 rounded-xl xbox-soft-bg flex items-center justify-center text-[#16a34a]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 class="font-bold text-sm">٧ ساڵ متمانەی فەیسبووک</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">سەدان فیدباکی ڕاستەقینە و ئەزموونی بەردەوام لە بواری Xbox دا.</p>
+        </div>
+        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+          <div class="w-9 h-9 rounded-xl xbox-soft-bg flex items-center justify-center text-[#16a34a]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <h3 class="font-bold text-sm">گەیاندن لە ١٥ بۆ ٣٠ خولەک</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">دوای ناردنی پسولەی پارەدان، ڕاستەوخۆ کۆد یان ئەکاونتت پێدەگات.</p>
+        </div>
+        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+          <div class="w-9 h-9 rounded-xl xbox-soft-bg flex items-center justify-center text-[#16a34a]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <h3 class="font-bold text-sm">نرخەکان بە دیناری عێراقی</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">بێ سەرئێشەی دۆلار — نرخی ڕوون و هەرزانتر لە بازاڕ بۆ خەڵکی کوردستان.</p>
+        </div>
+        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+          <div class="w-9 h-9 rounded-xl xbox-soft-bg flex items-center justify-center text-[#16a34a]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3 class="font-bold text-sm">پاڵپشتی تەواو تا چالاککردن</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">هەنگاو بە هەنگاو لە واتسئەپ و مەسنجەر لەگەڵتین تا یارییەکە دادەبەزێت.</p>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">پرسیارە باوەکان</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">وەڵامی ئەو پرسیارانەی زۆرترین جار لە فەیسبووک دەکرێن</p>
+          </div>
+        </div>
+        <div id="faqList" class="divide-y divide-[var(--border)]"></div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW: GAME PASS ==================== -->
+    <section id="view-gamepass" class="hidden space-y-6 animate-in">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-7 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="space-y-1.5">
+            <h1 class="text-2xl sm:text-3xl font-extrabold">پاکێجەکانی Xbox Game Pass</h1>
+            <p class="text-sm text-[var(--muted-foreground)] max-w-2xl">
+              ماوەی بەشداریکردن و جۆری ئەکتیڤکردن هەڵبژێرە. نرخەکان بە دیناری عێراقی (د.ع) و بە گەرەنتی تەواوی ماوەکەیە.
+            </p>
+          </div>
+          <!-- Duration Switch -->
+          <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1 self-start shrink-0" id="gpDurationBar">
+            <button type="button" onclick="setGpDuration(1)" data-dur="1" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">1 مانگ</button>
+            <button type="button" onclick="setGpDuration(3)" data-dur="3" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">3 مانگ</button>
+            <button type="button" onclick="setGpDuration(6)" data-dur="6" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">6 مانگ</button>
+            <button type="button" onclick="setGpDuration(12)" data-dur="12" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">12 مانگ</button>
+          </div>
+        </div>
+        <!-- Tier Explanation -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-xs">
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="font-bold text-[var(--foreground)] mb-0.5">ئەکاونتی هۆم (هەرزانترین)</div>
+            <div class="text-[var(--muted-foreground)]">یارییەکان لەسەر ئەکاونتی سەرەکی خۆت دەکەیتەوە بە تەواوی گەرەنتی.</div>
+          </div>
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="font-bold text-[var(--foreground)] mb-0.5">ئەکاونتی تایبەت (بە ئیمەیڵی خۆت)</div>
+            <div class="text-[var(--muted-foreground)]">ڕاستەوخۆ لەسەر ئەکاونتی خۆت چالاک دەکرێت بە تەواوی کۆنترۆڵەوە.</div>
+          </div>
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="font-bold text-[var(--foreground)] mb-0.5">کۆدی ڕەسمی (Redeem Code)</div>
+            <div class="text-[var(--muted-foreground)]">کۆدی ٢٥ پیتی فەرمی مایکرۆسۆفت بۆ خۆت چالاککردن.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="gamePassPlansGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW: GIFT CARDS ==================== -->
+    <section id="view-giftcards" class="hidden space-y-5 animate-in">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-1.5">
+        <h1 class="text-2xl font-extrabold">گیفت کارتی Xbox (ڕیجنی ئەمریکی / تورکی / بەریتانی)</h1>
+        <p class="text-sm text-[var(--muted-foreground)]">
+          کۆدی فەرمی و ئۆرجیناڵ بۆ کڕینی یاری، پاکێج، و V-Bucks یان FC Points ڕاستەوخۆ لە ستۆری ئێکس بۆکس.
+        </p>
+      </div>
+      <div id="giftCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW: MY ORDERS ==================== -->
+    <section id="view-orders" class="hidden space-y-5 animate-in">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-extrabold">داواکارییەکانم</h1>
+          <p class="text-sm text-[var(--muted-foreground)]">دۆخی داواکارییەکەت بزانە یان کۆدەکەت بنێرە بۆ واتسئەپ</p>
+        </div>
+        <div class="flex gap-2 w-full sm:w-auto">
+          <input id="orderSearchInput" type="search" oninput="renderOrders()" placeholder="گەڕان بە کۆد (نموونە: MA-1001)"
+            class="h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm flex-1 sm:w-64" />
+        </div>
+      </div>
+
+      <div id="ordersList" class="space-y-3"></div>
+      <div id="emptyOrders" class="hidden text-center py-12 px-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-3">
+        <div class="font-bold text-lg">هێشتا هیچ داواکارییەکت نییە</div>
+        <p class="text-sm text-[var(--muted-foreground)]">یارییەک هەڵبژێرە و زیادی بکە بۆ سەبەتە بۆ ئەوەی داواکاری تۆمار بکەیت.</p>
+        <button type="button" onclick="navigate('store')" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">گەڕانەوە بۆ فرۆشگا</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SELLER ADMIN PANEL ==================== -->
+    <section id="view-admin" class="hidden space-y-6 animate-in">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h1 class="text-2xl font-extrabold">پانێڵی بەڕێوەبردنی فرۆشگا</h1>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            تایبەت بە <span class="font-semibold text-[var(--foreground)]" id="adminOwnerLabel">Muhamad Ahmad</span> — زیادکردنی یاری، گۆڕینی نرخ بە دینار، بینینی داواکاری و ڕێکخستنی واتسئەپ و FIB.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportBackup()" class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">پاشەکەوتکردن (JSON)</button>
+          <button type="button" onclick="resetDemoData()" class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-rose-500 text-xs font-semibold cursor-pointer">گەڕانەوەی داتای بنەڕەتی</button>
+        </div>
+      </div>
+
+      <!-- KPI Summary -->
+      <div id="adminStats" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap">
+        <button type="button" onclick="setAdminTab('orders')" data-admintab="orders" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer">داواکارییەکان</button>
+        <button type="button" onclick="setAdminTab('products')" data-admintab="products" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer">یارییەکان و نرخ</button>
+        <button type="button" onclick="setAdminTab('settings')" data-admintab="settings" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer">ڕێکخستنی فرۆشگا</button>
+      </div>
+
+      <!-- Admin: Orders -->
+      <div id="admin-tab-orders" class="space-y-3"></div>
+
+      <!-- Admin: Products -->
+      <div id="admin-tab-products" class="hidden space-y-5">
+        <form id="addProductForm" onsubmit="handleAddProduct(event)" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold">زیادکردنی یاری یان بەرهەمی نوێ</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">وێنە دابنێ + ماوەی داشکاندن دیاری بکە (بۆ نموونە ٢ یان ٧ ڕۆژ)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <label class="block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)] font-medium">ناوی یاری (بە ئینگلیزی)</span>
+              <input id="newProdName" required placeholder="نموونە: Battlefield 6 / Halo Infinite"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)] font-medium">جۆر / پۆل</span>
+              <select id="newProdCategory" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm">
+                <option value="shooter">شووتەر</option>
+                <option value="action">ئاکشن و سەرکێشی</option>
+                <option value="sports">وەرزشی</option>
+                <option value="racing">پێشبڕکێ</option>
+                <option value="giftcard">گیفت کارت</option>
+              </select>
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)] font-medium">ئامێر / کۆنسۆڵ</span>
+              <select id="newProdConsole" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm">
+                <option value="Series X|S">Xbox Series X|S</option>
+                <option value="Xbox One">Xbox One</option>
+                <option value="PC + Xbox">PC + Xbox</option>
+              </select>
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)] font-medium">نرخی ئاسایی (دوای تەواوبوونی داشکاندن - د.ع)</span>
+              <input id="newProdOldPrice" type="number" min="1000" step="500" required value="75000"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm tabular-nums" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)] font-medium">نرخی داشکاندن / ئۆفەر (د.ع)</span>
+              <input id="newProdPrice" type="number" min="1000" step="500" required value="25000"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm tabular-nums" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)] font-medium">ماوەی داشکاندن</span>
+              <select id="newProdSaleDuration" onchange="toggleCustomDate('newProdCustomDateWrap', this.value)"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm">
+                <option value="2">داشکاندن بۆ ٢ ڕۆژ (Flash Sale)</option>
+                <option value="7">داشکاندن بۆ ٧ ڕۆژ (هەفتانە)</option>
+                <option value="14">داشکاندن بۆ ١٤ ڕۆژ</option>
+                <option value="forever">داشکاندنی بەردەوام (تا خۆت دەیگۆڕیت)</option>
+                <option value="custom">دیاریکردنی بەروار و کاتژمێر</option>
+                <option value="none">بێ داشکاندن (نرخی ئاسایی)</option>
+              </select>
+            </label>
+            <label id="newProdCustomDateWrap" class="hidden block space-y-1 text-xs">
+              <span class="text-[var(--muted-foreground)] font-medium">کاتی تەواوبوونی داشکاندن</span>
+              <input id="newProdCustomDate" type="datetime-local"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+            </label>
+            <label class="block space-y-1 text-xs sm:col-span-2">
+              <span class="text-[var(--muted-foreground)] font-medium">وەسفی کورت (کوردی)</span>
+              <input id="newProdDesc" placeholder="بە گەرەنتی تەواو و گەیاندنی خێرا..."
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+            </label>
+          </div>
+
+          <!-- Image Picker -->
+          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div class="md:col-span-3 aspect-[16/10] rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] flex items-center justify-center text-xs text-[var(--muted-foreground)]" id="newProdImagePreview">
+              پێشبینینی وێنە
+            </div>
+            <div class="md:col-span-9 space-y-2">
+              <div class="flex flex-wrap gap-2">
+                <label class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                  📷 هەڵبژاردنی وێنە لە مۆبایل/کۆمپیوتەر
+                  <input id="newProdImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'new')" />
+                </label>
+                <button type="button" onclick="autoPickCover('new')" class="px-3 py-2 rounded-xl xbox-soft-bg text-[#16a34a] text-xs font-bold hover:opacity-85 cursor-pointer">
+                  ✨ هەڵبژاردنی وێنەی خۆکار بەپێی ناو
+                </button>
+                <button type="button" onclick="clearPickedImage('new')" class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold text-rose-500 cursor-pointer">
+                  سڕینەوە
+                </button>
+              </div>
+              <input id="newProdImageUrl" type="url" dir="ltr" oninput="handleImageUrlInput('new', this.value)"
+                placeholder="یان لینکی وێنە (URL) دابنێ: https://..."
+                class="w-full h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-xs" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <input id="newProdHot" type="checkbox" class="accent-[#107C10] w-4 h-4" />
+              وەک ئۆفەری گەرم (Hot Deal) نیشان بدرێت
+            </label>
+            <button type="submit" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">+ زیادکردن بۆ فرۆشگا</button>
+          </div>
+        </form>
+
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start">
+              <thead class="border-b border-[var(--border)] text-xs text-[var(--muted-foreground)] bg-[var(--background)]/60">
+                <tr>
+                  <th class="p-3 text-start font-semibold">بەرهەم</th>
+                  <th class="p-3 text-start font-semibold">نرخی ئاسایی (بەرز)</th>
+                  <th class="p-3 text-start font-semibold">نرخی داشکاندن</th>
+                  <th class="p-3 text-start font-semibold">داشکاندن / کات</th>
+                  <th class="p-3 text-start font-semibold">دۆخ</th>
+                  <th class="p-3 text-start font-semibold">کردار</th>
+                </tr>
+              </thead>
+              <tbody id="adminProductsBody" class="divide-y divide-[var(--border)]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin: Settings -->
+      <form id="storeSettingsForm" onsubmit="handleSaveSettings(event)" class="hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4">
+        <h2 class="text-base font-bold">ڕێکخستنی زانیارییەکانی فرۆشگا</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block space-y-1 text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">ناوی فرۆشگا</span>
+            <input id="setStoreName" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" dir="ltr" />
+          </label>
+          <label class="block space-y-1 text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">ژمارەی واتسئەپ (بە کۆدی 964)</span>
+            <input id="setWhatsapp" placeholder="964750XXXXXXX" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" dir="ltr" />
+          </label>
+          <label class="block space-y-1 text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">لینکی پەیجی فەیسبووک</span>
+            <input id="setFacebook" placeholder="https://facebook.com/..." class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" dir="ltr" />
+          </label>
+          <label class="block space-y-1 text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">کۆدی داشکاندن (5% داشکاندن)</span>
+            <input id="setPromo" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm uppercase" dir="ltr" />
+          </label>
+          <label class="block space-y-1 text-xs sm:col-span-2">
+            <span class="text-[var(--muted-foreground)] font-medium">نووسینی سەرەوەی شاشە (Banner)</span>
+            <input id="setBanner" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+          </label>
+          <label class="block space-y-1 text-xs sm:col-span-2">
+            <span class="text-[var(--muted-foreground)] font-medium">زانیاری پارەدان (FIB / FastPay / ZainCash)</span>
+            <textarea id="setPaymentInfo" rows="3" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm"></textarea>
+          </label>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">پاشەکەوتکردنی گۆڕانکارییەکان</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-4 mt-10 pt-6 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-col sm:flex-row items-center justify-between gap-3">
+    <div class="text-center sm:text-start">
+      <strong class="text-[var(--foreground)]" id="footerStoreName" dir="ltr">Muhamad Ahmad</strong> — فرۆشگای یاری ئێکس بۆکس و گەیم پاس • ٧ ساڵ خزمەت لە کوردستان.
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-4">
+      <a id="footerWhatsappLink" href="https://wa.me/9647704741165" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-semibold hover:underline">واتسئەپ</a>
+      <a id="footerFacebookLink" href="https://www.facebook.com/share/1CFqJwNGrY/" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline">فەیسبووک</a>
+      <button type="button" onclick="navigate('gamepass')" class="hover:text-[var(--foreground)] cursor-pointer">گەیم پاس</button>
+      <button type="button" onclick="navigate('orders')" class="hover:text-[var(--foreground)] cursor-pointer">بەدواداچوونی داواکاری</button>
+      <button type="button" onclick="navigate('admin')" class="hover:text-[var(--foreground)] cursor-pointer">پانێڵی خاوەن فرۆشگا</button>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] px-2 py-1.5" aria-label="مینوی مۆبایل">
+    <div class="grid grid-cols-5 gap-1">
+      <button data-mnav="store" onclick="navigate('store')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>فرۆشگا</span>
+      </button>
+      <button data-mnav="gamepass" onclick="navigate('gamepass')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M7 12h4M9 10v4M15.5 11h.01M17.5 13h.01"/></svg>
+        <span>گەیم پاس</span>
+      </button>
+      <button onclick="openCart()" class="relative flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 text-[var(--muted-foreground)] cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span>سەبەتە</span>
+        <span id="mobileCartBadge" class="hidden absolute top-0 left-3 min-w-[16px] h-4 px-1 rounded-full xbox-btn text-xs font-bold flex items-center justify-center tabular-nums">0</span>
+      </button>
+      <button data-mnav="orders" onclick="navigate('orders')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        <span>داواکاری</span>
+      </button>
+      <button data-mnav="admin" onclick="navigate('admin')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>ئەدمین</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== PRODUCT DETAIL MODAL ==================== -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="closeProductModal()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
+    <div class="relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl animate-in">
+      <button type="button" onclick="closeProductModal()" aria-label="داخستن"
+        class="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75 cursor-pointer">✕</button>
+      <div id="productModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CART & CHECKOUT DRAWER ==================== -->
+  <div id="cartDrawer" class="hidden fixed inset-0 z-50 flex justify-end">
+    <div onclick="closeCart()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
+    <aside class="relative w-full max-w-md h-full bg-[var(--card)] border-r border-[var(--border)] shadow-2xl flex flex-col drawer-enter">
+      <div class="p-4 border-b border-[var(--border)] flex items-center justify-between gap-2">
+        <div>
+          <h2 id="cartDrawerTitle" class="font-bold text-base">سەبەتەی کڕین</h2>
+          <p class="text-xs text-[var(--muted-foreground)]" id="cartDrawerSubtitle">نرخەکان بە دیناری عێراقی</p>
+        </div>
+        <button type="button" onclick="closeCart()" aria-label="داخستن"
+          class="w-9 h-9 rounded-xl border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="cartDrawerBody" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+      <div id="cartDrawerFooter" class="p-4 border-t border-[var(--border)] bg-[var(--background)]/60 space-y-3"></div>
+    </aside>
+  </div>
+
+  <!-- ==================== ORDER CONFIRMATION MODAL ==================== -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="closeReceipt()" class="absolute inset-0 bg-black/65 backdrop-blur-xs"></div>
+    <div id="receiptContent" class="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 space-y-4 animate-in"></div>
+  </div>
+
+  <!-- ==================== AUTH MODAL (SIGN IN / SIGN UP / GOOGLE) ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="closeAuthModal()" class="absolute inset-0 bg-black/65 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 sm:p-6 space-y-4 animate-in">
+      <button type="button" onclick="closeAuthModal()" aria-label="داخستن"
+        class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
+      <div id="authModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE MODAL ==================== -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="closeProfileModal()" class="absolute inset-0 bg-black/65 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 sm:p-6 space-y-4 animate-in">
+      <button type="button" onclick="closeProfileModal()" aria-label="داخستن"
+        class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
+      <div id="profileModalContent"></div>
+    </div>
+  </div>
+
+
+  <!-- ==================== EDIT PRODUCT MODAL ==================== -->
+  <div id="editProductModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div onclick="closeEditProductModal()" class="absolute inset-0 bg-black/65 backdrop-blur-xs"></div>
+    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl p-5 sm:p-6 space-y-4 animate-in">
+      <button type="button" onclick="closeEditProductModal()" aria-label="داخستن"
+        class="absolute top-3.5 left-3.5 w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
+      <div id="editProductModalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- UTILITIES ----------
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtIQD(n) {
+      const val = Math.round(Number(n) || 0);
+      return val.toLocaleString('en-US') + ' د.ع';
+    }
+
+    function discountPct(oldP, newP) {
+      if (!oldP || oldP <= newP) return 0;
+      return Math.round(((oldP - newP) / oldP) * 100);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyText(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(okMsg); } catch { showToast('کۆپیکردن سەرکەوتوو نەبوو'); }
+      ta.remove();
+    }
+
+    // ---------- DEFAULT DATA ----------
+    const STORAGE_KEY = 'muhamad_ahmad_xbox_store_v2';
+
+    const DEFAULT_SETTINGS = {
+      storeName: 'Muhamad Ahmad',
+      whatsapp: '9647704741165',
+      facebook: 'https://www.facebook.com/share/1CFqJwNGrY/',
+      promoCode: 'MUHAMAD7',
+      bannerText: 'گەیاندنی خێرا (١٥–٣٠ خولەک) • گەرەنتی ١٠٠٪ لە کوردستان',
+      paymentInfo: 'FastPay: 07513225645 | FIB: 07513225645 | ZainCash: 07704741165'
+    };
+
+    const BF6_COVER = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBUODAsLDBkSEw8VHhsgHx4bHR0hJTApISMtJB0dKjkqLTEzNjY2ICg7Pzo0PjA1NjP/2wBDAQkJCQwLDBgODhgzIh0iMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzP/wAARCAE7AjADASIAAhEBAxEB/8QAGwAAAgMBAQEAAAAAAAAAAAAAAwQBAgUGAAf/xABAEAACAgEDAgUCBAUCBAQGAwABAgMRAAQSITFBBRMiUWFxgQYUMpEjQqGx0VLBFWLh8DNDcvEHFiRTc4KDkrL/xAAaAQADAQEBAQAAAAAAAAAAAAABAgMABAUG/8QAJxEAAgICAgICAgIDAQAAAAAAAAECEQMhEjEEQRNRInEyYQVCoRT/2gAMAwEAAhEDEQA/APndZ6sYaKsoY8hZ2JASuRVYUrntt4LDxA5IOXMZyNmazUeGXXIC5YDAMkFVNwyrwMB0OWRiGFZqRLFNFtew1dclKTiXhBT0YbIcoRWaM0QBI61ijJROOpWTlCgIvCKcjbkjHsnQZThVesCDxllu81moZD8ZaN+eMX57YaIEZrBQ4hOHRh0bocFELGF21gbGSZBAB98qyb++FC2MlYxfXEKIB+XNdcpsIPIx9It3AYX7HBzwvG21lo4LDQnWXBIzzAA8jJFHGsWi6AscYSA7gKJJysCUwsZt6XTIw3hqIwM3QPTeHqzBd4DEcWczdbp2WUgc0e2dPpNCs0Zm3XtPODn8LErAJ3ybdMeP5Kji5Ym61ghDedJrvDW0/pYA/TMt4NvCjHjInKJmOlcDF5AAM0pNOwBJGIyIbIIyiZJxM+Tg4MWTh5Fs4LocoiTPF9vGUMh988xs1nlT1YxNlkxiJSTxlVQKOcYiO3thFDRqBRIs56ZaWwOuEQ9KHXDCDeQTjJitCMcRPXHFmEQo1QyJ1MMe6qxFyXv5w2Chr81vJrjE9ROOu7nBSPsWh1PXEpWJ6nMjUTJOSeMC0l5RjgycYUsZOclZcCeueGYAxv5wqvYxZbwie2FAY3GTfXjNTRqH65kJdgZpaYsqWDzjISRprB6r6jKzen05A1NR2eD7YOSTzDd4SYvIecDZBxgiz8YIrbdMwSyHnrjKy9r4wIj2jJA5vGQjGnC1Y5GC8olro5MYdiFGPCKl+cJIRK1wcqIhmgNOCeeuWfTBRddMxuRmspAwEgx6XjE5MwyFHwZw7gYKhmGK5UnJJyOTmAOpMHFMKyzRE8gXiEbe5xyCYhqJNZ5b0fQRaZBjyvlnNERo67gwJ9soIlYGiLybmWUBHZkGM4d02DnrlVN/TNZqQEpWeC4wUyNtZuQeANV5xpZSorA1lhzgewq10FcKVJBxaRQTxhLIBGUAOBBlsXK55V5w7JkBPjG5CcCu3CxqCcgKRl1POHkDiFCA9ssBRqsiNSebw6J6s3IPCwkI45xjcoHJxSSfyzQ64ET7m5BzbZtIaOoQMRycsupUHMyWSjYGC/M2aJ4xq0I5bNVtQNxK9fbDnWNOm0kWMwjqQrjacus5J4JvA4mU6NCWTaKIyICWc2OMApd+TjmngZiDgukMk2x6Jbr2zUhjlZKqhgtDp7A4JPtWbWkjVgVYUcRSvQ0o0rM1Xkhtd5Ud+euHj13letjeX8QhjFbWvMhldiB2vA9jR6sc1WpOrlNE1XQ4sunZm4F5Kp5RG7tkpqfLe1P1x10TadgZ4NtqcydTADYA5zfdlk5J4OJ6uOOGMkMC3XGRNnNaiDywbGIOM1Z2aQknpirQBhx1yiZCS2JBcui02MGA5KQtfTGsVor5TMwFY9BpSKJHGG00AcXXTNGKNUaigo9BhsXiZ7xbSCBxhI2Knca+mPz7TGSEArtmTqZQoIBrCmK4ldXqEloXmdI6A8HAzSksecXdicYShhzd84jK1k4XearBkWDjIDF2GVK4cqOpOUOMAFXOX2gL85ZY9xxgQUBYwigI0vDABcYi04PJHGeeEKTxhFsonBHucegfavqzPvk++FSU8c4UK0aLla65AehQ5GBjDOO/3xpNP6R74Sb0VDgrVZ5R0yGjJahhYUqt2MhWGji3jnDJpQyk4eB4wa2j64csgHGEmxQRiPLGaxQ/fBSzUxrAhrvMAY88jo2VfUnbt64A5RnrCCj0klnF3N553s5W7zDrQNqrAkE9McGnZzwDhBpAnJB4zA5GeEYnpjEUA6sMP6Ev3wRlI6ZgXZhiZvfGY9SRQPOICQd8MhBzz2j24s1V1Qrjg4aDUNv9XTEEj3gVh0RkBvItI6IuXZoN6j2OeRFJ4wEbcC+uMw8txzk2Xi7Zby8qY8eEBIsZDQ1keZ08DPMeRtIxxo8oY8ZTEcAAW88IsMI6OGRR7ZnIKgKCK8t5NdccMNcgZIjrqMTmOsYiYj7YMrt7ZqELt/TziWoAvgY0Z2LPGkiISAMOxNWDmczm+OMIJyF4PTKUStBJLN2OffKID1HXIMxcWcqJNttjJk2lZadDXSsz5OOmG1GoZlPNA4kWJNE5aJCbV6CqOecZ06+sWeDgolDcdcdg05u6wSZoxbNKDTBl454x/TR0ACKymgTau1ubx4qo4AzklPdHfGGrNLSTpAo5P07E4dte0jWeW6Zkoaw4LAA9MVV2M0+g0riQ12yghVV3jqMFu5657zfTROVTItNC2oZixJOKLbNjE7XYBvFr29OuMmI0HZ9i0Tiszkqb6ZRmZmsnLldyV1x0TaM2YnoBg1FGz1xt4zfzi8iH2x00TcTzNuHFfTJiKjrwcqIyDxzllQs1YUxGmbOg0XmoXR145IJwspQJV9Mz9NPJpeVPFURg5NYGYgivbDYtFtSxK3ZzLl9RIIxxiz37e2AkShzwcKYrRlSpyeMCVx6WPv1wBTnHTJuIqykHKvwMZYWemCkQ41itCbdcgDnCOuU6Y6YjDxLzhfM2kg5SE1lmqzxhEY3AVkAANHDTRHpwfpmdG+1sch1Sk7ST8HChGAeIKarJjhYkZprFE9WwBxtIIRXIs9MahGxKCBjQDc4+umYKL5+cukey6AxmB7JHbGRNsXi0gMg3dMjU6dVb0c1j5APNVgnUEc9cYSzJJZSawiO7JVHGWjXcTlCazABeUepz20KMszfOBaSsxiHesXd7yXa8GcILKm7xmCB29RBrKIvuMYGoEcdL198IGwplEFem674tLqt+DlmZ+cBRY1mAkWNtznghPbGYtMQvqOXYxRCiecwGzjAbOHjNdcVB5w4axXfOBntxZoQzURWaenlDn1LZzC09luubGknVCN3NZCaOrFIej0/m8KpBx7TaLbW41h9HqtI6hXYpfF1mrN4Zug3QsG9qOcOTLTp6PSx4U1a2I+UV4vBHaWKg8jK6uOaA3ISDWIxyN5hIJB9zmjC1dhlk4uqHjFeUMWG0khmbYw598dbRsOq5OUuLplIrkrRkmI5KLtYXmi2lI7YJ9OR2zLImFwoPpFhEn8S9pHTNFYdI6WsSkkcXmVGpoWMchG4hW+xyGSN7stCXoU1McW6hC6H/AJeQcytTCOxzrBLFEWWQbr6GumZeq/LuzM0XHuOMbHkafQJwTRy0kZUE4qXIsXm1qIBtJHTMx4Ru5Gd8Jpnn5MbT0AErVWW3OF98PHprNjphXRUjNjk4/JWT4OtmZKTfOA6txjci/HGA203GWizmlENAxB5u81dMxJvtmZp03PV5qwSlXogcCvriTZTGjU0auZV7A986HTrCzKpClias9M5pJS20JV5p6WR91tz9c48sWzvxSSOmTwnTvZDiwew65nazSNCxA5HbHtL4ovliOSlFDkDnL+I6mN4wIgCpHWs4oynGVM6XxaOfYbRZOKyOb4ONSg3QxV1A5IztjI55QF2Y3eCa8PVngZZdP5ppeuU50T+OxOjlxYFXjv8Aw9wm4gkZZPDWc0DR9s3yoX4WZ5Wjd3nvJ8zkDNNvDynHXLR6BuvIzfIjfF6ZkGAqMqIDfGak0GwkEYLYFAIGVjOyE8dMz3QoCD1xOQc8jNeYKRbdczZhbcdMomRcaBCfbWAlm3nLtESSVHAyTCi1ZBPfGtIRxbFTbZPkk435SNWwVlivaumMpCOFCLwULOLygAV3ObDR7of0ixmdLp2skjCmK4mXIuDCWcdeLnpnlhAU5VMi0L7aHGeJIXnDtHQvAsLHOMmI0V3jtlA535VvbKi7xxGjSi1DIpAxmLUFwNzdMzA521jGm9NljxhTJtG9FNvh47d8sNaIIiwUE3wMyE1+00rcexyTqI2JbcOexxrEcQ8vikrPu3FR7YZPFV2UxJbMubUK3CgHFTKbJAGawcUdAmtLHoCMJ5it9fbOeg1LI4OaKasbg1YyYkojjnjF2bCNIHHH7YBrOMToqWyt57aScIkDOfbMYHuJ7nCowI5yDFRIHORtK5gUEVCwIXDGJYEDN+rARyOnQZLLJK1scwKKTat24HA+MGGFWeuH8le4yGVAKoZgnHDnDohJ5OLgHCJJWcR7C0OEeWAVOEh3Hm6xIzAjI89h0bF4j8zWXVMhrfz7HNTSeM6mA2srfY5zKy7xyfVjCOwUG8SWKMlspDPKL0ztV8dOrITUhNvvVHF9UyxT0gBX3zmI9Qd1XmnHOXVd3Pa85/gUHo6l5DmvyOm8J1iDUJuUEZ3KaaGdVKqdp9+2fL4JTFIjJ1BzqfDvGNSWHPAIzg8rA5O4nf4+alTOpfwSJxxxgG/DwPQ55fE2JFkjjDJr3LcNX1zhWOa9nTzZnzeBOg9I5xJ9FLGQNpvOrj1HmxhFsyHscztVLIAxZQQfjCnNaMpJ9mX/AMKd4tzcH5xF9ExYo4BvpWOy611DW1juD2xI69wT5dAj75WPMNxFZNAzAqIST8DFW8GJBJSqzTWbW7TIJTR9u2JtqJFai7MT1BysXMVvG+wK+Eui3toHMfXQNG5UjN9tdMyitqKnU3eZ888UzsWFnsQMrilO9iZYwcdGG0DMDwaxfyiH6ZuRyK8hUrQ7ADG4PC4pVLFlHxnV8tdnE8HLo59IGAu8agFEWLzWPhbAkLTKPbKTaB9PtNcEXm+VMX4XErEgNVwe2bOjid1WswYWK6gV09s67w8QNEovaf65LK2kVxJMPpfD5Gf1EKALJOO/kJHjITayjm1yZHWJBsYUffPaaaRJPQ4N9B0zhlKUtnUkkY+r08kR9S1iDxsx5zqpdJLrAWcEkdRkR+BFgDt5xo5aWzSRzUHh8sx9Kms2tH+HmZdxYA5sweGpAKZunXGvOghQFeR7DA5zl0BuMTIl8LXTRc+o/OZk8LIfSPuM6WbWQMKI3A4mYFnb0Q2vxmgpp7A5qtifh8CNFukAN/vWN61UENwBbHxhotNHFJt8vnDRrG3mRtGFrm8GRSUrNGSaOL1qMCS17r6VmezMRQFDOs1ujilJKkVmafCd/KkZ2Y8qrZCeN2c6fU3ruvjCmNWWkFAd65zb/wCCMT0vCt4YsUd19eMqssWSeOUUctLoT5Zbpzi/5QhbOdBqo9i0BxmZqGCx9Bl4tnNOjMcrHxWMaYoSCecTlonpZOG0qED6ZWiHI0TELsdDgZ41bgLhtMryPtJ4OPSQwxLRIYjNQHI5qTS0GYjpix07VZFDOh1OyRiFUBa64l5W9PvjKycqMWVKFYnIhGas0PqJGKzxbhdZVMkzNI9WEWPdwBhTDfTCwwOvJHAx0ybQts2jplSxAI7ZqPH5ke7aAR2rM6aNu4IxkIL8k8Z4lgMqWI7ZXecYDJ8w31yysTg9pY4RImLbe+EUuhthjyEFgo+2JIhVwCM0tJDukBrnMKxzTQsEawbvCGEntjqdAAOPc4wulDtXTGsg0zNSEKLq8KYht+fjHTptgo9cqRtWqGGxaEDEB7ZAjU4y8aHtgfLPbMagThV7YHdzh3ic9cAYz75glXkOCZj7YXyjlliPthMzjVOTSnrkFShojIN9azjPWaIYV06ZAUnpkFslSLvMAIisMajk4AIwUSK/RiDhREVI3Dr0OK2UighouCOuamkNBQffE4NMzn0izj8WneIglTXzkZyXR044Ps09MNz9AFrOk8N0gkjU3WYGii5s8Z03hshraFoe4zhzS0ehhjsfETjteXDba9JHvlSWHIOeEjck9s42zrUR2CRlO5XojsTnppnZfVz74kuoNcgY3p5BIP05N/Y1Ck+lSUWoonriKaX17QObzf8AIB5xHUI2nltR174VM3ECsK6YkHvmfrIoXlOyrrNByZFtu2KMqHhU598eMgODOd1CMCQCavF1BVq65t6mNDYYAE9MWSJWkAKdPbOmM9EJQ2V0mm81jYo5qLpRAL2WfnGfDYI5HojbzjXiijSRFiPpiOdujVRzeqn8mU1YJ7A1kRa7zHQOSQD3GI6tn1ErODgEDowYZdRTRFzaZ1I8MScidStXwAKvNAaKLcojYq1dDmX4ZrW1DpDyCP2zr9PpVZF3hQ2Sla0Hl7AaHwtInEsz+Yo6L75vRLoU2s0ALEX6e2E0i6U3GACVHfEdXrIYpGSwAOoHfJXvo1uXs0Q+nAJEJF9xgPzqq5DfoHQDrisfiOnj05ZnJUj9PtmXrNdpJE26UsrseCcolfoT9m3LrNMw4DcYlqJ43NDhfbMSLUkOLLX3oZuwaRZRHIRwecZQRnOhNYjK2xAeD7Zq+HReXuVwPoTWGXTvDUg/T7dDi2unjJoD19yDlFFIk5uWjQb8vRIYH/bEdQUUkhxTD75mmYL064vNqST1vC0paZotxemMOq7vTzkOu0bttXiXnEc7sq099TjKCBLJIZWcjpg59QSCvW+uB8wbavJVDIThWNIV5pCGpj3AkiswdbEpJs1nSTp1oHMXXxkg5aKojKVmMkS7uecNsVTx1wZBibjkZ7eSwYg5VEWNRahom4GXkm3ndfJ64i8m5uOuWjDngCzjCNhHJ5o5ZQaIIxhNGaDORfYY0dKEjJrkjpmFs5ycBWrpgJnUdrvCeIq/m7h74ru3mjzjoVsJFp9z2Oh7Y+vhchBJFr74LTqu8GuPjOo00A/Jk7iUb+mERs5WY+QSgSj75namUPwSKHsM3PGI4YpNsbb2I7DpnMS8Oe/OOhbAyIDyMCVvD7tx5zxUdRjoVstBEGHzjkUAWcBhwe+JKxUjrmr4fKskixsQC3AJ7YSbYxJoBEN5Fg98PEgMYKLm1p9CWi2yjn4ONRaDyyAQCOvTBYjZm6TRSTEF2KoM0/y6Kf1VhyhAqqHxlHhB/mvCTbFnhiHJa8XeJLvt7Y22m9iTgmgIwmsUKxX04wThP5caeMVyMA6L2OFAbFmNmsH5S3zhmBB4GUKOegxhGyUhjHLH7ZEjRjhFP1yPLarN3keU/thAcQYju9xnnhUrwax6dkjZwtUOMzmcNJZ6Z5ybZ9BJJCzDaayoy8gtrOVUC/fKEK2M6d9ua2nIkAB5r3zISmIGammXYAb4xZFYGroVOn1I49Le+dTpdPp5kUSIaPeumYvhcEeqNSSBa5FmrzpvCm0ayeV+YU0eueb5Evo9Xxo62EXwzSrwBX2xuKBIl2xj65rRQrMgMLxyD4whi08dGTYt9iQM895m+zt4pdGWsZOeaMhT8ZtDSbo7RAR8YGTRS/8A2zifImFNI55iF6mr7Zo+HEkWSKyur8NlFOyV7cYxpNO0cd7TWaUk0UTNJI7Xtg5oVkG09vjDxo6VuRgD7jG/L0+0MFbd8njOaxHOjnJtN6igXr3xb8iyljXGddHo0mmXy4QR1I3XgdZ4XqgX2QkKf9IykZyB80G6Zw88AaULtvKrpSrEgZ0L+D6tJSWha/pnoPBtWTfkMOeh4y6ymfHuwPh+jKJZ6nkXgvEoWm07hiDt7gZtHSzxgKYDYHtmNrlk7qwPt75lO2IlZyCwg6jZXU45L4Uyxk96y2o0r8t3Bx7QzhAplojoQc6nN1aE4LpmNpZX0U+4L14JrOl0Pi6CIW7WP5sFq4NLJGWjUhr9sSj0kVsTIQa5ocYOakrYPjo038VjDkxu5BPXParXxyRNJalj75jyQAkmKYD74pqpPy8YXzFZz7HKRgn0JKTQw/icu7huBxRwJ1cj0wIFexxASbx6iScKEUwn1BW+udKikcrk2aqeKsAARfzmv4N4w/nCN5T8Wc5iCAyJQNtj/huh1Bm3BTd0MVpI1tney6zzx6jzX2xSTkWoF5aDTuIAW6ZZPQ3As/IydhpGdKrnpgWgmqypr6Z0SGBR5jxqT/p98iTVRsteWOe2HYLOWdCvJOC3AcZtzwRseVv6YNNBprPmBwa4FdcrFk5UZsKvI3pqh740G2iu/wAZq6fw3QuASzg9gbGOp4fploCIcdyMoiDlRzMkTykBEIv374jqfD5WNbSPtnbSxBUJKjaOgxHUq8kBKqAD8Zr+gJ/Z871MIi1BVr4Ptgm0bvZQWM6HUeFSTz7mA5OPQeHRhdpWsdNiOSOJbTtu4BxqDTGOi95158Ii20y8/AzL1ulghYgBgBjKTEdCKBFv9XxjJlAiLfFc4DbHGNyuKHbIfUgrsUC8dE2ZMrrIzqVBHNHMOSJo5iRwO2dJLBKIyypuLdOMz5fDZiwItge2OmBo9pJkRPUOK9u+Xj8e1GlHlqTsv9PbF6EJ8tkYe94tNAFNg9e2FCsLPqFlLNXBF9cxJSSTmlPv2AL0xN9PJ+raayiJMXC8ZYUvJxpIDsG5eL64CUDcR2xkwAnewMqkhRwa5GQ454yt++MibZuQ+O614WiM5C1264TS+P6zSqyCYkHpu5rOe3H34ye9g4aQjOt0v4glGpV5ZGZSeV7VnSaTWwa6IvFYI6qc+ao5rnN7wTVtFqYghbczBSt8EZqFZ1cnB4GLuZDwAc0Nrn+X+mVYbV6c5iNsy/Jkc+q/2y35MdyccDNdD65VpATQOMC2LiCNPk54hBxtGTJIFFk4u+pAzALt8AYCU0LrIm10jtZaz74o0u48nMjHFa2PZK3f3OI2Qc1NehEhFek9MzzEb4zhi9H0Mlspyxw6aNyu49MqsZB5zQ0zLHCxsmxQ+uCUmuhoQTexFUAk5x6JtrKAeMUnGx7o0fcZT8wQRRzVYG6NSSaVJQbJXtWNwarZTbitizz1GY0WpJPPTHY5olNhVs9fnA8aY0crR2v4f/GMegIjnYNF9ecjxLx4eIzAaYnbd9eRnKCSFh+hQPgZQ1p3DoRR9uM534sFLkuzoXlTao+m/hvxgs6w6qd9h4AJ6HOv002kdlVdQQzkhR3OfG9HqyAjLJ6h2zd0Oul/OxSOzEKRxeefn8ZW2duPLzVH0+Tw9JYyplPPuDltPoXePYJK29mWhibTnURxP6uVv98lPEDCQKH3zg4Io+daZrjQakEnzI6PXnGk0lxkMscze3TM2LxVWAO0k9PjNfSuJYVkIontlseODdI5MryJWyYfDttMsTL7gkZeUcFQzKw7HHEHpusq8jAcZ1/BGMdHJ8km9mKmnllmBLkgHsc0kiCDdzfTPRnaxO0D7ZZtQt9BWShjjEpOcpC2r8sIzeWLrrnGeING0xYowA5snOz1DK0Z4/rnJeK6Z5KOwlQe2SyJcjr8bSEl00E0bMsdXzwbrFP+FqrEhgt9AR1xyCeOLbGQQb5vNGcRyJGKHJAvMv6Ohto5ZdLqoJvLVkYMel4bWeHssabYzvbqVF1mlLsXUGPZyDy2NwKietyR/jHt9gtnGSaHVKCPLb5JXnMPVwOj045vO58Z1x8txGeP5bOcZJOfzFPzffOvBKT2RypUICKRTYBIHWsbh00snRSQPbJZalC9BVk5q6TVRAxoASelDOiUnRzKKsf8O0kikRtEeO9c50kPhpWMGP0g9uMN4FqUlkqVVckcErnTpHAAV2JX0zkbk2UckjngrxxhbBrtg2eQdBnTnT6dxRjWsofD9Jd+X+xxlYjmjlWMhPIOFihSRgC5X3vOl/IaWv8Aw/65R9NplX9A4xrFbTEtN4fpXSw1sOpxuPRQxjhb+SMFGkKEgEqO5BrDIyE+iR2Hy148XZOSLGJbH8NaGWMKsOoHxkFgo5b+uUaRR7n6DKpkGAm0KyG2kJX/AE4tqYNsRVQAPjGJdQQaQV84tLqGC+pt19qyiiTlIzF01ubNi8ImnQE3wcBPqGiLEV17jKDxI0TtXKKDJPIkMTR+ggMentnL+LFkBo2fkdM25NaTtPnKCewHAzI8akja2jO7ivjCoOwfIjnmkWiQwvoRhNO6PQIF+2I+UXkNE3eMRwlbDGvbKcBHkRoJqNz0qA7ensMZhlADb6A6gDMdZTC20ce5x+EJ5ds/qPa8PxivMRrIoNdw3Unhq5zPl/DshBKupoWM0UFNXa+Kx2KJt/Umx+2Oo0TlkOZg8JlVj53IHYY3Fp45XERg4B650KQhG2BLvmzlH0Z3EhSCePpjcRPlZgazRRECNB0HJrOY1WlMTEHqDndTKYZgkq85ieJxJqVkeNRS/ucKRuZywWwQVGAkiIahjDKQ569cqyFjdnGMxUrx85KAk1hShUXWeQm7GMhGMQadiQWQ7b5OdN4V4VJpZ1nUhh/Ka6YLwl9NqNKBO6rKD0bvm0rKiAKbHajmJSkPNPQAvBST11OJNMwPuMG0vfNROwss1njFnmJPXKyOfLDbl5JG3uMXNnCYM8u5euLs1stHvkNfGINr1MlBSNp9+uEKt9DrAnvlNtdclHDKoLLvIugbySpOYBzUzmYUzsxJ4sYTS6VbF9brnLFTVhQD1GWWRyl7V45zy5J1o+ng1dstqPDCW9KnkdKxbVeGTaGJZCLBF50UEzQaffLtBIu+tDA6/UpqdMyJIrA9AepyEck7r0dMscGr9nJtMZF2Nz7fGKPYciumO6nTPC7Nz74ozFuvXOyP9HBO/ZdANgvrfW+2XNr0PGUiQswVeWPTtlgd/H7YWKg0TuSOSMbkfdGqfqPW8FFHQUE85q6GCMSB5F9PTIzlSs6ccFJ0B0ZcuB0zuPBfIhliGpVT7kG7GV0P4Z8N1sSyxTlX3Uyk/wBs6nw/8L+H6ZlZpGlZffjPLz+RGao9PFheLs6HSOssClIzGOgB9ss+ijd69G4i6I5/vlo9qqAq0B0xDxfxGbw0RTxRxtfoO6+O/wDtnBGLbo0m70M6ddQkO4RxiieNo980I21+8b0kr2TjObj/ABNNKu0aaIAkk8nm863wfxJNbp97IqODTAnLxxu9uiGWUkro1NHBqxEbkKg9m5OL6qXUaR6dg19N3OOrrI42VGZVZugvk5WeVJAen1rO6UY/GuMtnnxb5W1oxZ/FZK4RAe5rEJvFJdo9C0WX39xmzJHH/MdwHQFRmdrI4QqttX9a3x8jOGUpXtndDhXRMOt830lEse5rBah42JVU5+MrLLp4yAUQX8Z5XQnhVAPxicrLKKTsxNdpTEC6xFnPbEmnmCorAqA4+xzqJ1RoiKFjvmDqX2Oqsf8AzF/uMpAflaLqyNCWIG4dyOcy9V4jOtooBA71mxJMBEFUAsczdZpnZNyc3/Q5SKQGzlddrZJWKclfnri76QlBJVX0PbH5dE41YjYCvkZvQeGLqPDvKMfI5BB5BzpTS6IvfZxk8hVgaF1yMroZRHMJW7HgDGfFopYtURJFsNdB3zLDEcX9s6Yq4nNOVSO28M8b08Mi21AnoM69PHNM0AlV6FfpPU58g08iozebuA7EZpQ6+oXiSY11F9Tk5YFejLLfZ9G0f4oinndJAI4wfS3+c1Y/E4ZU3xuWHuM+QpO7Nwx651P4c1W4PG70a798zxULzTO1fxFRwCTg59SGjsWPkHM8oVPPP3yTZUjnAoIDkLzeIsocv0+uJjxOQPaE89bydXC7NQoAYiT5LG+t5eMEQlNnQabWPMlPR+oyNVHpHCpL/DaQ7VMblGJ+CCMy9PO5YUeL5y3icOqmk0TaVVYxzh2LGgo98dQIyyHM6HWwQ/jDXaWfX6qGIj0O+rZbKmgCT1sZ2kaRtEHWWSRf9RkLXnHajwJNL4nrtZ4n4bBroNU9ptYjyup68Vfv8Zz08TeGsr+G6qXRun6l84kN9gcuopkHJq2fSNVGXJoWPk1mB4n4j/wyjqNJOULBQy7dps+95zY/EnikmwPrJo27lHWj+4ONfiDQa3Ux6Ap4pLroNS+1FdB6W47j6/0yqhRzudnRxSLNysGqT/8AJCRi+q0zv6RdZvRwuqACqHGUbTqW3swr2wiORyreGMJeBVc4vLCxJUDOtmhjCWQDfTMnUaMRoZEPHz2woW2c1Kvlgh7DdsAsxDWGIIw2pjdpL5wawVycagcjS0viaK6KyADvYzotFqtJJ6Fsv9KzjAnrAzU0yMhV1az9c1Acjs1ESIXG2/nMiXXRjVBPMF7ttAd+P85VpJWiFk1XqzLm2DxGIX1JYi/5vTX9sFG5DniZE8JRktj0Iznog8G9G/ST3zbnlcmwR04zH1oYxg2eTzhoKkZes0emc7omKt/NmTKhU0OmajR2Dxz9cTmhJvjDQ3ITcKqrzfF8dsCfSRQ4w7xbReCNggA381mG7CRSOpBF5r6fxSaOMIppa6ZlpJtHAN++XQ2xLFunFDDYsoI2tN4kTIq6huD3rNOSMfOcwW38986Dw/UXo1MrhQDtBY9cJCSLmMVdc5Qo18DG12yruV1dfdTYyjxgkH2NijmFFdpq/bOU1jONZId5/Wegr+mdLqdcmmjZ3hmKDgkLx++ctqZ1lmeRUCozWB7YGy2NMNptW8MjMQGLVdmumPy+LIyMiwsCRVlumYe+qK1/fLCVj1I/bMO4pm3FBvU7yBlJNOqoQLrDMwBFccdMqpPl2U56cHPNPeoC+snlTyWZdhAFbQOmCplIJBO3nrnnFEkLkmQKo75qSNb9g53jliIZLPveZWo0yAqUdTfP0xuZizbVPBOC8kvdC+1Y0VQsny7FETcKwyxKo564wml8tCz8DBEKqek2xvj2xrEUS0IbeAT0Pvm7pDvAQdR2zAhZmYIvVugJ6nGtPO4kBUUw7DEmrLQdH0LwgS6WMNGqq7VZK3mlHrtZFJLIrhHdrYBQRecVpvHtRCyFgdnAPOap8cjnfcJnjvkcChnnywu7o9COZNUber8Q1c21pXYEcAr6f7YNS8pBkldvgsTmJo/GfO1Q08x3xE8MeCM1mLBvRyg4BGbhx0blZoI6xrQA+uN6fxCaH+HBqHVybNNWYcmqMa725wml1Kt5bLGdzt1vpkpxHTOqh1+pm1cPmah/Mvark2RedHoNa8mlDO5ZtxBLCj1zioJgmtg3GvV19s049fNHGVRrG9rBHz1yLTT0CcE1R00mpU3bAV7nENXMjRptYENItEfXMGd5Hn8w7SxHtimu8T1Wni06k2PPRRS/OKoNsCgoo9+MPFZ/C9Mj6Yp65Y0O5d36jXuMY0WumglcyyF4lBZgRzx7Zzf4t1B1PhkDNtVm1kI237Nm5MDIroEPI4YdMusa4I3LbRrReNQatH2BlVSATJQ/3xHWanSSOjLqoS3mKKDj/UMxjpkKn+JGSPZxmXrNToNDP5GonRZlZSyUSVFjk0OMeOLehJTSQ54x+NtJ4L4m2ibTy6h1o7o3AAsXWC0X/wAT/B5NS8Oo0epiNWCKe/txnK/iOLR+MSRL4EfzHirP/EjWwSgXrTUOKGclBFNFqWbUFVa9psjgjjO7H4+Nx2tnDlz5FLT0fb4PGvB/F9Muoi1EStZ9EzqrrXuLzUi8S08C+SJIwxHAvOP/AADpYf8A5en1BRXkedrLUbAAoD980XWUal2UrHfuLyE4JSaReE3KKbGPF/CH1waZWvbyWvgZyn5KSN7ZNyqeo751g13lxgyEuw4IPQ5OoiOs0xaEBbHIArHg2tAkk+zg9Q212AFc5EAYDeB0zZ1PhbRb5Wo/BzMLmO6Ao9s6IuzmmqGtHc04Umic6Lw3Sat5o2gX0XyfcZzXh0iR61JGO1AbN53ug8c8O27I5lRgOQeL+mCafoWMkls2o0KxL5htszj4npBrJoG1EUaqisrh6vqD98dGoRkV94IbpXQ5WfTabUjdLBFIaq2UHjAoglOzmNT47IuuVUeTyVb1l41JYfFHGJ2GohWaN0dH5DAEYWf8N6HUTPIUl3Mf/uGhhYfDodDoRpoxSg3ZPU5ZJEJSA+HRiSU+qiBmkHXd5YlG/wBrzIljkhQ+UxF8GsBpdQNM/myoxI6MDlFE5pTOlEAmheJxYZSCCAf75mS/gzweXTbDpv42yhMXa7rqQCBmh4XrDrUJZSAP0sT1zQZwOO+FWhW00cs34M8GGlEJ0/8AF2bTMGa79wCazT0+kg0kKaeBVjiQUFUVjk1EfOJOUQ00iC/dqx0RkyzOIzxik97rUn6YpqfEAktVa+4OWi1cUjACQEntfOPRJuyztyqyOAWPpBPU/GVlZNm02vuSuTrNKusjRS7IUbcGXrmZqfDNdKwVdczJ7Mar9uuEGwXl6eV3aJwwDFT9cT1caoDtI4x6Pw3XaTaY5kodVJJB+1ZTxWIlDQAYj1bel5jIwFepbPIzQg1ASPd1JOICBxd9MAZTFfPGYdI6CHxM7fLNAHrk7on18TFup/bpnNprwG5DHjGItcizI7IxAPS8KA40dS+nU3t5zO8QiSLT8g7i3HPTg454dqfzenZ1Vlo0Nx64v4nzDR67hhERieUGBN1is0DlSUo/GOng4WKIN7dOmEazndRCyNRIP0wAiLFRmtqNK/msCnHY5STTiPTqbphd4B4sTMCAqFYk16gRVHLBCvUcZKNbfp5viscl0kqxLKY2aMj9Q6Yjkl2WUHNWkX0OljnkO81QvjGPFzp4dEkDxbg59NGqNdcSCvpEWQldrdrv98Brtc2tEe4AbOhA6nG5L0S+OSexrwzxKLR6UwyK/wCosCov7Zp/mkkgMkZNEGiexAvOVL7fSTR+mX86c6cwgsYwdxHb/vphsDgrNoeI6WGKNZHjkDTMG77RZINe2ctNTbqqtx6Yw8eo8vzBEfLug1cYB1Kk71574BlSKwKCKIB4OEmKGY7VVRxwvTKKnmUvTrg3jKSVZPzmMPp4xAQAUkH/AOozzeMRChGjNfvxmJG6MSAhP2vCgIBZUgH4zicEesskjoYl3oG/UG5vKvCtMDd9qzK02sGmYgKHQ9i1Uc2tLU8HnLGygmuTfPxk5JovFqRmtpnLXtOXhiKt0za00ZZ6mS4x1o0Thn00EZLBLHaxiOfodY/Zh62M/lVHUg3WZLgohOdNqYRJVdK5oYlJ4WyruAJX4GNGaNLG7MNW31de3AxmL0yXd13z02kfTTXVUbFYWJFvnk3ycMpaNCGzd0Gh1Hi2kaPTQIzRnduuj9CczZ1k0spjkBBHJGdR4Eq6PSSSlnVCOQBw2K+LS6fXKzaeE2BTd882PkS+RxrR7MvEi8Sk3swY5t9bFKsDwRnT+BauR2ZXFgjn65jaCKNZF84N7A+wzfgjXSRlo9xLewy83ejkSrYxqFedNmwgE3YwKzto12oN8g5Hxj2mBceskXkT6WHzBtdkI7g9ck36GSBabxlmKs8IZl6kNWbWk8SbywxiIJ602Yeo0KqA0RHToO+E0WqFCN73A0MWUU+g2as34n8L0kpTV6tIpQaK8sb+2c74/wDi/SauLRjSsimLUrK+5v1bTwBXv85n/jLwhdOY9dHMS88m5kYcAgAcHOL1XnyNXoUKbsZ04cEGlI4s2acXR1H4r8ci8XGj/LSKiR20kLsCu7sQep4zN/8AmXxWZVc+MSNwTtZyAD9OlZiSPODRWPnoaODCSxIoQKSOtjOuOOMVVHHLJKTs15vFZtQsX5zVJO91ZBN/U+2Xk8V1UUryQ+LSI8igPtvov6RfWhnPss0jhmKjb0oZQyakmiI+vtlFFE3NjmqafV6lpJ9U08jH1OWNk/J74I6U3W6z2tjkwEhgzEbieaxstXPGNQlmxD+KvEdHpEgkldlVVWMrqDHtAI7KK5HFnnvnU+E/i3w2OKSHxDVsrvMRDe+SlocbiLPN9c+fzaT81oqWi9mqyJYZNV4ermNkaM0wK1b+4/774ssMZIaOaUWfWINTpdeDNpZRIiH1cEVfTg5s6bVJFCSy9M+X+B+M6iPTjVaUp54TY8bj0t9QOetZ1CfiXwyWCPztXHDOVBkT1ek1yLrOaeFxeujqx51Nflpmj4lP+Yl2oOD7c5g6zQtESUv6Ec4+34h8ChWz4hFd/P8AjHX8rVwCUepXW1PuK4wK4hdNHItIVah2w2nLlty9cZ1fh7xsXUWl8n2xWG4ZN4YWp6e+XUjnlE7fwDVsNBsmduG4sdM0dV4i6CNYTQ7ms4GfX6x5YxHIyKOgBrOiiMsukR2/XXIylI5pWdJF4tAbEzBG9x0xgKNXpbIVTfZrGcmyFk5FEdcY0/jKxKItp9gcbivRNyfs22jh8lvWu7tzmPq9M7binNDp742iyTRrIVC7hdYCd5oJC3pKbeQByD746RKTsSj8Um8PRVg4c8EMM29D4ys2nQ6qRElJPHTjOf1kKzbZhzYvriCSSq9n9N0fjG4pkrZ3Z1KOu5GBB73mD4hKrSsSSApN30xZWEkYYg8YKVmaLlDZYCvvhSoEtgdTMlBQbYDpgtPK0cqPVEG8tqdOfOB6E+2CcGJevPbnHsm4m8mvBIEhF+/bBT6+wwi4I/m985VvEZPMK2SM0o5DIg2A2ehPTBRtmt+fZkUMovuffFJZfPJJTjpWIidgx3MOMJHq0qwftWagbLamFI9Pcm0L9M52c09R+ofTOikfz4afbR6A5hajSlS7dr4rFZaGzPEjRv6T0OXSTc2S6Ktihz375RFX3woLR0Gg8ai0emSF43IUHkdzd4vqvFdPLOCvm7D1uuuZyspFVgpIlEi23pJ55xrJ8TZ8wFqFEfBxmBaVbXtmPoZ0XS1YDKefnNeHVR2qOQvp6/8AXNYHEYWJHGz+uZWu0jCNhQJ/lN9Mf/Ow+f5QrdW4c9V9/wDplNS6TIApAPYX1zMMU7MFIykgK9R04x+LznjcFj/ENbV7n6ZeFFm37IwyCtrDq1jnEZ/G4NBq13KZQvqAU1Z9vjJSpnVico+9Der0DppZ2eNgUW7rp9cwom8xNpreh9QGa2o/Gum1HhU2kOmkDSghjx6eb63znOvr4RIssSuHHDX0YYuNyd8kWzcLXFjbxHzSw6YVDsRuQFIo/wDf2xL/AIxB/wDbkr7YeGVXZ/L2lSd1X098tZyOLDDU74YkAuNSWBH814pOpdie5wi1p5dtgRueB/pPt9MDqdXEtqGLNfNDjNYqRRWRCpo8Z5yHcMOmLtrUA4Rrrg54awFaEfbucwaAwKCCe+MqPTym4Dpii8AVjelLMSGY0M5GepEtHp4iSTfF8ZqeCCOphNItmtof2+MQb07hXB+ca0wKgFRyMlLo6IdnSJCqoAosHuMv+Vd4ml48tCFPPIJ6cZgb5C3/AIrAjsGNZuaTVRzQt5xRJb/SD1HvnPJNHVEg6dCoDDk9a6YzBCqsVFFL6++LDU2JBQK7vTY6AY7C26LcFq+mKx0jnvFYYZ3eWMkEGiMyYo+fpm/JDvdwByzVzi82hfSyOCqkjg7eRm51oZQvZA10j6OLR+oRpePr4XKkcLxsSJR6mU/0wGihaVqYBB1vO9/D0mm1OiSPXgXGPQQKv9s4PIyfF/E9LF+Ubls48aQQTUwUgDi+uaTaTWyUUUgEdUFjNrxfwGTUO80UYAJICVyPm8S/Manw3R+UqlL/APMLXWSh5LklXY8sOOSbRnNo9bpdP5sspNnna18Z6B5JZRvZiAeQeMW1X4g8P/LSah9fDMqqCyxsCT9r64CH8T+G6ZAyafWO4IO1oSt/fnO2Mckl0cOSWKD/AJG7qVtPRu3DocWhWpgHAUk9/fODl8U1wDRx6vUhfMZ/MDSBmBIoc9Kr+uBXxjxGKdJo/EdWsqn9UhZqFfTOheLL7OR+ZFdI7/8AFOg1XiWi0qaVFkaMtvuQLV1XUjOOl/CXjbk//SCu/wDHSv8A/WLf8f8AEPyrQfm0RWDGQshJkY/JXjE/+ICOHas8m4LQJkbr+2Xx4pQVWcuXNCbsW1q/k9TJp9SrrJGaN2a+hHGLHWwdCz19Dmxo/HNYYRpZdTpxEx9cjoN32arGGOjXU6QrFq2LLKTv3ci+xB7Z0JfZyuX0c4dVCx/WwHtzlRqIR/MR++b/AIh4Mk0asyKsppQVIHOYWo8F1GnrzHjWzQs41CWQdVCOPMP9csNVARXmt97wMnhsicqVdehZb65QaRugBL/6azUaxnTeIyaXUuyuzRMwJW6Jr5zcl8W0M2k2/nZQzCyrL/0zmRAw5IH7ZKwmQXuUDCrBSNPwzWanR6uSVIJZNPKfVtQn7jPpH4Q12q1KygaPUR6BrKvMu31/8o6m+/0zj/Dfxb474Xo/ISVp1DCnkJalqgovgDAeN/iXxjxOOFjqWiMZNrE208+5FXkpqUlxotBwi+Sez63qNPG6DeqsOtMLzMmmdG20At0M+SQeOeMozV4nrRxRHntz/XOu/CfjMcminh8W1UrSq3mCSQs+4cCvt1+5yLwyirLRzRk6OrOoWlBICg885SXwiz5iLx1FYR9HC5DCRCvY7xWNRwyQlZIiHFUVHIOJyopxMo6R2elG1h0FXnQaNJGgVZAd4HPFYfwuOOXVzSyuIAgr1kCye2bMkGml0bzRapagX1AsOldvnJ/+lxlQ8vGjKF+zC1UCiIEGh/fML8u3mHazEZp+L6kaSRVrzVZd1q4/b65ltrpBKFJABbsQKGdiyJnnywtOix8QSBzDJrGR1q1LH7Y9DJM7P5zMy1ySemYcy6LW61yNUgLEC247ZoanxHS6TQlJNQruUKbUI54ysZkJ4tDkDodHADbXGDz9MytTGFlc7wLPQXmb/wAf1el0sEPkROiooUre6h2OaPhnium8VdkaB9PNZpW5BH1yiZBwL6SWStrNQvHWildFqR73ZMkCxgtt4HxgvzkUYBdq579cNi8KCCFg279RPY5TVaSSVNwAAIr6YJPFxvIELFfcnnGWaacl4ZAE44KXX3vM3QvGzBk022SmXm81dPGYIvVQJ6V3GJeISPE6hwkh55RuR9RmaZdT5gJkeu19sKdgcKNOb+YCwcjT2re95SGV51Ieg3as8A2n9TEk/GazcND735R2LRujeJyIPKYMK46YzppVkrfx7nHNTHA6AhqIHTMzR0chLGWPHBBwB3J1GdF5MVGxwe+YGvURuwW6o83it0WSsC0tGwfrktKsi1yT3zLDOSfU375AZrrcf3w2bgjRNoxCsaK8iss0juf/ABZB/wDtmeJCGKkmx85oQRPMhaia64bBxouk0m8AStVVxjSCQVLvYgfJzywr+XYhTuRSd1cYoNdLGK8pCvWuRgsKVhdTK0Gj3iURyDhQW5PwM5eUskhJNk83d3juulklIZnFljQHYZnMLclrPGZDVWi3mdiDzhgvBrphF8I1vB8pSCLHqH+crNFLpHEcqBXIsc3hABdCqk+2E0czpOhXqxqjxgvNJPIHzWTG67wVYKwIrMKacshaKq46mj3xPyCwvnGb49KkEnle31+uTySV6YQCZ0xIz3lmPrmkYF2Bi20/PGSYYmUGwT8HNYDKF9unvhoSYyTzzwAB1z0e10DqLQn2xlJYYGLGRC4Hbms5j0UQjFmZXJoHrWaEBCC26MOOMQ8+PczrR46/NZTT6/y7WdTTEENX6T9MlKLZ0Qkka7KbBqiT+nBoX0/iVs21Wjskj/v2wH/FmEgcQUtenmwecF4trn1EcciqsQIoAEkn3+lYii7plXNVa9Dfhfi76zVtCYQyjuOP3zptIRtprYHsvNZy3g7xaOIuSPPLhub5Fe9V79c6/TNA7rtXd5o3FlbcLFe3/fGc2d09I6/H/KO3sl9LYsJz7EVi8See7RULJ4Uc5oajTwJDHJNKBI5tEc2SL7DMTxmf8hF+YgsMx2pfWz7Zzx/LSOltQ2x3w0x6t9VFDyIfS5I4B+uaugTWJGnlMSEJ2kc1mV+HNTovBvD2WcyCaP1yc3vJ7V751/hnj/g0UMSyq6SL7qCFvnn6ZxeRGfJpLR1YsyjjTe2OGPxGPw6WSRmoRueKsHbwc+J//N3ji6cKPGNS4lUkgv0zq/xr+M3kmm8P8L1TOr+nUP22/wCgf7/t7583kVERv4caMO4FHPR/x3iuEOU12eR53k8pcY/8L/ndRJrvPeVmkHIYnm/e80B4x4ieTrZj/wDteYCyfxRzjqv6RxZOepR5vM0m8X1wonUyH/1UcsPxB4h0WYAD/kW/7Zlbgea64NpBuNfy/qwpCuVmy3jviR584H/+Nf8AGCPjet3V5kbUavy1/wAZlLulYlja3wMgBFJCkk+2EVjuu8Un1HlpKInW/wBJWgfsKxvS+MEad4jotKjKdodI6JHbk2cxlAmV2l3KEIKkHm8a0B0w1R8+aSn7nnnCgPoeGon8RkjWOUCTlOTSm+OPY/GbGtaJYtk0ZkrqehHzmLrPD209zaWipHqUmw2AE0ksA3vKS7bvU1kVxWPQgQ6ryk/hRlOvAfrf0wbTmVfVFd9QZG/zlWSo/M3Wo9sgyBVVgpa+3tgsNBqLeny029Ohy4GwhykYdeUYLzixmmugnpPfvkq2olaiAPbNZqCjU6gEMsm03b0oG7KmWaRzvlJugD7Zb1EgMRYHPzgTfmHv8ZjDMYLPuLH09cK5MaWWYhRYF9c9p4yfUeD85bXQx/lSGNULXnEctjxjoz9O7iTmxuJ3A9vjOz/DH4tGgjh0DxxnSxMd7hTvAJJ96ziICfJLMTurqcnwlyZZ+e3+c04prYYScXo+56gwyKssUispFhlNhge+YDtFqaRN+2Rd5vgUDXP/AH75g/hXxST8wvhksjGJraE3+k9SPoc3jpWRJyokXc9qynoBzX9T++cjjxdHZGfJWUhhCS0gA+K4+uB1aLK4LKSt8EDM6TVaqFzWocG+Ri83iutjACyBlPug4x4xZOUkbK6KOONmK0G4zJ1Wl2g7Qa9+AcPovENTqdUunndSj3RC89Mcl0auRunVWPTcho5RPi9kJR5LRzEhjLAMxJUdD2yqrQqJwL5/Tf8AXHdf4WWlpWAH9RiZ8PZWrdz35rLpnO4m5pPxM29E1sbELxuT/Gaem1Wh1jlkfj5HOcxHBx6ivHuwGMQusLlkDXVWCBh/QlfZ07Qo5UIaPv1GUniZdORFNT3yAeozM0viDbdpjZj2IHT7Y2NU5lLlwzE8krg2bii+n0Usa7gOvxgpNH5rkgUw6/OEl16owWSRVPtdZQ69ZI6ilVuooGv75uQPjCRxQ6aZRqXKjrwLNYXWavROVeJGAqiKsk++Ikg9FX45y/loEZ2kCvXAU1g92OlSqi8epUlSsfBHO7iv2ws8rFRsYUKPArM2HUgNRLEVRJ7HHIZYgg3OKPIw2xKRneJPKXJr9JojtmIzybyGJI/tnQ6qLzndlYUvUXzma8K+oMOK/lrN6G9mK9J98gmPau0tu/mBHGFkg3Tbb59sk6XbySAPk5rGoB0INZvaPUEhVbatDrXGYcxEbUOQO+WhnaQV5lDuBhsDidNNrdOuldWdU3KQaF9swDKj0Ks1lWjNWDxlHVREegcDMBRoS1kgaXy7NA3+4H+MWKHfQomu+aBjjGio+qaSS2Yj9KgcAfUn+gxRY1ExqyKwpmkqOpjJMKLwPSDxzY/7OYvjoqeBiCLQ1f1xKTVah0YmV9tBevYHjF3kkYDczN7Em8IiRVQxPA4y8aHcxHBAsZeMekr7nCwLUjA/6ThMH0y2qyccnbV88fGU1rMrqQzA5aH0OLFVhNXp3dQwIJq6BvjMbsz9zMLYk17m8v5rrwHI++XghDNXX4xg6JQgdnC89LvMASZSEKyzwg2AAGP79MVPnxGtrqt8Eer+uTLplMatGxYnim75fTebGfTJxXQm7yNHXZC6vgqUUsfjnNHQ+G+Yu7UnapN7Qef+mIbmOpWQBQB+2FbxGRz5bKE9674rHTH9a2nWJYtMu0A8uO+JkLNOFZj5Y59P9cpp4JHfduL/AAps46mlCgOi2SOebI+vtiFEF1EMmmKPHLvjUDa/wcrpp38xmcmwPSycZo6B0jSpEWWMWGRunIxXUaMwTDyNojZdyqeT9vfEv0WS9oYfX6vyw2/cGYbiWskjpffCJO+s1EUk3SIllC2QCPjE4ZY/LKTLYPcDNDRaXTGeLfK0cPd1BJAPej1xGkkUi5N9johGrnWVmIQeo33b3vGhH5jhY23betr/AL4CBY0RlRr+CeTjEf8ACG+KvdgBnOzpT0cFrNHNotdNDOF3hibbmweQcVejvHHTtm3434XrIdXNrT64JnsMGogntWYMsgDXu7VndB2jy8kabQmWqRTjPmglFB97xVjyCAALxhVogn5yhEOAduLUN0oP+rGK3Ld0BgWjIdyxAB98xgkfpUfBz1AG+byoYgE0abkCstRuyDfzhMeUE+bXFJY/fKVxyzX/AOnCxmndSeXjYAZChwvR7/8AVgQX0MaXxCcRvAW9BHFjpg9HLvVw7Euprn2wcdGdS9g13wSMINc44IPzhuxaNEWzgXxl3XoK+BgNMTOt+aqiyCSORjOzTGMiSaRmB9JUcffpmphtHmIUIt2dt19f+xnldAzMDwvXKo8MT7ynmewc5LagMuxYY1o+3J+/fNxBYJZWLjbG53Gh6emXTTzNKV2bSDQDHKiaWNCC5UEjp3yBIzty7Eg0bN4wDQ8qWIEySQiuNu6zgt0MsdSzv0IO1f2wUbCRmUDlT36EYT8u9IUFKeuI6HVgEiiQMhDuO3NYTTaWCJpJVBRTyRd1lpIgU2BjxXPfPfndNCpRnQgC2rn+gzNsyWzV8FbyPF9M4DMQSDV8ek8/TnOo1HikopCzLu7gXmB4Ag1cEmqRZRz5a7Vqhxf+2H12m08kR83URK6ckl/V9iM557kdUPxiMSymYM6SIpvo6kYjOZhw8Ud/GAhbU6b0w6mSRQeApJv9xjK6+VpfKm08bN0uQ2bxkmicmmBj1U2n1Ec0MOwoeO942fHJ5Vp2ZW/5VGUcTzXTRRkdQAOPucRRNNq5Ns2seTZ/KiD/ABj6fYlNdGh5yuv8TVUSOd8h3H7Z5ItMRujEjsOLvgfOVj0Wm0xLHaQR1kr+2CaXQqWRBZPUBKF/74P0avsbfWutAaeAqOLYWcnyIJvW08d/6Y4yOcxR+YhDPpZZUHuaF4VdZq9pC6qV2JK1V420LSfoemn0+jk2l2HyW28fTGk1mnWij71I/Vdi8xF8L8RY+bLBYbq042/1YjCR6TTRi9T4jpIiP5UcyEf/ANQRjWJxNafTzzAzmJjEy3u7Viv5Z1HEbi+lr0yX8f08CLHFNNOiiiPKCgj2sn6dshfHdTqZSEjCg+/LYn5FPwKLAIdu5LI5BPzgYty+JMSW2lOhPGaD+Ja8bAqIH6M7CwR9MRlaU619RM6sx6iMcfTGjfsSdVoY1eqk0kMc66QFNw37jZC4NNbptJPqWLkwSAyxX79xz26HDw+JghoX04ZHFSAjtmVqNPbR6USAwI5Zd4ur6A/998cSjW8I0LjTSaqcVNqD5h9wD0+2GmiiK223cbu8I3iMbxBTEVsdB2zM1fiEMUjBw4J5vbdjBZkipijWYsTYPY9jiuoqORkJNe+O/mdK0VmQI3X1Gji80UM/6H3AHqBgHXRkamUOKUV/vgo5qN7RdVeNz6LYC3+2KEIIyADv9+xzWGh2LVDoTYy6yLIx3MQKNUL57Zkbh5jVdXxePRBXpi3qPWsNg4hjwK2i/picrMgu2I9s2ooglXRJW+xxDVMEVlRCQTwetZlIzx6B6eBJ1Kbg27njg37YudKVLEt6VNWcEDIgDOhJvg1zl/zDM9GOU2bPFnGTEcR2LTxRuVdiW27qVffpl+Nw2R0a9v8AOLxW029VaMBeh5NZprEBGhaVWJFgVhTJuJnqpaTn9V0ReGDrGOaAPfDrAXLMm0qD16ZDxhktuPp0rGsShNmUSCRBX++TJNIV54B/rjPkAMigFmk4HPXFpQUbZ1A7dhmtGpozJWLEt5Wy+tG932yiEPRrPRxEDmU0DfJw4YJ6xYA7mjZ+MkzqRdNO0oZghAHt1yz6Vgq7yLIsA88Z7RzbmLSBZBfqDD+mFLrJJKqrapym9u3tiFNegem8iMecF3OpoKbr644vic0R2keaG/kIv9iORiXk7jYRxJ32cjIhjkjqZGXcP5GHIwNJ9jRbXRtQKolT0tp3YWqyco30Yf75IYfmS2oUK6nht36fgYoPEN6LGqEEn1c2M2dLpY9TpBJMwLLxRqz9O+Rlo6IOyRoNPNGHil9R6kcg/bAONktK24x8ErghGFZijVtagvT6nNeGFZ9H5cmniEoHEiOAT9ecRseKYnDOVRSSo5q65GNBkZmYuy0au+uSui8twzugjI5KkGvt743JFovQYtRJIP596bQPpzk3JFVFmJ45FqZnhhhSSaJUvci2LP8A7ZzEunSzuXaR1Bz6ND5UVENZ7ADOK8U0Tx6yUz7dxct6enPP++VxZPRHPi/2OelQPOwA9CA0PfGEUtGCfvlp4xE27p8e4yYW3KIVBDEUCM6LOOtlhBuXkX3wclMCtcnIEgQursx9iMgsojLq12aAH++FAdUUeG+h4PbBgeWeBR/fLRyMWKs2zJbcy7b3c1XAvGFAht0oYE0OOMt5MqRqQTdc4aLYVNLRBqrykmskjcDy1N+2YAuY5mqyfrkSxmICMD1HliMbXVbB6ojz84FyrO0jcA8DGMX8PBDSLuIrrjW4Pe07XBrnpiehPlar+JW0jmzjz6nTRsWV99D+XnnAzUE2lTVcYNFYVu5K98Xl8UO6li69Nx64F9RMTt3bb6FOOcyM0aHocEOeB74OTVQRj/xAzDrXNZnRRmRCWLMzXzfTBklHjcGmI6jCA05PEQoIjiO6u5rADxLVGMMGCrfQDkfPOUcG1ZrB3Hr7Z6GMNpVNj1UK9q74KDZ4PJJCzSSMzA2bPFXWe0umkfWCOIC2baARwbOXi8uSF1NBg1knrV3Qzc/DjJo521juBJ/5YBa778Vgk+KsMVydHU6P8M6uHRwxDTOSv6i0hYX3oCuLxgeBSwqTqpoY1J6KoFfS8zn/ABRqHJjA1CxVRc0qqK75E3i2rZ2SGL0E9YRuc8fSuv17Zy/mzsqCNX8j4JDMizzAM4/U5JGLz+Ifh/RqY9L4dLNIH4YABWPPck2PtnP6/USgF5NM4ke2CNyR/XjvxxgBJNNMksenNADcVNMvHa/p/wC+PGPtsnKXpIe1HiUc0wLaMRxsSBHvoMcFD5obcunerokGvsLOKz6ePYVeKYE8ml5H79ftkafTzaWP/wCk1s6AENWw2D/375S1ROm2aT6ea2dWMLFSCW9TciiD198AwSBSVZHIoFR1/wBsJo9d4idaDPJ5kZayZU5BPel641LrtU7NG8aBgxAVk6fbtiW0ynFNGZq/EJdLCkiQeXbVbqpBwU3jHic67H1bKr9VSlB+wyvj26SOMsCPfctd+3xxi8IA2A9j165aFVZzztOgb+Y/rkdnO6iWNnICjaPpht1OwK2LyqxOwA21XvjCF1AEW4DiqJx7SHZKH68HvVcYsmlIWpHG3vt7YSPUQQ2NwNGrvvmaCmh9JZHPlhmdiegNnCmFYl/ijZ22nqcRXWpuYq1bgBSisMupRUrglv1X/nEboZKw5SASbzIeB0HVj7YIIWSQSKRubdfzl4ZUkU+WjdwBWRqZ5FjICLuJ5dhZ/fNdm40KzozcL+qucUMTgm5KFXfbJllnckhCw7kjBuvpDFgn/p/xjCijJb2z2l9jjenmHAjdiB0XtnpYJdPIgnYFW6E8jGYtQERwjqocbW2xjpgbGivsOAZAN10R9hiGoCkVQFHqO+NLOSoWx1rjPajT3TChfFXziN0y0Y2hCDSiaUAUt8+o0M6HwfwzwzUlhqNW0ToeAaAYfBxDTwhbBon651On8L0D+Bh9Myy6wi5FY1t5Hb9s5fIy8V21Z3eJhUpdJ/sxpNHPpJypjLI3KHqCPris8Tn/AMml71xm7rptZKdPC8Q8uEUpHJOAbyx6SwBq/nGxZW4q+xc/jqMnx6OYlgAL0zFjzbJZHxlBHMiL5vKEcbuo+mbk7MoBSJZAOeReU1DOyAMqRAjdwLIyymcssZiBdrk+YTXPq6V7ZV5Uipktx8dP3xloYXcCw5Ju29spOqihH6gO3YZRSISxoW/NSEWJNqjt1xiQ6mPw6PWNsMErsiEmiStXx9xmfM5ZSCao/pBwJUkdfplLb6JNRXY8ms82t11Xc9MbhVJOjcZlxR/w/UOfph0QFPS7Cuu3GJNC/lalK3L34IIYf0w50bTItOGI7A0coyh0GyNxR5s8ZYyyKoKKFYdDeROtFl0zpQ8tlTuRycnbEHAihBYG7f2y0Wu1AHqQE/HGMaVGn1aNJCCha3FgEjvWBuhoq3RTyjOm87Y2BGzihWVUyHgqgPTcpIzX8a0ug0+oT/heofUaZlDBZ1poyeqn3r3GJ7CyFFUL3JXvk4yUlZSUHGVFIYZnieVNp28E9D9cNEkgAEklc+5JyYXjjVkLMEJ5K98sJNPYpmJ9qrA2NFDUUOmQh5ZmYVwNpH7ZZXQOWRbP8qkC/qaw+jbScqwUWOrqT/XGRp4wNyyBie6KR/cZFyLxi/R7RCaRzbHeTyPYe+aI0aIKfmx0GR4egisOlg9xzhdTqVE6jeoPTaSBkJSbejpjFJbAhF3AqAvsD1GV8T0sGt0ojelcVTgC8BqdeqM5V0G3gn2zO/4kmocsJAEU0AR1zRjK7NKUUqZj+J+Fy6VSzISnQP2zFmk/ghPLRHQUHXgnqeffr1+M7GXXRxoxldX3AUvas5fxOTRNLemDL/Y5145N6aOHNCK2mZbMwsdM9Es2olWKMbmPQZEn6stA8iEtGEDLzuYDjt3zo9HJ7B3yDQN47p9Ozr5p2Im7YCWH6qvp7fOJK7EjcbrphGboaB+DmZk0VkUBz6ga4475K+thxRXpk7d5JCgfA7YWKKlJIwgIK+m6F/U5O0bOOSeOT0yYx6jzwP65EthDzeYAnKClq1E4WJbVUHVhZwbFWG1uo4BxqAARH0bpAKBvivfGALqvMd9nIGEaMqIww2tus/TKSA71WP1Ffb3wskgZbI2sRySbP2zUYrpCpjJALOt7QPnBzRksFXnaK4yUQBj5YN+5OMHTsIwQzFieV21hAVY+Yg8zh628m+MrECilELFT1By6xMp45B9u+FEIK8k3ffpho1gxVUTX/p4wqeZxTMKHHGEjiG5fM4SxZBGH1kWm0+pZYNQZYgPSdpUn6jse2DV0HdWAjlkjG4Fgzfq5oHGl1+uXhJmVTe7Ydt/WuuDiRJ03QBnYdVFX+184IatYXKlCw/mUiqzOK+jcmvY7HNMrBnLOpFlS36sLp9coIuSRDwoBJNAf7YrvjlBkiT0qPvlUlUfrMtn9KqRX3OK4JmU2jojrJDpxIG8um9MhWwT07jphtd4xLrXjg08EawhRGZHUKGPc30APznKPUKiQkmugvdWGfxLWamEwRBVjDbmJU7rquTkXgV2dMfJaVG0sqabbNCkM0wN7RIeT7/ODk1K+c/nLD57HcwK7iT9egP2zHj8+CHc8LUT1H+OuD0+r8zUFZg6JuBF8G/c4XiXoCzvpoN4nqklVqAG0haB4u/8AsfbJ0zxFqf8AUenP9MFLHotUoh0w2estubkt9TVj+2FPg2rCRsjo7MCQiElh7fvlI0lRGSbdjUsscZBFDd/KMUk1yIxCnc/+kdsBrdFNE0ck0oDODtBPIHuR1GCSEvS+YCenHGUslQT8xqDt2FCrDj1jj/rlApke7A55BcXhGhUAMqow+Bd5KxDgAbe5rMEYhj2D0gkdyMf0y+HTF4ddLNACB5cqAMFP/MOv7c/XMgRyKAtdPYm/vhESlIUkHsL4xZK1Q0Hxd1YZZzp59yNuo8EZoQ+IQvHUtoR3Iv6ZmCOQE7gR9qykkRkHFjbyGI74HFBU3ZrahtNKp9dbyOAp6fvi48NLchyPcAdcTgEsu7y4/Upp4z/LXvmgnpgp2kIbsvQfHOL10Ot9lZIpthjLxzNIe/NAfbrno9FKz7I9LM7noQeP2AywmeF4v/ECDgG/t3+2OLrniYNIwmDC6B218HtiNspFIgaSOA3NEsbccKSSPt2wskaMq9kHXcfUcrp59NMk0nqpRuZTx9MV8O8XhmmMeoYRkcLuHDYj5NNlouKaV9hEBVt1qY7oGs3PCmm0c4lVQ+4chuQQcJpPDBq9M00QijAat7ttW/vwMVHj0XhR26hIpY3fYjR+y9+c45z+ROMVZ6GOCwtSk6PoWn8Mg17PpzG6EIpjO7gEi64+ozj/ABPw99HPPAw3+Wxp0/uM6n8M/jXwPbLO2rQS1XkMCu4D2J4v4vK6tPD/ABiWfWRazSyQRKHlJk2sq39eozzMc8mGbUk6OuTjlb3r7PlkXjGjiZ45UmgqyFaM0Mk6jTatGkj1KMB/KWo/sce/Fnjug/NyxeFwCeBf0yTx1X27/U5wU2pLsWoqSb9PA/bPdwrnHk1R42eSxypOzo2CCT9LdLNHnGNUIl06xR7Rd89TXvnP6TWSNSmynXpVZorqVENSr/EHIIPDf4y6g0cjyJky6RUo7N7EWdo6fbL+GafQzatoPENX+UTy2KSeWXG7sCPnFH1LzRsiyLCx7kHke1gHFUlaRFDWDXQ9T98ZptVdCKk06sjUyS7ttFlB4o4bS6gbTvIFihXUfXKBiy7yu0LyWVbrKpLpxKWYMQT2bnHTEaHdHPGW2y6SWVQbtG5GGO6SY7IWCfyq5AIGBWby7G3ryQTx/TPFnk2qL461kS6GxFSWSqi+hbkHLRtpwrfmGmDUNpSjZ++JandFKQi7R/KXPJ+ctBK0SndKpJHqXoRga0MpbCvqppXYRp6QABa1jWnM0ZIcpdfpLWfqPbE4tYd+9QWbmgemWCM9Mw4PRTVg+94Ggp7sfj0hlYPtCDuAaw2yDTx8qjyNwCOReIhWYgSKsZrg0ecYWXT6ZwL9RNAVu/8AfJtMtFo0YjtCFEsit1iv2vHk8SeMkKI0UdgBmHJPMV8wQlR0DNYH7YInWFGCmz1LItg/vk3jvsqsnHo1pPEdU2rmlNqkalUCA1XdsytbrP4gckFxTKSe+TtjBX83qHjbv/KK+3P98t5OiaMGJoWI6ANf798ZRSEc20JRu84YrE0g5J4JrIJMK/xItgZbW2Irnr898rrNRAZRsEhe/Vs9AJ7UO2Iyvuckiye7NuvLKFkJZaK6mXzDUd1/zG6xVoXdqsn7Y27BjaSfpFcUMqWfkitw7gdcqkkQcmxcaUsOEZj9c9+XKEWu1utMcY33du13dXlCbeyevYHCKCeHc5bdbEkkgYQQjYD1+Rl4zGeq0L74fcu0igFGAIOKEbOlYQR7Im9j0yTIpTk1gjP6dov54wGB+TS7rwMpoY1Rc0bAPuOMH+XDE7mr4xkgNmc8dm75y8cUy+232bHDCgYFb9PxhEQFQ1kX/Kfb98YAqIiwv1Ff+XgYVYIrA5uu+NrGSCY9wX5y6wFgeKGYBGi0b6qdIYQGla6+K5N4GQDdw9EdTf74dEk0w3RM6tRFg884vJFYWtykckhhRwK7/oZ8eK+y2wLtDn03YNdshZUjkH8ISRnuJOmU2Hglz9L7YQaaJTyt/IIw2KWlm0zbVRWY9zVV/fAyzeVGRGPVfU81hxEjkiIEsf8AQbOVbSMrlSjAns+YwZH0muhVZkjjkXg0QCD7g98jU6eOJlH5kOQO7Ekj74uYoQw3Km6+lXlvy0asXECqa7MaIwUw2isoCsHjQSURuFkWO464bUa7w6QB4otRpnqnj6rXweuRG0arVBa9ucm4gx2rvse3F4VYHTF216kVHHK3HFqKOFE7vDfkCMk89zh1dDEVKG7sAVkbEEgNA12HGEFEaaZq2lmUEV05H0zVCwMu7aQLrmG7Hfv/AFzN1DyxLveOlvglgL+MJFr54WEsCLe3gObBxJRseEqNJzAVqJmUgEqfSB/nBGeeJN7eH+ZLVGRdWRY+lYOHXzyG5PC9CR3JJvnGGEY8NGr87Sx6hn2/koYmtRzyW6DJ7Wiyp7AaEzGWWSWNfM6jzFWUrfA4/txho9JDD5gm8xpSDyYlA54sG+P2yrSO0SiJXQkenaLLYp5mqdTO7+YgYq27m+Pv/wBjB2HovPohE1QiUL8reLIuyQK5FD+XZWGgebTCyLVjytE7fbvRxvT6iKQOJtMjeWvL7TRPP7f9MPNpCfGpP6ElI6lTR+ecGUSxTUDzXt+2EGrgljZ0VkRAAxK8X04OLzTLIm6OTcFFC2o/bG5MHFBwu8rSbenqDk19soNPKSdzsQpoWtE/Ssv4co18phibYwsniz1/rm+iaPQxiaRQrLyHbk37AYrlToKjqznH0mv0LNN5Dh9tOENh16/vjGghn1hQw1sIvc49P74fWeN790cKmm4FgXmC02p00zbJGUEklQ1Dnr++NxbQqmkzZ1mp08PmpJJ5j9FMfC9ORzi+k8R0yzgSxIsbcLZJ298X0up0jRVMiI5YFpJDuA+gxzU6JZ9knrCSEsJVSlY+4vsMTrTLXatF/GNYr6ddLBxHXqY8bmJ/sB/fMXeiKqN6dvUjqc1fE10vms0ImkJHLuoUE+wAusyDG8iEuEUjgLfJymP+JHI7kai+O62Hw/8AICVpIC3mbAoJPtZ68YNtQJtMvnMHUixzW0/A+2ZI0uoJ3Rg/G5qOTFNLFE2ncEDdbKRgcFdoZZHVNh3Roxvjcsl/fNNdTJpGiCytuPV2eh9Mykl0sSo0m7aD+kdW/wAYXWPIUDSIBuO6ubUHtzg4JvYfkklpjs6nUE7yrgH/AFdffnvizaGMs/lwgg9AZBx+4zOV5I23xh1NVfxhx4nKOAFJ+mUUEiTySZc6fUwnfsCgcCiMIPPlUFU3GqoHp8YpLr9RMKIAS74HXD6ad2I8uRTfVSORhEZCFpJiroynjqKrCslycD29Q5rDnbttm6/1xNygIA86m6c8ZmjKSLl2jLorEKwINc2O+CJjAO2gexC5DyvJEIVj2qrbt1U3PXnLGUUFZBVdxmSM2MiSatojAA9rGQWlcheFHYX/AJw6xBusZU/I5OECosJiaVmjBJojgHJWXr7ABL2rI5odAxr9ry/lJuICsfkCx++E2UgsKVHdj/bK+a6+neSAegHAwBJWaTSSJMzLGyEFd6g3XuO+V0viaRhvMZwj3wAD/wBcUnEk0u5gTXAvjjITSyH1KO13h4r2Dm09D0uujLJ5a+hem7v3w0/iMSoJNMCzk1Tqvp+mZvkQxjc8qEkcbTeVELs1WFHckcYOMQ85DEniWqdwVLK3uZCf29sl9bJLo90mpbfv2+Vz7dfbLJ5bBVcs7rxUaEkLhvK0kKzHyVkdCANzUAfnBpegrk/ZmB5Fcbt4U9+uFYKGG3cX6ih/fCP4kockaaHkfyKR+9nF5dZJI97RGn9cdWybpBEha7bPExix1YjuMV8yQ88kX98uqMw7/cYwoXzY0baoCsffKGd7/h1XvkpCNpYnlRf9a49880bEDqQelDCYqdx/Ww+mXUemh0+meELhqrt1OWjjO8Engdul4DFaCdbo9c8XY2AMOioOSgonqe+eljZlPlEB/cd8BgXlnaLJVh8YSPR7ozMJFoHm7sHBlzSoNhKqNw6nKpqCGX+HZB9Qurw0AKWVlCxzMWA4LDg5ANMN+41wx21lCHK7lQqD12npnlRVawd9/wDNhMFKyH1qu89gScuFI271BI6kEcZVC4NAAdrGW3lSVCgAnoCMIAodUPHLdhXTNTSReHSeBa6XUagrrkK+Ql/q98xTIEO9oyQOp61hvL3wnUJNHLD32/qX6g4k4uS0yuPIsbtqxVpZF7MAD1BvIMoYsaY13bJkaMG1IKjuCMBNNY9AoewxiY3v0y6azIPNvhCDWAUqfVIFZT7C9uDf8uFQwhgf5mbqciNZCdy7WUc0c1GsNHslfZGp5P6iKyzRuNoPv1u6yI/NXkoooXYIoY1DBqNUAUiLr/qHT9+mEAn5Zdgqn421h007ssYjdzJ0NghV+mMNovIUOwUdqAJP1sCsSdp/NZPO9A5AUdf3zANXT+FJMATqCW9kXF59Eum1pgmmQ0LtDfPz7ZXwyHVK0zafzI3dCCXIB+KvFV0OrMrKJIi3/wCSy30wgLtpBFN/Fclb4YVlHSUyAJPanoB3ykekQSfxi6+2/oP2y1RqCUWvoeBgsatEz+VJMHKrGgULtU+2Fh8x3CQqWAAssfSvtgPMEZBdK3D6YN9ZqAphQbUHXauY1DmoKaWYGZ42NcxRXX1s98WOu1DKygn8vfCtRs4ptYm1BJPXd1GHjO2IgJyB+odBgoNno9VJHMTuKDsAeo+cbHiMken2NGgB5H8Lr2sn74qp3bxuUe1EAkfOTHrN4KM8h5qgb4wNBTaNHRamSPfJ6bTlSx+On0wjtqHP8Ux/xaIUOeft2xBVjlQqZpE3LRY0b+K4rLRrC6ttl9arw1njJtFVKkE1GpikkXTxhWUceWUsX9PfH4vw+80Ek8pTRwR+p2Is/wDT6ZnRambwjUeZqIFZ5F3U/D1/cXgfEvHtVryFlfbEn6IU4Vft/uc1P/UHJf7dkR6dBAP4oEhPJqj+5+MB5upCMp1DOqjhSdw+14urvNMC9UeOMd1M6iOPTwQoiXyf1Fz8k5Stk7VERT6hiFWEeoXx1HySc8dOZHt2ZrPVRycJ5esIEflgA8Vd9PgYeNZ4W3KogQcb9v8AbFYyQAaNUi3ohMpsixfT6dDltJqJWCiWJ32C93tzgTq9xKRF9o6k5B1skW5EC+X7V3wqL9mcl6DPJPqJCyx7fZTV1lv4aR1OV45IAsrme83mkekA/Ge82QIygnng4zERp6mI6dF8pFcbQWNc3/jFlAmVm2qzA9GHqw2nmkkcoVsxihRs1jYEf6mQ8nrXIwrQrdmNPFCGWQgDnkL/AIyJ3dpTM0oezZs5rzaeCeqQbx+krxWZk+ikiLNt3jsQL/fMFMXOssUyek4NplK8Cj8dMIIg5ICBa6luM8nkpyyjd7EcHMbQHzT0BOWaBhtKup3fPOek9RYgck8Adh8ZZIGUB91XyPj5zfsNfQ5C5dRZZSOCT0zRbxGCLwiTSSaWF59wKagE7lHt8jMaR/MC3ISg+c8skcYKlI2F2GIs4JR5dhhJxboOdRSNE0h2kdVH++TpTKZNqSbVI9RZh0yyro5Iy4lMbAchun2OBVYynDkL3JwtCpjhM2wASAN0BIJP9cp6v1s/qHByiPuYq0jMAeDt/tllQIzFtwauPTROTKBlLiw8q8DgOtg/TKyFWUIygUL4er/rlOHI2pye5r/bKyFdo4AINijmCSFG/i9i9CWoZExcNUZc7wL4H98oJb4J3G+rdBhC8rWo2tzypj/vmAiixjaGYqijru6f74w82n04KrCW3Hq1kf2GLflw0h2yIL6qTWX/AC7R7gAysOi7gQ2BjK10WUysjCAhQx52HqP75WJQEp5CUroD3xjTookWSMqswN15m1wfgY1JoYodIZpjwzAUGXcp9qB6YHL0FRdWZTGyFKMa6D2ywha7KkC+wy5MMbExhb7A2ecspIG5UCkj9Le/1yiJMsumG61v6kEZ5o1FlqJv2vKf6vMYBf8A1dMmARuSQGC9vc/4zALr5aKT6R81l1MbKW3M3vXOKNL/ABDGCre5IysmocryyFQRa3z9s1GHGZFS1Kk9h3xeWVaJVHIHyMXGpdeljiuBeeUJYO4s3U3wMNGGknVf4giJIHIZspLqDKAVUKOPQjdMDtLcGQbfbdWSsKIQVP7HNRrJXTnfahgT+rzBzhI0ljRlFkN1Nf2vLjgLV0O244ddPOdKNWEVYBJ5VmQD1VdAdf6ZjUACyE3u2V3285dkUNXqJrr0xjQ6jTQTvJrIZJogjbYwaBeiFs+wPP2xMDexAsHr+q/3zXsNKrAvPEVKghR7myTllZTGNm7f7Xk+ncVUKx79qwqRyMm6uhrhaH74RT0dySIJfQhosy9QPpltW2kXUummlkaBT+uVdpNd6HTC/wDCtSwLle1gAgf9nFWGoRipQIehLA2cFbsa9UCADW29OPms8qqvqZTtI42dz9TkiCmDzEufntkyMOQrCj74GZfZHlPOuyMKe57/ALnC6nQS6Z6Dl1PIKmv3wMLrYCklr4KHbhRqWjLlnLSg0BINwA9hjCsHIiKqck7hb7eNp9sGHI9AdueoBIzUj0kU2jjZNQEkblzwefarFDBajTHTTIn8Ni3K0P73gtGoXi1BtFdyouwwJNf1w0mqdQI3mkUgbgQ/JB6YuSFmMYdW3UTtPA+PrlZIOEfsooEsBQ++MAI5M1SNKzgG/U11jMwSOOMpKHcj1KEK7D2HNXi0EixQMaR5yRs3HhR784eOOGaIvqNeFcnoKND7HBQbSKPWwMN+4miSOP3PfKIxF+hnUChQv75USrC7+lXoHryD854ySmMOYwin2BUAf2zUaz008ZKLG3AHccLx3wCSKptrk56XV/fCoUlmEZYHubFf+2aX5TR/kfMAjtud7PWwfv1zdGMxEZ1MhXat9bsn4GFrUtcWmjQIT+sgXijzNGSqENHfBK9PkZ5NXLGw2tuHyP8AGYwz+U84tCInDgct2OREI4pEjm0YexVMSD/f++Vi1nlsqACRd25hVds9qJPNbzAu2x+nnj6Xg7CnRabxAsqxxRgQk9Ol/wCcj8+8IQxSJuU2qhRS/wCTizRqswNBgBYA6DCeZ5xUSLuI9iAK/wBs3FG5MgxiZjNI7yO3LMxs/wBcvDpjIzrGQHCk0ebyzxqYm2Aui/qYcAfGAL7B/CJr2PUZv0b3sYl0+zSoyQsBu22T6ie/GRtPG8XIPbt9cBH5z8ICR3voP8ZWiu4vRNcVhB2amm2r/D/MvGJFtm9s9q5I3mZY3cqopfMAuv8AbMwzzhKKqQe3cjITVSRrIGiRg4obr9J9x84KQdltTIqllZOa4F9D74CJi3Ha6vJAdpARzfJvGdiLVtHvrisIBRvS3PGMQwPKQCwQEWL7434b4XPrZa00LzzDkBQCKHXrg9bKIT5SMxmZRvoVR9s1q6NxdWTBqmgMjJt3NQvsP3ywnlJ2mUihd7uCMDHEQA5CFh1HNZCOqSfoUIf1enthAeXWagEFpFb6DnG08U9BjmiZlI4IHfEhIjys5S/+UcAYaGMOBUieo2L7HMagMkcEjAb3HHdrwMmlljYFfWL4IOaY3AL5gr/1CjlHcKvFEewF4AiUyyiixAkuigN4xJ4rO3hsXh5VDFFI0i2gDAkAH1da4HGQq6eawXK+1f74NkbTll8slT0c4HFNjRk49A1Tepe1Rr4UnrkBCsg3AgE9V5rKMwDbg1/GMLP5un8oqCTzuUUV++GxaJeCBltZG8w8EMKGARJYXO1iCDR5sZb1khQbLCgGyIgBKFZGroQDRzGDSzNM97zYNUcOAxKqCjACyLBY/vlNIiyKXdQzbhycv4gBHqtqAADpQyd7opWrZDssq0gKbf8ASuD2NuG0hhfIJq809ZEiLDKi7XMVkjiziGlRZZ2eQbmvqcEZWrGlGnQTygrEvE0agfyC+f8AGEGnAiB6ueLsgD+uW1IEflhAACt9PnK6tyLr4PTvgtsakiY2jU77VWBo2CAR8dc1Y9ah0+7SyFGB6ldyj9xd5lRTyvEu6RjTCucPPIz7VY8X0r5xJK2PGVLRHm6rVTkTOs1AkUoB9+uKaiUyEBV2qB72cjeyutGru/nIc0hI63lYxohKTZ5CAff4HOebVCMWygfBN4sXYQs4Y7q64zLGgjQBRVgdMehBabUrMgW6N2OKGBXk7VRie5GFkRRIQFFfTKMSVA7YTHnMgX1AE++UWLdyCTfxhW/2vnGI1DKLHfMYGkCj1MgPxeSAqAgUD2rthm4K17ZIAKi+45zGAqBxaWR3IrDxKrcudqA1YFk/TKUA23tWeLFVAGYwaSRCSsKI3szA2P8AbKMjt/EdrF0P5QPsMFZWZKr1cHjrlJiVcAEgfXAYP5mwepi1cAHnKbw7UVb2X1VQygUMASLN98tH075mZGqkMA07O0ipXIAFYgJCFbYSVb3vKapiEjo9euVjRbQUOTiRVFJyTqkU82aGRWRm9Jv1G7zQ1EzSQorhODdryQPbFP1bGPVmo/POHEaUhCgXd1jWJQCb1MiFGQAWb6nL/ltPCgadwXP8inp84HXDydOrRkqzMbN8nEd7bSLwoBoytLUYURhdvG0A3/37YXUxjQTohlhnJXdVdPcH5vK6SRhBt4oURYB7Z5qGiLADdybrDuzOkiUiWV0aGbyyxvb1Aympi4LGaNmDbT6uv2xUsUlIU1z2+ma3j6rFq1WNVRRp4iAoA6qLwOVSSCoXBy+q/wCiq6qCKIxy+Hq4qgRd/XLp4hp5YjG2jhjRezDk4CMnYDZuru8mBFaBWZQSbsn64wgD0vbErGo6We3tWVC7vSoZ76qB1++NhEMVFRxjEfpbaoAU9gPjAERSGaLaRAVCm7X1HLnV6qJXjSaQLJyyEX9euGldgRTEW2K72KrbE2xHOExBZm3IGFe5Wuf8ZCxljuKgn4wxYonp4qqy0SKNOxAF1eAxQR7l/S0jHrxyMDsRpNvIQdu/0yZSURmQlSAOhrr1ykJ/iIOxXnMYuzqiALsQd+OfrgvNDAbVIYdj3y0ijz6rqOcBN6Am3iwb/fMYPHIpLUy7q7rf2zzblNCNh/zN0xcMQ6AE1V5BYkjk89cwRtIpCikbGrsG5yop25qyeaHTF4huc3743CB5w46E5qMG8txGAGCWR6b6j3OCfZEeP4hvlgctqGIBo9Ti0ABRgQDwcFBsMZkKBY0Is8nK9WZgC1nmh0wghjWDTMFpmDljfWumBZ2VuGI4wrYJaZV6aXY1H5rLFQrFVWwP9NEXnljUygEcFL/phgoVDtFEDgjjvmB/QxotfrdDHIulkeFpVpq/mH+2JNMwPSpOSSR0w03piIHAB4yJ2PkHn2wUuw8m9ATMzFRxu7k5YFioXgqebrrlZEVHjZRRJwrcqL7C8ZCsjyA43RxsRXUGsaOujTRpG2lTzEFBwaYfPHX74hG7AWGNgmsPZOiQmrLnmsDQU6Gjrv4ESpGG2n1bxYwRAYtURVweQD0+2APIWyeRR5w+kAeJ2bkrwD8Zqo12DoN6to+tVkmUoKuh/Q5TUejUsi8L7YAdvpeEFEyxxyte3afjgYIwuh9BBHtfXDE/xK98sQFcKOmajWBV79LUR8jLrIwHBVge1dMLIoaJ3IG4d/vircCxwcxrP//Z';
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'bf6',
+        name: 'Battlefield 6',
+        category: 'shooter',
+        console: 'Series X|S',
+        image: BF6_COVER,
+        oldPrice: 88000,
+        price: 29000,
+        saleActive: true,
+        saleEndsAt: Date.now() + 2 * 24 * 60 * 60 * 1000,
+        popular: 101,
+        hot: true,
+        inStock: true,
+        desc: 'نوێترین بەشی یاری شەڕی جیهانی Battlefield 6 بە گرافیکی سینەمایی نەوەی نوێ، نەخشەی گەورە و مۆڵتی پلەیەری ئۆنلاین. داشکاندنی کاتدار!',
+        theme: ['#0f2942', '#0ea5e9', '#f97316'],
+        tag: 'BATTLEFIELD 6'
+      },
+      {
+        id: 'fc25',
+        name: 'EA SPORTS FC 25',
+        category: 'sports',
+        console: 'Series X|S',
+        oldPrice: 88000,
+        price: 28000,
+        saleActive: true,
+        saleEndsAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+        popular: 100,
+        hot: true,
+        inStock: true,
+        desc: 'نوێترین یاری تۆپی پێ بە مۆدی Rush 5v5 و هەموو یانە و یاریزانەکان. گەرەنتی تەواوی ماوەی بەکارهێنان.',
+        theme: ['#0a3d2e', '#10b981', '#fbbf24'],
+        tag: 'FC 25'
+      },
+      {
+        id: 'bo6',
+        name: 'Call of Duty: Black Ops 6',
+        category: 'shooter',
+        console: 'Series X|S',
+        oldPrice: 92000,
+        price: 32000,
+        saleActive: true,
+        saleEndsAt: Date.now() + 2 * 24 * 60 * 60 * 1000,
+        popular: 98,
+        hot: true,
+        inStock: true,
+        desc: 'کەمپەین و مۆڵتی پلەیەر و زۆمبی نوێ بە خێراترین ئەدای سەر Xbox Series X|S و Xbox One.',
+        theme: ['#1c1917', '#ea580c', '#f59e0b'],
+        tag: 'BLACK OPS 6'
+      },
+      {
+        id: 'gta5',
+        name: 'Grand Theft Auto V',
+        category: 'action',
+        console: 'Series X|S',
+        oldPrice: 45000,
+        price: 15000,
+        popular: 97,
+        hot: true,
+        inStock: true,
+        desc: 'وەشانی نەوەی نوێ بە گرافیکی 4K و 60 FPS لەگەڵ GTA Online. هەرزانترین نرخ لە کوردستان.',
+        theme: ['#0f2942', '#06b6d4', '#f43f5e'],
+        tag: 'GTA V'
+      },
+      {
+        id: 'rdr2',
+        name: 'Red Dead Redemption 2',
+        category: 'action',
+        console: 'Xbox One',
+        oldPrice: 68000,
+        price: 18000,
+        popular: 95,
+        hot: true,
+        inStock: true,
+        desc: 'یەکێک لە جوانترین یارییەکانی مێژوو — چیرۆکی ئارسەر مۆرگان بە کوالێتی نایاب و گەرەنتی.',
+        theme: ['#450a0a', '#dc2626', '#fbbf24'],
+        tag: 'RDR 2'
+      },
+      {
+        id: 'eldenring',
+        name: 'Elden Ring',
+        category: 'action',
+        console: 'Series X|S',
+        oldPrice: 78000,
+        price: 26000,
+        popular: 92,
+        hot: false,
+        inStock: true,
+        desc: 'یاری ساڵ (Game of the Year) بە جیهانێکی کراوەی گەورە و سەرکێشییەکی بێ وێنە.',
+        theme: ['#1f1b13', '#ca8a04', '#fde047'],
+        tag: 'ELDEN RING'
+      },
+      {
+        id: 'forza5',
+        name: 'Forza Horizon 5',
+        category: 'racing',
+        console: 'PC + Xbox',
+        oldPrice: 72000,
+        price: 22000,
+        popular: 91,
+        hot: false,
+        inStock: true,
+        desc: 'باشترین یاری پێشبڕکێی ئۆتۆمبێل بە نەخشەی مەکسیک و زیاتر لە 500 ئۆتۆمبێلی ڕاستەقینە.',
+        theme: ['#1e1b4b', '#06b6d4', '#f97316'],
+        tag: 'HORIZON 5'
+      },
+      {
+        id: 'cyberpunk',
+        name: 'Cyberpunk 2077: Ultimate',
+        category: 'action',
+        console: 'Series X|S',
+        oldPrice: 82000,
+        price: 27000,
+        popular: 88,
+        hot: true,
+        inStock: true,
+        desc: 'یارییە تەواوەکە لەگەڵ فراوانکردنی Phantom Liberty بە گرافیکێکی زۆر بەرز.',
+        theme: ['#09090b', '#facc15', '#06b6d4'],
+        tag: '2077'
+      },
+      {
+        id: 'hogwarts',
+        name: 'Hogwarts Legacy',
+        category: 'action',
+        console: 'Series X|S',
+        oldPrice: 75000,
+        price: 21000,
+        popular: 86,
+        hot: false,
+        inStock: true,
+        desc: 'گەشت بۆ جیهانی هاری پۆتەر و قەڵای هۆگوارتس بە جۆرەها سەرکێشی سیحراوی.',
+        theme: ['#172554', '#d97706', '#93c5fd'],
+        tag: 'HOGWARTS'
+      },
+      {
+        id: 'mk1',
+        name: 'Mortal Kombat 1',
+        category: 'action',
+        console: 'Series X|S',
+        oldPrice: 70000,
+        price: 23000,
+        popular: 84,
+        hot: false,
+        inStock: true,
+        desc: 'باشترین یاری شەڕ بۆ یاریکردن لەگەڵ هاوڕێکانت لەسەر یەک شاشە یان ئۆنلاین.',
+        theme: ['#270b0b', '#ea580c', '#fde047'],
+        tag: 'MK 1'
+      },
+      {
+        id: 'tekken8',
+        name: 'Tekken 8',
+        category: 'action',
+        console: 'Series X|S',
+        oldPrice: 80000,
+        price: 25000,
+        popular: 83,
+        hot: false,
+        inStock: true,
+        desc: 'نەوەی نوێی تێکێن بە سیستەمی Heat و زیاتر لە 32 کاراکتەری جیاواز.',
+        theme: ['#0f172a', '#e11d48', '#38bdf8'],
+        tag: 'TEKKEN 8'
+      },
+      {
+        id: 'acmirage',
+        name: 'Assassin’s Creed Mirage',
+        category: 'action',
+        console: 'PC + Xbox',
+        oldPrice: 65000,
+        price: 19000,
+        popular: 82,
+        hot: true,
+        inStock: true,
+        desc: 'سەرکێشییەکی مێژوویی ناوازە لە بەغدای کۆن بە شێوازی کلاسیکی زنجیرەکە.',
+        theme: ['#1e293b', '#f59e0b', '#0d9488'],
+        tag: 'MIRAGE'
+      },
+      {
+        id: 'minecraft',
+        name: 'Minecraft: Xbox Edition',
+        category: 'action',
+        console: 'Xbox One',
+        oldPrice: 32000,
+        price: 10000,
+        popular: 90,
+        hot: false,
+        inStock: true,
+        desc: 'دروستکردنی جیهانی خۆت و یاریکردن لەگەڵ خێزان و هاوڕێکانت بە هەرزانترین نرخ.',
+        theme: ['#14532d', '#22c55e', '#a16207'],
+        tag: 'MINECRAFT'
+      },
+      {
+        id: 'gc10',
+        name: 'Xbox Gift Card $10 (US)',
+        category: 'giftcard',
+        console: 'PC + Xbox',
+        oldPrice: 16500,
+        price: 15000,
+        popular: 80,
+        hot: false,
+        inStock: true,
+        desc: 'کۆدی فەرمی 10 دۆلاری ئەمریکی بۆ باڵانسی ئەکاونتی ئێکس بۆکس.',
+        theme: ['#064e3b', '#10b981', '#d1fae5'],
+        tag: '$10'
+      },
+      {
+        id: 'gc25',
+        name: 'Xbox Gift Card $25 (US)',
+        category: 'giftcard',
+        console: 'PC + Xbox',
+        oldPrice: 40000,
+        price: 36500,
+        popular: 81,
+        hot: false,
+        inStock: true,
+        desc: 'کۆدی فەرمی 25 دۆلاری ئەمریکی — گەیاندنی دەستبەجێ.',
+        theme: ['#065f46', '#16a34a', '#bbf7d0'],
+        tag: '$25'
+      },
+      {
+        id: 'gc50',
+        name: 'Xbox Gift Card $50 (US)',
+        category: 'giftcard',
+        console: 'PC + Xbox',
+        oldPrice: 78000,
+        price: 72000,
+        popular: 79,
+        hot: true,
+        inStock: true,
+        desc: 'کۆدی فەرمی 50 دۆلاری ئەمریکی بە گەرەنتی ١٠٠٪.',
+        theme: ['#052e16', '#22c55e', '#fde047'],
+        tag: '$50'
+      },
+      {
+        id: 'gc100',
+        name: 'Xbox Gift Card $100 (US)',
+        category: 'giftcard',
+        console: 'PC + Xbox',
+        oldPrice: 155000,
+        price: 142000,
+        popular: 75,
+        hot: false,
+        inStock: true,
+        desc: 'کۆدی فەرمی 100 دۆلاری ئەمریکی — گونجاو بۆ کڕینی وەشانی Deluxe و Ultimate.',
+        theme: ['#022c22', '#107C10', '#fbbf24'],
+        tag: '$100'
+      }
+    ];
+
+    const GAME_PASS_PLANS = [
+      {
+        id: 'gp-core',
+        name: 'Game Pass Core',
+        badge: 'ئابووری',
+        popular: false,
+        tagline: 'بۆ یاریکردنی ئۆنلاین و زیاتر لە 25 یاری هەڵبژێردراو',
+        features: [
+          'یاریکردنی ئۆنلاین (Multiplayer)',
+          'زیاتر لە 25 یاری بەناوبانگ',
+          'داشکاندنی تایبەتی ئەندامان',
+          'گەرەنتی تەواوی ماوە'
+        ],
+        prices: {
+          1: { home: 6000, private: 9000, code: 13000, old: 15000 },
+          3: { home: 15000, private: 23000, code: 34000, old: 39000 },
+          6: { home: 27000, private: 40000, code: 58000, old: 68000 },
+          12: { home: 45000, private: 65000, code: 85000, old: 98000 }
+        }
+      },
+      {
+        id: 'gp-ultimate',
+        name: 'Game Pass Ultimate',
+        badge: 'پڕفرۆشترین',
+        popular: true,
+        tagline: 'باشترین هەڵبژاردن: کۆنسۆڵ + PC + ئۆنلاین + EA Play',
+        features: [
+          'زیاتر لە 400 یاری Xbox و PC',
+          'یارییە نوێیەکان لە یەکەم ڕۆژەوە (Day One)',
+          'بەشداری EA Play (FC, Battlefield, Need for Speed)',
+          'ئۆنلاین + داشکاندنی ئەندامان + گەرەنتی تەواو'
+        ],
+        prices: {
+          1: { home: 12000, private: 18000, code: 24000, old: 26000 },
+          3: { home: 30000, private: 45000, code: 62000, old: 72000 },
+          6: { home: 52000, private: 78000, code: 108000, old: 130000 },
+          12: { home: 85000, private: 128000, code: 175000, old: 215000 }
+        }
+      },
+      {
+        id: 'gp-standard',
+        name: 'Game Pass Standard',
+        badge: 'مامناوەند',
+        popular: false,
+        tagline: 'کتێبخانەی گەورەی یارییەکانی کۆنسۆڵ بە نرخێکی گونجاو',
+        features: [
+          'سەدان یاری بۆ Xbox Series X|S و One',
+          'یاریکردنی ئۆنلاین (Multiplayer)',
+          'گەرەنتی تەواوی ماوەی بەشداریکردن',
+          'گەیاندن لە ١٥ بۆ ٣٠ خولەک'
+        ],
+        prices: {
+          1: { home: 9000, private: 14000, code: 19000, old: 21000 },
+          3: { home: 23000, private: 34000, code: 48000, old: 56000 },
+          6: { home: 40000, private: 60000, code: 82000, old: 98000 },
+          12: { home: 65000, private: 95000, code: 132000, old: 165000 }
+        }
+      }
+    ];
+
+    const DELIVERY_TIERS = {
+      home: { label: 'ئەکاونتی هۆم (هەرزانترین)', mult: 1.0, note: 'لەسەر ئەکاونتی خۆت یاری دەکەیت — هەمیشە گەرەنتی' },
+      private: { label: 'ئەکاونتی تایبەت (بە ناوی خۆت)', mult: 1.45, note: 'چالاککردنی تایبەت بە ئیمەیڵ و پاسۆردی جیا' },
+      code: { label: 'کۆدی ڕەسمی (Redeem Code)', mult: 2.1, note: 'کۆدی ٢٥ پیتی ئۆرجیناڵ بۆ چالاککردن لە ستۆر' }
+    };
+
+    const CATEGORY_LABELS = {
+      all: 'هەمووی',
+      deals: 'داشکاندنی گەرم',
+      sports: 'وەرزشی',
+      action: 'ئاکشن و سەرکێشی',
+      shooter: 'شووتەر',
+      racing: 'پێشبڕکێ',
+      giftcard: 'گیفت کارت'
+    };
+
+    const KURDISTAN_CITIES = ['هەولێر', 'سلێمانی', 'دهۆک', 'هەڵەبجە', 'کەرکوک', 'زاخۆ', 'سۆران', 'ڕانیە', 'کۆیە', 'کەلار', 'دەربەندیخان', 'شەقڵاوە'];
+
+    const PAYMENT_METHODS = [
+      { id: 'FIB', label: 'FIB (بانکی یەکەمی عێراق)' },
+      { id: 'FastPay', label: 'FastPay (فاست پەی)' },
+      { id: 'ZainCash', label: 'ZainCash (زەین کاش)' },
+      { id: 'AsiaPay', label: 'AsiaPay / کارتی ئاسیا' },
+      { id: 'QiCard', label: 'Qi Card (کیو کارت)' },
+      { id: 'Messenger', label: 'ڕێککەوتن لە مەسنجەر / واتسئەپ' }
+    ];
+
+    const FAQ_ITEMS = [
+      {
+        q: 'جیاوازی نێوان ئەکاونتی هۆم و کۆدی ڕەسمی چییە؟',
+        a: 'کۆدی ڕەسمی ڕاستەوخۆ دەبێتە موڵکی ئەکاونتەکەت بە نرخێکی نزیک لە ستۆر. ئەکاونتی هۆم (Home Xbox) زۆر هەرزانترە و هێشتا دەتوانیت لەسەر ئەکاونتی سەرەکی خۆت یاری بکەیت و ئەچیڤمێنتەکان وەرگریت بە گەرەنتی تەواو.'
+      },
+      {
+        q: 'چەند کاتی دەوێت تا یارییەکەم پێدەگات؟',
+        a: 'دوای ئەوەی پسولەی پارەدان (FIB / FastPay / ZainCash) دەنێریت، بە زۆری لە ١٥ بۆ ٣٠ خولەک یارییەکەت ئامادە دەبێت.'
+      },
+      {
+        q: 'ئایا ئەکاونت و گەیم پاسەکان گەرەنتییان هەیە؟',
+        a: 'بەڵێ، ٧ ساڵە بەردەوام لەم بوارەدا کار دەکەین. هەموو یاری و گەیم پاسەکان بە گەرەنتی ١٠٠٪ دەفرۆشرێن و لە هەر کێشەیەکدا پاڵپشتیت دەکەین.'
+      },
+      {
+        q: 'چۆن دەتوانم پارە بدەم لە کوردستان؟',
+        a: 'دەتوانیت لە ڕێگەی FIB، FastPay، ZainCash، AsiaPay، یان Qi Card پارە بدەیت. هەموو نرخەکان بە دیناری عێراقی (د.ع) دیاریکراون.'
+      },
+      {
+        q: 'ئەگەر کێشەم هەبوو لە دابەزاندن یان چالاککردن چی بکەم؟',
+        a: 'ڕاستەوخۆ لە واتسئەپ یان مەسنجەر پەیوەندیمان پێوە بکە، هەنگاو بە هەنگاو لەگەڵتین تا یارییەکە بە تەواوی دەکەوێتە کار.'
+      }
+    ];
+
+    const DEFAULT_ORDERS = [
+      {
+        id: 'MA-1042',
+        createdAt: '2026-12-28 20:15',
+        customerName: 'کاروان عەلی (نموونە)',
+        phone: '0750 123 4567',
+        city: 'هەولێر',
+        payment: 'FIB',
+        gamertag: 'KarwanKRD',
+        notes: '',
+        status: 'completed',
+        total: 40000,
+        discount: 0,
+        items: [
+          { name: 'EA SPORTS FC 25', tierLabel: 'ئەکاونتی هۆم (هەرزانترین)', price: 28000, qty: 1 },
+          { name: 'Game Pass Ultimate (1 مانگ)', tierLabel: 'ئەکاونتی هۆم (هەرزانترین)', price: 12000, qty: 1 }
+        ]
+      },
+      {
+        id: 'MA-1043',
+        createdAt: '2026-12-29 11:30',
+        customerName: 'هێمن کەریم (نموونە)',
+        phone: '0770 987 6543',
+        city: 'سلێمانی',
+        payment: 'FastPay',
+        gamertag: '',
+        notes: 'تکایە بە زووترین کات',
+        status: 'processing',
+        total: 30000,
+        discount: 0,
+        items: [
+          { name: 'Game Pass Ultimate (3 مانگ)', tierLabel: 'ئەکاونتی هۆم (هەرزانترین)', price: 30000, qty: 1 }
+        ]
+      }
+    ];
+
+    // ---------- STATE ----------
+    let state = loadState();
+    let currentView = 'store';
+    let selectedCategory = 'all';
+    let wishlistOnly = false;
+    let heroDuration = 1;
+    let gpDuration = 1;
+    let adminTab = 'orders';
+    let checkoutStep = 'cart'; // 'cart' | 'checkout'
+    let appliedPromo = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          let prods = Array.isArray(parsed.products) && parsed.products.length ? parsed.products : structuredClone(DEFAULT_PRODUCTS);
+          if (!prods.some(p => p.id === 'bf6')) {
+            prods.unshift(structuredClone(DEFAULT_PRODUCTS[0]));
+          } else {
+            const bf = prods.find(p => p.id === 'bf6');
+            if (bf && !bf.image) bf.image = BF6_COVER;
+          }
+          prods = prods.map(p => ({
+            ...p,
+            saleActive: p.saleActive !== undefined ? p.saleActive : (p.oldPrice > p.price),
+            saleEndsAt: p.saleEndsAt !== undefined ? p.saleEndsAt : null
+          }));
+          return {
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            products: prods,
+            orders: Array.isArray(parsed.orders) ? parsed.orders : structuredClone(DEFAULT_ORDERS),
+            cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+            wishlist: Array.isArray(parsed.wishlist) ? parsed.wishlist : [],
+            users: Array.isArray(parsed.users) ? parsed.users : [],
+            currentUser: parsed.currentUser || null
+          };
+        }
+      } catch {}
+      return {
+        settings: structuredClone(DEFAULT_SETTINGS),
+        products: structuredClone(DEFAULT_PRODUCTS),
+        orders: structuredClone(DEFAULT_ORDERS),
+        cart: [],
+        wishlist: [],
+        users: [],
+        currentUser: null
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    // ---------- COVER SVG ARTWORK ----------
+    // ---------- SALE TIMER & COVER HELPERS ----------
+    function isSaleLive(p) {
+      if (!p || !p.oldPrice || p.oldPrice <= p.price) return false;
+      if (p.saleActive === false) return false;
+      if (p.saleEndsAt && Number(p.saleEndsAt) <= Date.now()) return false;
+      return true;
+    }
+
+    function effectivePrice(p) {
+      return isSaleLive(p) ? p.price : (p.oldPrice || p.price);
+    }
+
+    function formatTimeLeft(endTs) {
+      const diff = Number(endTs) - Date.now();
+      if (diff <= 0) return 'تەواوبوو';
+      const mins = Math.floor(diff / 60000);
+      const days = Math.floor(mins / 1440);
+      const hrs = Math.floor((mins % 1440) / 60);
+      const remMins = mins % 60;
+      if (days > 0) return `${days} ڕۆژ و ${hrs} کاتژمێر`;
+      if (hrs > 0) return `${hrs} کاتژمێر و ${remMins} خ`;
+      return `${Math.max(1, remMins)} خولەک`;
+    }
+
+    function saleEndsFromDuration(val, customDateVal) {
+      if (val === 'none') return { saleActive: false, saleEndsAt: null };
+      if (val === 'forever') return { saleActive: true, saleEndsAt: null };
+      if (val === 'custom') {
+        const ts = customDateVal ? new Date(customDateVal).getTime() : NaN;
+        return { saleActive: true, saleEndsAt: Number.isFinite(ts) ? ts : (Date.now() + 2 * 86400000) };
+      }
+      const days = Number(val) || 2;
+      return { saleActive: true, saleEndsAt: Date.now() + days * 24 * 60 * 60 * 1000 };
+    }
+
+    function makeCoverMedia(product) {
+      if (product && product.image) {
+        return `<img src="${esc(product.image)}" alt="${esc(product.name)}" class="w-full h-full object-cover" loading="lazy" />`;
+      }
+      return makeCoverSVG(product);
+    }
+
+    function makeCoverSVG(product) {
+      const [c1, c2, c3] = product.theme || ['#0f172a', '#107C10', '#fbbf24'];
+      const tag = esc(product.tag || product.name.slice(0, 10));
+      const isCard = product.category === 'giftcard';
+      return `
+        <svg viewBox="0 0 400 240" class="cover-svg" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g-${esc(product.id)}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c1}" />
+              <stop offset="100%" stop-color="#0a0d0b" />
+            </linearGradient>
+            <radialGradient id="r-${esc(product.id)}" cx="78%" cy="22%" r="65%">
+              <stop offset="0%" stop-color="${c2}" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="${c2}" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="400" height="240" fill="url(#g-${esc(product.id)})" />
+          <rect width="400" height="240" fill="url(#r-${esc(product.id)})" />
+          ${isCard ? `
+            <rect x="26" y="28" width="348" height="184" rx="18" fill="none" stroke="${c3}" stroke-opacity="0.45" stroke-width="2" />
+            <circle cx="72" cy="74" r="22" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="3" />
+            <path d="M58 63c6 5 11 12 14 19 3-7 8-14 14-19" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="3" stroke-linecap="round"/>
+            <text x="200" y="138" text-anchor="middle" fill="#ffffff" font-size="52" font-weight="800" font-family="system-ui, sans-serif">${tag}</text>
+            <text x="200" y="176" text-anchor="middle" fill="${c3}" font-size="14" font-weight="700" letter-spacing="3" font-family="system-ui, sans-serif">XBOX DIGITAL GIFT CARD</text>
+          ` : `
+            <polygon points="280,0 400,0 400,240 190,240" fill="${c2}" fill-opacity="0.16" />
+            <polygon points="0,185 400,125 400,240 0,240" fill="#000000" fill-opacity="0.35" />
+            <circle cx="320" cy="64" r="56" fill="${c3}" fill-opacity="0.16" />
+            <text x="200" y="128" text-anchor="middle" fill="#ffffff" font-size="${tag.length > 9 ? 34 : 44}" font-weight="900" letter-spacing="1.5" font-family="system-ui, sans-serif">${tag}</text>
+            <rect x="148" y="148" width="104" height="4" rx="2" fill="${c3}" />
+            <text x="200" y="182" text-anchor="middle" fill="#e5e7eb" font-size="13" font-weight="600" letter-spacing="2" font-family="system-ui, sans-serif">XBOX DIGITAL EDITION</text>
+          `}
+        </svg>
+      `;
+    }
+
+    // ---------- BRANDING SYNC ----------
+    function syncBranding() {
+      document.getElementById('headerStoreName').textContent = state.settings.storeName;
+      document.getElementById('footerStoreName').textContent = state.settings.storeName;
+      document.getElementById('adminOwnerLabel').textContent = state.settings.storeName;
+      document.getElementById('topBannerText').textContent = state.settings.bannerText;
+      document.getElementById('topPromoCode').textContent = state.settings.promoCode;
+      document.title = `${state.settings.storeName} | فرۆشگای یاری ئێکس بۆکس و گەیم پاس`;
+      const waFooter = document.getElementById('footerWhatsappLink');
+      if (waFooter) waFooter.href = `https://wa.me/${(state.settings.whatsapp || '').replace(/\D/g, '')}`;
+      const fbFooter = document.getElementById('footerFacebookLink');
+      if (fbFooter && state.settings.facebook) fbFooter.href = state.settings.facebook;
+
+      const cartQty = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cartCountBadge').textContent = cartQty;
+      const mBadge = document.getElementById('mobileCartBadge');
+      mBadge.textContent = cartQty;
+      mBadge.classList.toggle('hidden', cartQty === 0);
+
+      const wBadge = document.getElementById('wishlistCountBadge');
+      wBadge.textContent = state.wishlist.length;
+      wBadge.classList.toggle('hidden', state.wishlist.length === 0);
+
+      const authBtn = document.getElementById('authHeaderBtn');
+      const authLbl = document.getElementById('authHeaderLabel');
+      if (state.currentUser) {
+        const shortName = (state.currentUser.name || state.currentUser.email || '').split(' ')[0].slice(0, 12);
+        authLbl.textContent = shortName;
+        authBtn.classList.add('border-[#107C10]', 'xbox-soft-bg', 'text-[#16a34a]');
+      } else {
+        authLbl.textContent = 'چوونەژوورەوە';
+        authBtn.classList.remove('border-[#107C10]', 'xbox-soft-bg', 'text-[#16a34a]');
+      }
+    }
+
+    // ---------- NAVIGATION ----------
+    function navigate(view) {
+      currentView = view;
+      ['store', 'gamepass', 'giftcards', 'orders', 'admin'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = `nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer flex items-center gap-1.5 ${
+          active ? 'xbox-soft-bg text-[#16a34a] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]'
+        }`;
+      });
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        const active = btn.dataset.mnav === view;
+        btn.className = `mnav-btn flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 cursor-pointer ${
+          active ? 'text-[#16a34a] font-bold' : 'text-[var(--muted-foreground)]'
+        }`;
+      });
+
+      if (view === 'gamepass') renderGamePass();
+      if (view === 'giftcards') renderGiftCards();
+      if (view === 'orders') renderOrders();
+      if (view === 'admin') renderAdmin();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- HERO GAME PASS PICKER ----------
+    function selectHeroDuration(dur) {
+      heroDuration = dur;
+      const ult = GAME_PASS_PLANS.find(p => p.id === 'gp-ultimate');
+      document.getElementById('heroGpuPrice').textContent = fmtIQD(ult.prices[dur].home);
+      document.getElementById('heroGpuOld').textContent = fmtIQD(ult.prices[dur].old);
+      document.querySelectorAll('.hero-dur-btn').forEach(btn => {
+        const active = Number(btn.dataset.dur) === dur;
+        btn.className = `hero-dur-btn py-2 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+          active ? 'xbox-chip-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'
+        }`;
+      });
+    }
+
+    function buyHeroGpu() {
+      const ult = GAME_PASS_PLANS.find(p => p.id === 'gp-ultimate');
+      addToCart({
+        key: `gp-ultimate-${heroDuration}-home`,
+        productId: 'gp-ultimate',
+        name: `Game Pass Ultimate (${heroDuration} مانگ)`,
+        tierKey: 'home',
+        tierLabel: DELIVERY_TIERS.home.label,
+        price: ult.prices[heroDuration].home
+      });
+    }
+
+    // ---------- CATEGORY CHIPS & CATALOG ----------
+    function renderCategoryChips() {
+      const container = document.getElementById('categoryChips');
+      container.innerHTML = Object.entries(CATEGORY_LABELS).map(([key, label]) => {
+        const active = selectedCategory === key && !wishlistOnly;
+        return `<button type="button" onclick="setCategory('${key}')"
+          class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition shrink-0 cursor-pointer ${
+            active ? 'xbox-chip-active' : 'border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[#107C10]'
+          }">${esc(label)}</button>`;
+      }).join('');
+    }
+
+    function setCategory(cat) {
+      wishlistOnly = false;
+      selectedCategory = cat;
+      document.getElementById('wishlistActiveBar').classList.add('hidden');
+      renderCategoryChips();
+      renderCatalog();
+    }
+
+    function toggleWishlistView() {
+      if (currentView !== 'store') navigate('store');
+      wishlistOnly = !wishlistOnly;
+      document.getElementById('wishlistActiveBar').classList.toggle('hidden', !wishlistOnly);
+      renderCategoryChips();
+      renderCatalog();
+    }
+
+    function resetFilters() {
+      wishlistOnly = false;
+      selectedCategory = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('consoleFilter').value = 'all';
+      document.getElementById('sortFilter').value = 'popular';
+      document.getElementById('wishlistActiveBar').classList.add('hidden');
+      renderCategoryChips();
+      renderCatalog();
+    }
+
+    function toggleWishlist(id, ev) {
+      if (ev) ev.stopPropagation();
+      const idx = state.wishlist.indexOf(id);
+      if (idx >= 0) {
+        state.wishlist.splice(idx, 1);
+        showToast('لە لیستی دڵخوازەکان لابرا');
+      } else {
+        state.wishlist.push(id);
+        showToast('زیادکرا بۆ دڵخوازەکان');
+      }
+      saveState();
+      syncBranding();
+      renderCatalog();
+      if (currentView === 'giftcards') renderGiftCards();
+    }
+
+    function productCardHTML(p) {
+      const liveSale = isSaleLive(p);
+      const curPrice = effectivePrice(p);
+      const pct = liveSale ? discountPct(p.oldPrice, p.price) : 0;
+      const wished = state.wishlist.includes(p.id);
+      const out = !p.inStock;
+      const timerLabel = liveSale && p.saleEndsAt ? formatTimeLeft(p.saleEndsAt) : '';
+      return `
+        <article onclick="openProductModal('${esc(p.id)}')" class="card-lift group rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col cursor-pointer">
+          <div class="relative aspect-[16/10] w-full overflow-hidden bg-[var(--background)]">
+            ${makeCoverMedia(p)}
+            <div class="absolute top-2.5 right-2.5 flex flex-wrap gap-1.5">
+              ${pct > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-bold tabular-nums">-%${pct}</span>` : ''}
+              ${p.hot && liveSale ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-black text-xs font-bold">ئۆفەری گەرم</span>` : ''}
+              ${out ? `<span class="px-2 py-0.5 rounded-lg bg-black/80 text-white text-xs font-bold">نەماوە</span>` : ''}
+            </div>
+            <button type="button" onclick="toggleWishlist('${esc(p.id)}', event)" aria-label="دڵخواز"
+              class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 flex items-center justify-center text-white cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${wished ? '#f43f5e' : 'none'}" stroke="${wished ? '#f43f5e' : 'currentColor'}" stroke-width="2">
+                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>
+              </svg>
+            </button>
+            <div class="absolute bottom-2 inset-x-2 flex items-center justify-between gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-black/70 text-white text-xs font-medium" dir="ltr">${esc(p.console)}</span>
+              ${timerLabel ? `<span class="px-2 py-0.5 rounded-md bg-rose-600/95 text-white text-xs font-bold tabular-nums">⏱ ${esc(timerLabel)}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="p-3.5 flex-1 flex flex-col gap-2.5">
+            <div>
+              <h3 class="font-bold text-sm leading-snug line-clamp-2" dir="ltr">${esc(p.name)}</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-1 line-clamp-2">${esc(p.desc)}</p>
+            </div>
+            <div class="mt-auto pt-2 border-t border-[var(--border)] flex items-end justify-between gap-2">
+              <div>
+                ${liveSale
+                  ? `<div class="text-xs text-[var(--muted-foreground)] line-through tabular-nums">${fmtIQD(p.oldPrice)}</div>`
+                  : `<div class="text-xs text-[var(--muted-foreground)]">نرخی ئاسایی</div>`}
+                <div class="text-base font-extrabold ${liveSale ? 'text-[#16a34a]' : 'text-[var(--foreground)]'} tabular-nums">${fmtIQD(curPrice)}</div>
+              </div>
+              <button type="button" ${out ? 'disabled' : ''} onclick="quickAddProduct('${esc(p.id)}', event)"
+                class="px-3 py-2 rounded-xl text-xs font-semibold transition shrink-0 ${
+                  out ? 'bg-[var(--border)] text-[var(--muted-foreground)] cursor-not-allowed' : 'xbox-btn cursor-pointer'
+                }">
+                ${out ? 'تەواوبووە' : '+ سەبەتە'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const con = document.getElementById('consoleFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      let list = state.products.filter(p => {
+        if (wishlistOnly && !state.wishlist.includes(p.id)) return false;
+        if (!wishlistOnly && selectedCategory !== 'all') {
+          if (selectedCategory === 'deals') {
+            if (!isSaleLive(p)) return false;
+          } else if (p.category !== selectedCategory) return false;
+        }
+        if (con !== 'all' && p.console !== con) return false;
+        if (q) {
+          const hay = `${p.name} ${p.desc} ${CATEGORY_LABELS[p.category] || ''} ${p.console}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'price-asc') return effectivePrice(a) - effectivePrice(b);
+        if (sort === 'price-desc') return effectivePrice(b) - effectivePrice(a);
+        if (sort === 'discount') {
+          const da = isSaleLive(a) ? discountPct(a.oldPrice, a.price) : 0;
+          const db = isSaleLive(b) ? discountPct(b.oldPrice, b.price) : 0;
+          return db - da;
+        }
+        return (b.popular || 0) - (a.popular || 0);
+      });
+
+      const grid = document.getElementById('gamesGrid');
+      const empty = document.getElementById('emptyCatalog');
+      grid.innerHTML = list.map(productCardHTML).join('');
+      empty.classList.toggle('hidden', list.length > 0);
+      document.getElementById('catalogCountText').textContent = `${list.length} بەرهەم دۆزرایەوە (هەموو نرخەکان بە د.ع)`;
+      const hasFilter = q || con !== 'all' || selectedCategory !== 'all' || wishlistOnly;
+      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasFilter);
+    }
+
+    function renderGiftCards() {
+      const cards = state.products.filter(p => p.category === 'giftcard');
+      document.getElementById('giftCardsGrid').innerHTML = cards.map(productCardHTML).join('');
+    }
+
+    function quickAddProduct(id, ev) {
+      if (ev) ev.stopPropagation();
+      const p = state.products.find(x => x.id === id);
+      if (!p || !p.inStock) return;
+      const tierKey = p.category === 'giftcard' ? 'code' : 'home';
+      const tierLabel = p.category === 'giftcard' ? 'کۆدی ڕەسمی (US)' : DELIVERY_TIERS.home.label;
+      addToCart({
+        key: `${p.id}-${tierKey}`,
+        productId: p.id,
+        name: p.name,
+        tierKey,
+        tierLabel,
+        price: effectivePrice(p)
+      });
+    }
+
+    // ---------- PRODUCT MODAL ----------
+    let modalTier = 'home';
+    let modalProductId = null;
+
+    function openProductModal(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      modalProductId = id;
+      modalTier = p.category === 'giftcard' ? 'code' : 'home';
+      renderProductModalContent();
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').classList.add('hidden');
+    }
+
+    function tierPrice(product, tierKey) {
+      const base = effectivePrice(product);
+      if (product.category === 'giftcard') return base;
+      const raw = base * DELIVERY_TIERS[tierKey].mult;
+      return Math.round(raw / 500) * 500;
+    }
+
+    function setModalTier(t) {
+      modalTier = t;
+      renderProductModalContent();
+    }
+
+    function renderProductModalContent() {
+      const p = state.products.find(x => x.id === modalProductId);
+      if (!p) return;
+      const activePrice = tierPrice(p, modalTier);
+      const liveSale = isSaleLive(p);
+      const pct = liveSale ? discountPct(p.oldPrice, activePrice) : 0;
+      const timerLabel = liveSale && p.saleEndsAt ? formatTimeLeft(p.saleEndsAt) : '';
+      const isCard = p.category === 'giftcard';
+
+      document.getElementById('productModalContent').innerHTML = `
+        <div class="relative aspect-[16/9] w-full overflow-hidden bg-[var(--background)]">
+          ${makeCoverMedia(p)}
+          <div class="absolute bottom-3 right-3 flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-semibold" dir="ltr">${esc(p.console)}</span>
+            ${pct > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold tabular-nums">-%${pct}</span>` : ''}
+            ${timerLabel ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500 text-black text-xs font-bold tabular-nums">⏱ داشکاندن: ${esc(timerLabel)} ماوە</span>` : ''}
+          </div>
+        </div>
+        <div class="p-5 space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold" dir="ltr">${esc(p.name)}</h2>
+            <p class="text-sm text-[var(--muted-foreground)] mt-1.5 leading-relaxed">${esc(p.desc)}</p>
+          </div>
+
+          ${isCard ? `
+            <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs space-y-1">
+              <div class="font-bold">جۆری گەیاندن: کۆدی ڕەسمی (Digital Redeem Code)</div>
+              <div class="text-[var(--muted-foreground)]">کۆدەکە ڕاستەوخۆ بۆ واتسئەپ یان مەسنجەرت دەنێردرێت.</div>
+            </div>
+          ` : `
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">جۆری کڕین هەڵبژێرە:</div>
+              <div class="space-y-2">
+                ${Object.entries(DELIVERY_TIERS).map(([k, info]) => {
+                  const pr = tierPrice(p, k);
+                  const active = modalTier === k;
+                  return `
+                    <button type="button" onclick="setModalTier('${k}')"
+                      class="w-full p-3 rounded-xl border text-start flex items-center justify-between gap-2 transition cursor-pointer ${
+                        active ? 'border-[#107C10] xbox-soft-bg' : 'border-[var(--border)] bg-[var(--background)] hover:border-[#107C10]/60'
+                      }">
+                      <div class="min-w-0">
+                        <div class="font-bold text-xs">${esc(info.label)}</div>
+                        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(info.note)}</div>
+                      </div>
+                      <div class="font-extrabold text-sm tabular-nums shrink-0 ${active ? 'text-[#16a34a]' : ''}">${fmtIQD(pr)}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `}
+
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
+            <span>✓ گەیاندن: ١٥–٣٠ خولەک</span>
+            <span>✓ گەرەنتی تەواو</span>
+            <span>✓ پاڵپشتی کوردی</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">نرخی کۆتایی</div>
+              <div class="text-2xl font-extrabold text-[#16a34a] tabular-nums">${fmtIQD(activePrice)}</div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" ${!p.inStock ? 'disabled' : ''} onclick="addFromModal(false)"
+                class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-sm font-semibold cursor-pointer">
+                زیادکردن بۆ سەبەتە
+              </button>
+              <button type="button" ${!p.inStock ? 'disabled' : ''} onclick="addFromModal(true)"
+                class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">
+                کڕینی خێرا
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addFromModal(openCheckoutNow) {
+      const p = state.products.find(x => x.id === modalProductId);
+      if (!p || !p.inStock) return;
+      const tierLabel = p.category === 'giftcard' ? 'کۆدی ڕەسمی (US)' : DELIVERY_TIERS[modalTier].label;
+      addToCart({
+        key: `${p.id}-${modalTier}`,
+        productId: p.id,
+        name: p.name,
+        tierKey: modalTier,
+        tierLabel,
+        price: tierPrice(p, modalTier)
+      });
+      closeProductModal();
+      if (openCheckoutNow) {
+        checkoutStep = 'checkout';
+        openCart();
+      }
+    }
+
+    // ---------- GAME PASS PAGE ----------
+    function setGpDuration(dur) {
+      gpDuration = dur;
+      renderGamePass();
+    }
+
+    function renderGamePass() {
+      document.querySelectorAll('.gp-dur-btn').forEach(btn => {
+        const active = Number(btn.dataset.dur) === gpDuration;
+        btn.className = `gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+          active ? 'xbox-btn' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+        }`;
+      });
+
+      const grid = document.getElementById('gamePassPlansGrid');
+      grid.innerHTML = GAME_PASS_PLANS.map(plan => {
+        const pr = plan.prices[gpDuration];
+        const pct = discountPct(pr.old, pr.home);
+        return `
+          <div class="rounded-2xl border ${plan.popular ? 'border-[#107C10] ring-1 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[var(--card)] p-5 flex flex-col gap-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-xl font-extrabold" dir="ltr">${esc(plan.name)}</h2>
+                <p class="text-xs text-[var(--muted-foreground)] mt-1">${esc(plan.tagline)}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${plan.popular ? 'xbox-btn' : 'xbox-soft-bg text-[#16a34a]'}">${esc(plan.badge)}</span>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs text-[var(--muted-foreground)]">ماوە: <strong class="text-[var(--foreground)]">${gpDuration} مانگ</strong> ${pct > 0 ? `• داشکاندنی %${pct}` : ''}</div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                  <span>ئەکاونتی هۆم</span>
+                  <div class="flex items-center gap-2">
+                    <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(pr.home)}</strong>
+                    <button type="button" onclick="addGp('${plan.id}', 'home')" class="xbox-btn px-2.5 py-1 rounded-lg font-semibold cursor-pointer">کڕین</button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                  <span>ئەکاونتی تایبەت</span>
+                  <div class="flex items-center gap-2">
+                    <strong class="text-sm tabular-nums">${fmtIQD(pr.private)}</strong>
+                    <button type="button" onclick="addGp('${plan.id}', 'private')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-semibold cursor-pointer">کڕین</button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                  <span>کۆدی ڕەسمی</span>
+                  <div class="flex items-center gap-2">
+                    <strong class="text-sm tabular-nums">${fmtIQD(pr.code)}</strong>
+                    <button type="button" onclick="addGp('${plan.id}', 'code')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-semibold cursor-pointer">کڕین</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ul class="space-y-2 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] mt-auto">
+              ${plan.features.map(f => `<li class="flex items-start gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${esc(f)}</span></li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addGp(planId, tierKey) {
+      const plan = GAME_PASS_PLANS.find(p => p.id === planId);
+      if (!plan) return;
+      addToCart({
+        key: `${plan.id}-${gpDuration}-${tierKey}`,
+        productId: plan.id,
+        name: `${plan.name} (${gpDuration} مانگ)`,
+        tierKey,
+        tierLabel: DELIVERY_TIERS[tierKey].label,
+        price: plan.prices[gpDuration][tierKey]
+      });
+    }
+
+    // ---------- CART & CHECKOUT ----------
+    function addToCart(item) {
+      const existing = state.cart.find(c => c.key === item.key);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ ...item, qty: 1 });
+      saveState();
+      syncBranding();
+      showToast(`${item.name} زیادکرا بۆ سەبەتە`);
+    }
+
+    function updateCartQty(key, delta) {
+      const idx = state.cart.findIndex(c => c.key === key);
+      if (idx < 0) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveState();
+      syncBranding();
+      renderCartDrawer();
+    }
+
+    function openCart() {
+      document.getElementById('cartDrawer').classList.remove('hidden');
+      renderCartDrawer();
+    }
+
+    function closeCart() {
+      document.getElementById('cartDrawer').classList.add('hidden');
+      checkoutStep = 'cart';
+    }
+
+    function cartTotals() {
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const discount = appliedPromo ? Math.round((subtotal * 0.05) / 250) * 250 : 0;
+      return { subtotal, discount, total: Math.max(0, subtotal - discount) };
+    }
+
+    function applyPromoCode() {
+      const input = document.getElementById('promoInput');
+      const code = (input?.value || '').trim().toUpperCase();
+      if (!code) return;
+      if (code === state.settings.promoCode.toUpperCase()) {
+        appliedPromo = true;
+        showToast('کۆدی داشکاندن چالاک کرا (5%)');
+      } else {
+        appliedPromo = false;
+        showToast('کۆدی داشکاندن هەڵەیە');
+      }
+      renderCartDrawer();
+    }
+
+    function renderCartDrawer() {
+      const title = document.getElementById('cartDrawerTitle');
+      const sub = document.getElementById('cartDrawerSubtitle');
+      const body = document.getElementById('cartDrawerBody');
+      const footer = document.getElementById('cartDrawerFooter');
+
+      if (state.cart.length === 0) {
+        title.textContent = 'سەبەتەی کڕین';
+        sub.textContent = 'سەبەتەکەت بەتاڵە';
+        body.innerHTML = `
+          <div class="text-center py-14 space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl xbox-soft-bg flex items-center justify-center text-[#16a34a]">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+            </div>
+            <div class="font-bold">هیچ یارییەک لە سەبەتەدا نییە</div>
+            <p class="text-xs text-[var(--muted-foreground)]">یاری یان پاکێجی گەیم پاس هەڵبژێرە بۆ کڕین.</p>
+          </div>`;
+        footer.innerHTML = `<button type="button" onclick="closeCart()" class="w-full xbox-btn py-2.5 rounded-xl text-sm font-semibold cursor-pointer">بینینی یارییەکان</button>`;
+        return;
+      }
+
+      const totals = cartTotals();
+
+      if (checkoutStep === 'cart') {
+        title.textContent = `سەبەتەی کڕین (${state.cart.reduce((s, i) => s + i.qty, 0)})`;
+        sub.textContent = 'پێش داواکردن، نرخ و جۆری بەرهەم بپشکنە';
+        body.innerHTML = `
+          <div class="space-y-3">
+            ${state.cart.map(item => `
+              <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm" dir="ltr">${esc(item.name)}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(item.tierLabel)}</div>
+                  </div>
+                  <button type="button" onclick="updateCartQty('${esc(item.key)}', -999)" class="text-xs text-rose-500 hover:underline shrink-0 cursor-pointer">لابردن</button>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+                    <button type="button" onclick="updateCartQty('${esc(item.key)}', -1)" class="w-8 h-8 font-bold hover:bg-[var(--background)] cursor-pointer">-</button>
+                    <span class="w-8 text-center text-xs font-bold tabular-nums">${item.qty}</span>
+                    <button type="button" onclick="updateCartQty('${esc(item.key)}', 1)" class="w-8 h-8 font-bold hover:bg-[var(--background)] cursor-pointer">+</button>
+                  </div>
+                  <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(item.price * item.qty)}</strong>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2">
+            <div class="text-xs font-semibold">کۆدی داشکاندنت هەیە؟ (نموونە: ${esc(state.settings.promoCode)})</div>
+            <div class="flex gap-2">
+              <input id="promoInput" value="${appliedPromo ? esc(state.settings.promoCode) : ''}" placeholder="کۆدی داشکاندن"
+                class="flex-1 h-9 px-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs uppercase" dir="ltr" />
+              <button type="button" onclick="applyPromoCode()" class="px-3.5 h-9 rounded-lg border border-[var(--border)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">جێبەجێکردن</button>
+            </div>
+          </div>
+        `;
+        footer.innerHTML = `
+          <div class="space-y-1.5 text-sm">
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+              <span>کۆی سەرەتایی</span><span class="tabular-nums">${fmtIQD(totals.subtotal)}</span>
+            </div>
+            ${totals.discount > 0 ? `<div class="flex justify-between text-xs text-[#16a34a]"><span>داشکاندن (5%)</span><span class="tabular-nums">-${fmtIQD(totals.discount)}</span></div>` : ''}
+            <div class="flex justify-between font-extrabold text-base pt-1 border-t border-[var(--border)]">
+              <span>کۆی گشتی</span><span class="text-[#16a34a] tabular-nums">${fmtIQD(totals.total)}</span>
+            </div>
+          </div>
+          <button type="button" onclick="checkoutStep='checkout'; renderCartDrawer();" class="w-full xbox-btn py-3 rounded-xl text-sm font-bold cursor-pointer">
+            تەواوکردنی داواکاری
+          </button>
+        `;
+      } else {
+        title.textContent = 'تۆمارکردنی داواکاری';
+        sub.textContent = 'زانیارییەکانت بنووسە بۆ ناردن بە واتسئەپ یان مەسنجەر';
+        const u = state.currentUser;
+        body.innerHTML = `
+          ${u ? `
+            <div class="p-3 rounded-xl xbox-soft-bg text-xs flex items-center justify-between gap-2">
+              <span>بە ئەکاونتی <strong>${esc(u.name)}</strong> داواکاری دەکەیت</span>
+              <span class="text-[#16a34a] font-bold">${u.provider === 'google' ? 'Google' : 'Email'}</span>
+            </div>
+          ` : `
+            <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs flex items-center justify-between gap-2">
+              <span class="text-[var(--muted-foreground)]">ئەکاونتت هەیە؟ زووتر زانیارییەکانت پڕ دەبنەوە.</span>
+              <button type="button" onclick="openAuthModal('signin')" class="text-[#16a34a] font-bold hover:underline shrink-0 cursor-pointer">چوونەژوورەوە</button>
+            </div>
+          `}
+          <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-3">
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold">ناوی سیانی *</span>
+              <input id="ckName" required value="${esc(u?.name || '')}" placeholder="نموونە: ئەحمەد محەمەد"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold">ژمارەی مۆبایل / واتسئەپ *</span>
+              <input id="ckPhone" type="tel" required value="${esc(u?.phone || '')}" placeholder="0750 XXX XXXX" dir="ltr"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-end tabular-nums" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold">شار لە کوردستان *</span>
+              <select id="ckCity" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm">
+                ${KURDISTAN_CITIES.map(c => `<option value="${esc(c)}" ${u?.city === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+              </select>
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold">شێوازی پارەدان *</span>
+              <select id="ckPayment" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm">
+                ${PAYMENT_METHODS.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('')}
+              </select>
+            </label>
+            <div class="p-3 rounded-xl xbox-soft-bg text-xs text-[var(--foreground)] leading-relaxed">
+              <strong>زانیاری پارەدان:</strong> ${esc(state.settings.paymentInfo)}
+            </div>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold">Gamertag / ئیمەیڵی Xbox (ئارەزوومەندانە)</span>
+              <input id="ckGamertag" value="${esc(u?.gamertag || '')}" placeholder="نموونە: AzadKRD99" dir="ltr"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-end" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold">تێبینی زیادە</span>
+              <textarea id="ckNotes" rows="2" placeholder="هەر داواکاری یان پرسیارێکت هەیە..."
+                class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm"></textarea>
+            </label>
+          </form>
+        `;
+        footer.innerHTML = `
+          <div class="flex justify-between font-extrabold text-base">
+            <span>کۆی پارەی داواکراو</span><span class="text-[#16a34a] tabular-nums">${fmtIQD(totals.total)}</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="checkoutStep='cart'; renderCartDrawer();" class="px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--card)] text-sm font-semibold cursor-pointer">گەڕانەوە</button>
+            <button type="submit" form="checkoutForm" class="flex-1 xbox-btn py-3 rounded-xl text-sm font-bold cursor-pointer">ناردن و تۆمارکردنی داواکاری</button>
+          </div>
+        `;
+      }
+    }
+
+    function buildOrderSummaryText(order) {
+      const itemsText = order.items.map((it, idx) => `${idx + 1}. ${it.name} (${it.tierLabel}) ×${it.qty} = ${fmtIQD(it.price * it.qty)}`).join('\n');
+      return `سڵاو ${state.settings.storeName} 👋\nداواکاری نوێ: ${order.id}\n\nناو: ${order.customerName}\nژمارە: ${order.phone}\nشار: ${order.city}\nپارەدان: ${order.payment}${order.gamertag ? `\nGamertag: ${order.gamertag}` : ''}\n\nبەرهەمەکان:\n${itemsText}\n\nکۆی گشتی: ${fmtIQD(order.total)}${order.notes ? `\nتێبینی: ${order.notes}` : ''}`;
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const totals = cartTotals();
+      const orderNum = 1044 + state.orders.length;
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const order = {
+        id: `MA-${orderNum}`,
+        createdAt: dateStr,
+        userEmail: state.currentUser ? state.currentUser.email : '',
+        customerName: document.getElementById('ckName').value.trim(),
+        phone: document.getElementById('ckPhone').value.trim(),
+        city: document.getElementById('ckCity').value,
+        payment: document.getElementById('ckPayment').value,
+        gamertag: document.getElementById('ckGamertag').value.trim(),
+        notes: document.getElementById('ckNotes').value.trim(),
+        status: 'received',
+        total: totals.total,
+        discount: totals.discount,
+        items: state.cart.map(i => ({ name: i.name, tierLabel: i.tierLabel, price: i.price, qty: i.qty }))
+      };
+
+      if (state.currentUser) {
+        state.currentUser.phone = order.phone;
+        state.currentUser.city = order.city;
+        state.currentUser.gamertag = order.gamertag;
+        const uIdx = state.users.findIndex(x => x.email === state.currentUser.email);
+        if (uIdx >= 0) {
+          state.users[uIdx].phone = order.phone;
+          state.users[uIdx].city = order.city;
+          state.users[uIdx].gamertag = order.gamertag;
+        }
+      }
+
+      state.orders.unshift(order);
+      state.cart = [];
+      appliedPromo = false;
+      checkoutStep = 'cart';
+      saveState();
+      syncBranding();
+      closeCart();
+      showReceipt(order);
+    }
+
+    function showReceipt(order) {
+      const msg = buildOrderSummaryText(order);
+      const waPhone = (state.settings.whatsapp || '').replace(/\D/g, '');
+      const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+      document.getElementById('receiptContent').innerHTML = `
+        <div class="text-center space-y-2">
+          <div class="w-12 h-12 mx-auto rounded-full xbox-btn flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h2 class="text-xl font-extrabold">داواکارییەکەت تۆمارکرا!</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">کۆدی داواکاری: <strong class="text-[var(--foreground)] text-sm" dir="ltr">${esc(order.id)}</strong></p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs space-y-1.5 whitespace-pre-line leading-relaxed" id="receiptSummaryBox">${esc(msg)}</div>
+
+        <div class="space-y-2">
+          <a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer"
+            class="w-full py-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+            ناردن ڕاستەوخۆ بۆ واتسئەپ
+          </a>
+          <button type="button" onclick="copyOrderById('${esc(order.id)}', 'پەیامی داواکاری کۆپیکرا — بینێرە بۆ مەسنجەر!')"
+            class="w-full py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold text-sm cursor-pointer">
+            کۆپیکردن بۆ مەسنجەری فەیسبووک
+          </button>
+          <a href="${esc(state.settings.facebook || 'https://www.facebook.com/share/1CFqJwNGrY/')}" target="_blank" rel="noopener noreferrer"
+            class="w-full py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+            کردنەوەی پەیجی فەیسبووک
+          </a>
+          <button type="button" onclick="closeReceipt(); navigate('orders');"
+            class="w-full py-2 text-xs font-semibold text-[#16a34a] hover:underline cursor-pointer">
+            بینینی لە بەشی داواکارییەکانم
+          </button>
+        </div>
+      `;
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function copyOrderById(id, okMsg) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      copyText(buildOrderSummaryText(o), okMsg || 'وردەکاری داواکاری کۆپیکرا');
+    }
+
+    function closeReceipt() {
+      document.getElementById('receiptModal').classList.add('hidden');
+    }
+
+    // ---------- ORDER TRACKER ----------
+    const STATUS_META = {
+      received: { label: 'وەرگیراوە', cls: 'bg-amber-500/15 text-amber-600' },
+      processing: { label: 'لە جێبەجێکردن', cls: 'bg-sky-500/15 text-sky-600' },
+      completed: { label: 'تەواوبوو و نێردرا', cls: 'bg-emerald-500/15 text-emerald-600' }
+    };
+
+    function renderOrders() {
+      const q = (document.getElementById('orderSearchInput').value || '').trim().toLowerCase();
+      const filtered = state.orders.filter(o => !q || o.id.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q) || o.phone.includes(q));
+      const list = document.getElementById('ordersList');
+      document.getElementById('emptyOrders').classList.toggle('hidden', filtered.length > 0);
+      list.innerHTML = filtered.map(o => {
+        const meta = STATUS_META[o.status] || STATUS_META.received;
+        const stepIdx = o.status === 'completed' ? 3 : o.status === 'processing' ? 2 : 1;
+        return `
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <strong class="text-base tabular-nums" dir="ltr">${esc(o.id)}</strong>
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${meta.cls}">${meta.label}</span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]" dir="ltr">${esc(o.createdAt)}</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="p-2 rounded-lg text-center font-semibold ${stepIdx >= 1 ? 'xbox-soft-bg text-[#16a34a]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">1. وەرگیراوە</div>
+              <div class="p-2 rounded-lg text-center font-semibold ${stepIdx >= 2 ? 'xbox-soft-bg text-[#16a34a]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">2. ئامادەکردن</div>
+              <div class="p-2 rounded-lg text-center font-semibold ${stepIdx >= 3 ? 'xbox-soft-bg text-[#16a34a]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">3. نێردرا</div>
+            </div>
+
+            <div class="space-y-1 text-xs border-t border-[var(--border)] pt-2.5">
+              ${o.items.map(it => `<div class="flex justify-between gap-2"><span dir="ltr">${esc(it.name)} <span class="text-[var(--muted-foreground)]" dir="rtl">— ${esc(it.tierLabel)} (×${it.qty})</span></span><strong class="tabular-nums shrink-0">${fmtIQD(it.price * it.qty)}</strong></div>`).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs">
+              <span class="text-[var(--muted-foreground)]">${esc(o.city)} • ${esc(o.payment)} • کۆی گشتی: <strong class="text-[var(--foreground)] text-sm tabular-nums">${fmtIQD(o.total)}</strong></span>
+              <button type="button" onclick="copyOrderById('${esc(o.id)}', 'وردەکاری داواکاری کۆپیکرا')" class="text-[#16a34a] font-semibold hover:underline cursor-pointer">کۆپیکردنی پسولە</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---------- SELLER ADMIN PANEL ----------
+    function setAdminTab(tab) {
+      adminTab = tab;
+      ['orders', 'products', 'settings'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        const active = btn.dataset.admintab === tab;
+        btn.className = `admin-tab-btn px-4 py-2 rounded-xl border text-sm font-semibold cursor-pointer ${
+          active ? 'xbox-chip-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'
+        }`;
+      });
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      const revenue = state.orders.reduce((s, o) => s + (o.total || 0), 0);
+      const pending = state.orders.filter(o => o.status !== 'completed').length;
+      const activeProds = state.products.filter(p => p.inStock).length;
+      document.getElementById('adminStats').innerHTML = `
+        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+          <div class="text-xs text-[var(--muted-foreground)]">کۆی داهات (داواکارییەکان)</div>
+          <div class="text-xl font-extrabold text-[#16a34a] mt-1 tabular-nums">${fmtIQD(revenue)}</div>
+        </div>
+        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+          <div class="text-xs text-[var(--muted-foreground)]">کۆی داواکارییەکان</div>
+          <div class="text-xl font-extrabold mt-1 tabular-nums">${state.orders.length}</div>
+        </div>
+        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+          <div class="text-xs text-[var(--muted-foreground)]">داواکاری چاوەڕوان</div>
+          <div class="text-xl font-extrabold text-amber-500 mt-1 tabular-nums">${pending}</div>
+        </div>
+        <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+          <div class="text-xs text-[var(--muted-foreground)]">یارییە بەردەستەکان</div>
+          <div class="text-xl font-extrabold mt-1 tabular-nums">${activeProds} / ${state.products.length}</div>
+        </div>
+      `;
+
+      // Admin Orders
+      const oWrap = document.getElementById('admin-tab-orders');
+      if (state.orders.length === 0) {
+        oWrap.innerHTML = `<div class="p-8 text-center rounded-2xl border border-[var(--border)] bg-[var(--card)] text-sm text-[var(--muted-foreground)]">هیچ داواکارییەک نییە.</div>`;
+      } else {
+        oWrap.innerHTML = state.orders.map(o => `
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <strong class="tabular-nums" dir="ltr">${esc(o.id)}</strong>
+                <span class="font-semibold text-sm">${esc(o.customerName)}</span>
+                <span class="text-xs text-[var(--muted-foreground)]" dir="ltr">${esc(o.phone)}</span>
+                <span class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs">${esc(o.city)} • ${esc(o.payment)}</span>
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)]">
+                ${o.items.map(i => `${esc(i.name)} ×${i.qty}`).join('، ')}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <strong class="text-sm text-[#16a34a] tabular-nums ml-2">${fmtIQD(o.total)}</strong>
+              <select onchange="updateOrderStatus('${esc(o.id)}', this.value)" class="h-9 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold">
+                <option value="received" ${o.status === 'received' ? 'selected' : ''}>وەرگیراوە</option>
+                <option value="processing" ${o.status === 'processing' ? 'selected' : ''}>لە جێبەجێکردن</option>
+                <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>تەواوبوو</option>
+              </select>
+              <button type="button" onclick="deleteOrder('${esc(o.id)}')" class="h-9 px-2.5 rounded-lg border border-[var(--border)] hover:border-rose-500 text-rose-500 text-xs font-semibold cursor-pointer">سڕینەوە</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Admin Products Table
+      document.getElementById('adminProductsBody').innerHTML = state.products.map(p => {
+        const live = isSaleLive(p);
+        const expired = p.saleActive !== false && p.saleEndsAt && Number(p.saleEndsAt) <= Date.now();
+        const badge = live
+          ? (p.saleEndsAt ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-600 text-xs font-bold tabular-nums">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}</span>`
+                          : `<span class="inline-block px-2 py-0.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold">داشکاندنی بەردەوام</span>`)
+          : expired
+            ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold">تەواوبوو → نرخی ئاسایی</span>`
+            : `<span class="inline-block px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] text-xs font-semibold">نرخی ئاسایی</span>`;
+        return `
+        <tr class="hover:bg-[var(--background)]/40 align-middle">
+          <td class="p-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-16 h-10 rounded-lg overflow-hidden border border-[var(--border)] shrink-0 bg-[var(--background)]">
+                ${makeCoverMedia(p)}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm truncate" dir="ltr">${esc(p.name)}</div>
+                <div class="text-xs text-[var(--muted-foreground)]" dir="ltr">${esc(p.console)} • ${esc(CATEGORY_LABELS[p.category] || p.category)}</div>
+              </div>
+            </div>
+          </td>
+          <td class="p-3">
+            <input type="number" step="500" min="500" value="${p.oldPrice}"
+              onchange="updateProductOldPrice('${esc(p.id)}', this.value)"
+              title="نرخی ئاسایی (بەرز)"
+              class="w-24 h-8 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-semibold tabular-nums" />
+          </td>
+          <td class="p-3">
+            <input type="number" step="500" min="500" value="${p.price}"
+              onchange="updateProductPrice('${esc(p.id)}', this.value)"
+              title="نرخی داشکاندن"
+              class="w-24 h-8 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-bold text-[#16a34a] tabular-nums" />
+          </td>
+          <td class="p-3 space-y-1.5">
+            ${badge}
+            <div class="flex flex-wrap gap-1">
+              <button type="button" onclick="setQuickSale('${esc(p.id)}', 2)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">٢ ڕۆژ</button>
+              <button type="button" onclick="setQuickSale('${esc(p.id)}', 7)" class="px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">٧ ڕۆژ</button>
+              <button type="button" onclick="endProductSale('${esc(p.id)}')" class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-semibold cursor-pointer">نرخی بەرز</button>
+            </div>
+          </td>
+          <td class="p-3">
+            <button type="button" onclick="toggleProductStock('${esc(p.id)}')"
+              class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${p.inStock ? 'xbox-soft-bg text-[#16a34a]' : 'bg-rose-500/15 text-rose-500'}">
+              ${p.inStock ? 'بەردەستە' : 'نەماوە'}
+            </button>
+          </td>
+          <td class="p-3 whitespace-nowrap space-x-2 space-x-reverse">
+            <button type="button" onclick="openEditProductModal('${esc(p.id)}')" class="text-xs text-[#16a34a] font-bold hover:underline cursor-pointer">دەستکاری</button>
+            <button type="button" onclick="deleteProduct('${esc(p.id)}')" class="text-xs text-rose-500 font-semibold hover:underline cursor-pointer">سڕینەوە</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      // Admin Settings Form
+      document.getElementById('setStoreName').value = state.settings.storeName;
+      document.getElementById('setWhatsapp').value = state.settings.whatsapp;
+      document.getElementById('setFacebook').value = state.settings.facebook;
+      document.getElementById('setPromo').value = state.settings.promoCode;
+      document.getElementById('setBanner').value = state.settings.bannerText;
+      document.getElementById('setPaymentInfo').value = state.settings.paymentInfo;
+    }
+
+    function updateOrderStatus(id, status) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = status;
+      saveState();
+      renderAdmin();
+      showToast(`دۆخی داواکاری ${id} نوێکرایەوە`);
+    }
+
+    function deleteOrder(id) {
+      state.orders = state.orders.filter(x => x.id !== id);
+      saveState();
+      renderAdmin();
+      showToast('داواکاری سڕایەوە');
+    }
+
+    function updateProductPrice(id, val) {
+      const p = state.products.find(x => x.id === id);
+      const num = Math.max(500, Math.round(Number(val) || 0));
+      if (!p) return;
+      p.price = num;
+      saveState();
+      renderCatalog();
+      renderAdmin();
+      showToast(`نرخی داشکاندنی ${p.name} نوێکرایەوە بۆ ${fmtIQD(num)}`);
+    }
+
+    function updateProductOldPrice(id, val) {
+      const p = state.products.find(x => x.id === id);
+      const num = Math.max(500, Math.round(Number(val) || 0));
+      if (!p) return;
+      p.oldPrice = num;
+      saveState();
+      renderCatalog();
+      renderAdmin();
+      showToast(`نرخی ئاسایی ${p.name} نوێکرایەوە بۆ ${fmtIQD(num)}`);
+    }
+
+    function setQuickSale(id, days) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      if (p.price >= p.oldPrice) {
+        p.price = Math.max(1000, Math.round((p.oldPrice * 0.65) / 500) * 500);
+      }
+      p.saleActive = true;
+      p.saleEndsAt = Date.now() + days * 24 * 60 * 60 * 1000;
+      p.hot = true;
+      saveState();
+      renderAdmin();
+      renderCatalog();
+      showToast(`داشکاندنی ${days} ڕۆژ بۆ ${p.name} چالاک کرا!`);
+    }
+
+    function endProductSale(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      p.saleActive = false;
+      p.saleEndsAt = null;
+      p.hot = false;
+      saveState();
+      renderAdmin();
+      renderCatalog();
+      showToast(`داشکاندنی ${p.name} کۆتایی هات — گەڕایەوە سەر نرخی ئاسایی (${fmtIQD(p.oldPrice)})`);
+    }
+
+    function toggleCustomDate(wrapId, val) {
+      document.getElementById(wrapId)?.classList.toggle('hidden', val !== 'custom');
+    }
+
+    // Image Picker State (Add & Edit forms)
+    const pickedImages = { new: '', edit: '' };
+    const AUTO_THEME_PRESETS = [
+      { keys: ['battlefield', 'bf'], theme: ['#0f2942', '#0ea5e9', '#f97316'], image: BF6_COVER },
+      { keys: ['fc', 'fifa', 'pes', 'soccer', 'football'], theme: ['#0a3d2e', '#10b981', '#fbbf24'] },
+      { keys: ['call of duty', 'cod', 'black ops', 'warzone'], theme: ['#1c1917', '#ea580c', '#f59e0b'] },
+      { keys: ['gta', 'grand theft'], theme: ['#0f2942', '#06b6d4', '#f43f5e'] },
+      { keys: ['forza', 'need for speed', 'nfs', 'race', 'horizon'], theme: ['#1e1b4b', '#06b6d4', '#f97316'] },
+      { keys: ['elden', 'souls', 'dark'], theme: ['#1f1b13', '#ca8a04', '#fde047'] },
+      { keys: ['minecraft', 'roblox'], theme: ['#14532d', '#22c55e', '#a16207'] },
+      { keys: ['gift', 'card', '$'], theme: ['#064e3b', '#10b981', '#d1fae5'] }
+    ];
+
+    function updateImagePreview(slot, name = '') {
+      const box = document.getElementById(slot === 'new' ? 'newProdImagePreview' : 'editProdImagePreview');
+      if (!box) return;
+      const src = pickedImages[slot];
+      if (src) {
+        box.innerHTML = `<img src="${esc(src)}" alt="Preview" class="w-full h-full object-cover" />`;
+      } else {
+        box.innerHTML = `<span class="text-xs text-[var(--muted-foreground)] px-2 text-center">${name ? 'کۆڤەری خۆکار ئامادەیە' : 'پێشبینینی وێنە'}</span>`;
+      }
+    }
+
+    function handleImageUpload(input, slot) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 560;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          pickedImages[slot] = canvas.toDataURL('image/jpeg', 0.78);
+          updateImagePreview(slot);
+          showToast('وێنەکە بە سەرکەوتوویی دانرا');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleImageUrlInput(slot, val) {
+      pickedImages[slot] = (val || '').trim();
+      updateImagePreview(slot);
+    }
+
+    function clearPickedImage(slot) {
+      pickedImages[slot] = '';
+      const f = document.getElementById(slot === 'new' ? 'newProdImageFile' : 'editProdImageFile');
+      const u = document.getElementById(slot === 'new' ? 'newProdImageUrl' : 'editProdImageUrl');
+      if (f) f.value = '';
+      if (u) u.value = '';
+      updateImagePreview(slot);
+    }
+
+    function autoPickCover(slot) {
+      const nameEl = document.getElementById(slot === 'new' ? 'newProdName' : 'editProdName');
+      const nm = (nameEl?.value || '').trim().toLowerCase();
+      const match = AUTO_THEME_PRESETS.find(pr => pr.keys.some(k => nm.includes(k)));
+      if (match && match.image) {
+        pickedImages[slot] = match.image;
+        updateImagePreview(slot, nm);
+        showToast('وێنەی گونجاو بە خۆکاری هەڵبژێردرا!');
+      } else {
+        pickedImages[slot] = '';
+        updateImagePreview(slot, nm || 'game');
+        showToast('ڕەنگ و کۆڤەری تایبەت بە خۆکاری ئامادەکرا (دەتوانیت وێنەش دابنێیت)');
+      }
+    }
+
+    let editingProductId = null;
+    function openEditProductModal(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      editingProductId = id;
+      pickedImages.edit = p.image || '';
+      const curMode = !p.saleActive ? 'none' : (!p.saleEndsAt ? 'forever' : 'custom');
+      const dtVal = p.saleEndsAt ? new Date(p.saleEndsAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+      document.getElementById('editProductModalContent').innerHTML = `
+        <form onsubmit="handleSaveEditProduct(event)" class="space-y-3.5 pt-1">
+          <h2 class="text-lg font-extrabold">دەستکاری یاری و داشکاندن</h2>
+          <label class="block space-y-1 text-xs">
+            <span class="font-semibold text-[var(--muted-foreground)]">ناوی یاری</span>
+            <input id="editProdName" required value="${esc(p.name)}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+          </label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold text-[var(--muted-foreground)]">نرخی ئاسایی (بەرز - د.ع)</span>
+              <input id="editProdOldPrice" type="number" min="500" step="500" required value="${p.oldPrice}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold text-[var(--muted-foreground)]">نرخی داشکاندن (د.ع)</span>
+              <input id="editProdPrice" type="number" min="500" step="500" required value="${p.price}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-bold text-[#16a34a] tabular-nums" />
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold text-[var(--muted-foreground)]">ماوەی داشکاندن</span>
+              <select id="editProdSaleDuration" onchange="toggleCustomDate('editProdCustomDateWrap', this.value)" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
+                <option value="none" ${curMode === 'none' ? 'selected' : ''}>بێ داشکاندن (نرخی ئاسایی)</option>
+                <option value="2">داشکاندن بۆ ٢ ڕۆژ</option>
+                <option value="7">داشکاندن بۆ ٧ ڕۆژ</option>
+                <option value="14">داشکاندن بۆ ١٤ ڕۆژ</option>
+                <option value="forever" ${curMode === 'forever' ? 'selected' : ''}>بەردەوام (بێ کات)</option>
+                <option value="custom" ${curMode === 'custom' ? 'selected' : ''}>بەرواری دیاریکراو</option>
+              </select>
+            </label>
+            <label id="editProdCustomDateWrap" class="${curMode === 'custom' ? '' : 'hidden'} block space-y-1 text-xs">
+              <span class="font-semibold text-[var(--muted-foreground)]">کاتی تەواوبوون</span>
+              <input id="editProdCustomDate" type="datetime-local" value="${dtVal}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+            </label>
+          </div>
+          <label class="block space-y-1 text-xs">
+            <span class="font-semibold text-[var(--muted-foreground)]">وەسف</span>
+            <textarea id="editProdDesc" rows="2" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">${esc(p.desc)}</textarea>
+          </label>
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2">
+            <div class="aspect-[16/9] rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--card)] flex items-center justify-center" id="editProdImagePreview">
+              ${makeCoverMedia(p)}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                📷 گۆڕینی وێنە
+                <input id="editProdImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'edit')" />
+              </label>
+              <button type="button" onclick="autoPickCover('edit')" class="px-3 py-1.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold cursor-pointer">✨ خۆکار</button>
+              <button type="button" onclick="clearPickedImage('edit')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-rose-500 cursor-pointer">سڕینەوە</button>
+            </div>
+            <input id="editProdImageUrl" type="url" dir="ltr" value="${p.image && !p.image.startsWith('data:') ? esc(p.image) : ''}" oninput="handleImageUrlInput('edit', this.value)"
+              placeholder="یان لینکی وێنە https://..." class="w-full h-9 px-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input id="editProdHot" type="checkbox" ${p.hot ? 'checked' : ''} class="accent-[#107C10] w-4 h-4" />
+            ئۆفەری گەرم (Hot Deal)
+          </label>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeEditProductModal()" class="px-4 py-2.5 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer">هەڵوەشاندنەوە</button>
+            <button type="submit" class="flex-1 xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">پاشەکەوتکردنی گۆڕانکاری</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('editProductModal').classList.remove('hidden');
+    }
+
+    function closeEditProductModal() {
+      document.getElementById('editProductModal').classList.add('hidden');
+    }
+
+    function handleSaveEditProduct(e) {
+      e.preventDefault();
+      const p = state.products.find(x => x.id === editingProductId);
+      if (!p) return;
+      p.name = document.getElementById('editProdName').value.trim();
+      p.oldPrice = Math.max(500, Number(document.getElementById('editProdOldPrice').value) || p.oldPrice);
+      p.price = Math.max(500, Number(document.getElementById('editProdPrice').value) || p.price);
+      p.desc = document.getElementById('editProdDesc').value.trim();
+      p.hot = document.getElementById('editProdHot').checked;
+      p.image = pickedImages.edit || '';
+      const durVal = document.getElementById('editProdSaleDuration').value;
+      const customVal = document.getElementById('editProdCustomDate')?.value;
+      const saleMeta = saleEndsFromDuration(durVal, customVal);
+      p.saleActive = saleMeta.saleActive;
+      p.saleEndsAt = saleMeta.saleEndsAt;
+      saveState();
+      closeEditProductModal();
+      renderAdmin();
+      renderCatalog();
+      showToast(`${p.name} نوێکرایەوە!`);
+    }
+
+    function toggleProductStock(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      p.inStock = !p.inStock;
+      saveState();
+      renderAdmin();
+      renderCatalog();
+    }
+
+    function deleteProduct(id) {
+      state.products = state.products.filter(x => x.id !== id);
+      saveState();
+      renderAdmin();
+      renderCatalog();
+      showToast('یارییەکە لابرا');
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('newProdName').value.trim();
+      const cat = document.getElementById('newProdCategory').value;
+      const con = document.getElementById('newProdConsole').value;
+      const oldP = Number(document.getElementById('newProdOldPrice').value) || 40000;
+      const price = Number(document.getElementById('newProdPrice').value) || 15000;
+      const desc = document.getElementById('newProdDesc').value.trim() || 'بە گەرەنتی تەواو و گەیاندنی خێرا لە کوردستان.';
+      const hot = document.getElementById('newProdHot').checked;
+      const durVal = document.getElementById('newProdSaleDuration').value;
+      const customVal = document.getElementById('newProdCustomDate')?.value;
+      const saleMeta = saleEndsFromDuration(durVal, customVal);
+      const nm = name.toLowerCase();
+      const preset = AUTO_THEME_PRESETS.find(pr => pr.keys.some(k => nm.includes(k)));
+      const palettes = [
+        ['#064e3b', '#10b981', '#fbbf24'],
+        ['#1e293b', '#06b6d4', '#f43f5e'],
+        ['#3b0764', '#f59e0b', '#38bdf8'],
+        ['#450a0a', '#ef4444', '#fbbf24']
+      ];
+      const theme = preset ? preset.theme : palettes[Math.floor(Math.random() * palettes.length)];
+      const image = pickedImages.new || (preset?.image || '');
+      state.products.unshift({
+        id: 'p-' + Date.now(),
+        name,
+        category: cat,
+        console: con,
+        image,
+        oldPrice: oldP,
+        price,
+        saleActive: saleMeta.saleActive,
+        saleEndsAt: saleMeta.saleEndsAt,
+        popular: 100,
+        hot: hot || saleMeta.saleActive,
+        inStock: true,
+        desc,
+        theme,
+        tag: name.split(' ').slice(0, 2).join(' ').toUpperCase()
+      });
+      saveState();
+      e.target.reset();
+      clearPickedImage('new');
+      toggleCustomDate('newProdCustomDateWrap', '2');
+      renderAdmin();
+      renderCatalog();
+      showToast(`${name} زیادکرا بۆ فرۆشگا!`);
+    }
+
+    function handleSaveSettings(e) {
+      e.preventDefault();
+      state.settings = {
+        storeName: document.getElementById('setStoreName').value.trim() || 'Muhamad Ahmad',
+        whatsapp: document.getElementById('setWhatsapp').value.trim(),
+        facebook: document.getElementById('setFacebook').value.trim(),
+        promoCode: (document.getElementById('setPromo').value.trim() || 'MUHAMAD7').toUpperCase(),
+        bannerText: document.getElementById('setBanner').value.trim(),
+        paymentInfo: document.getElementById('setPaymentInfo').value.trim()
+      };
+      saveState();
+      syncBranding();
+      showToast('ڕێکخستنەکانی فرۆشگا پاشەکەوتکران');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'muhamad-ahmad-xbox-store-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('فایلی پاشەکەوت داگیرا');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      syncBranding();
+      renderCategoryChips();
+      renderCatalog();
+      renderAdmin();
+      showToast('داتای بنەڕەتی گەڕێندرایەوە');
+    }
+
+    // ---------- FAQ ----------
+    function renderFaq() {
+      document.getElementById('faqList').innerHTML = FAQ_ITEMS.map((f, i) => `
+        <details class="py-3 group" ${i === 0 ? 'open' : ''}>
+          <summary class="flex items-center justify-between gap-2 font-bold text-sm cursor-pointer list-none">
+            <span>${esc(f.q)}</span>
+            <span class="text-[#16a34a] text-lg transition group-open:rotate-45">+</span>
+          </summary>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-2 leading-relaxed">${esc(f.a)}</p>
+        </details>
+      `).join('');
+    }
+
+    // ---------- AUTH & PROFILE (EMAIL + GOOGLE) ----------
+    let authMode = 'signin'; // 'signin' | 'signup' | 'google' | 'forgot'
+    let showAuthPass = false;
+
+    async function hashPassword(password, salt) {
+      const data = new TextEncoder().encode(`${salt}:${password}`);
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Minimal deterministic fallback if crypto.subtle is unavailable
+      let h = 2166136261;
+      for (const byte of data) { h ^= byte; h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16);
+    }
+
+    function openAuthOrProfile() {
+      if (state.currentUser) openProfileModal();
+      else openAuthModal('signin');
+    }
+
+    function openAuthModal(mode = 'signin') {
+      authMode = mode;
+      showAuthPass = false;
+      renderAuthModal();
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function toggleAuthPass() {
+      showAuthPass = !showAuthPass;
+      ['authPass', 'authPassConfirm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.type = showAuthPass ? 'text' : 'password';
+      });
+    }
+
+    function setAuthError(msg) {
+      const el = document.getElementById('authErrorBox');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.classList.toggle('hidden', !msg);
+    }
+
+    const GOOGLE_SVG = `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.3 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/><path fill="#34A853" d="M3.5 7.4l3.2 2.3C7.6 7.5 9.6 6 12 6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.3 14.6 2.4 12 2.4 8.3 2.4 5.1 4.4 3.5 7.4z"/><path fill="#FBBC05" d="M12 21.6c2.5 0 4.6-.8 6.1-2.3l-2.8-2.3c-.8.5-1.9.9-3.3.9-2.5 0-4.6-1.7-5.4-4l-3.3 2.5c1.6 3.1 4.9 5.2 8.7 5.2z"/><path fill="#4285F4" d="M21.2 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.2-1 2.2-2.2 2.9l2.8 2.3c1.6-1.5 3.1-3.8 3.1-7.5z"/></svg>`;
+
+    function renderAuthModal() {
+      const wrap = document.getElementById('authModalContent');
+      const titleMap = {
+        signin: 'چوونەژوورەوە بۆ ئەکاونت',
+        signup: 'دروستکردنی ئەکاونتی نوێ',
+        google: 'چوونەژوورەوە لە ڕێگای Google',
+        forgot: 'گەڕاندنەوەی وشەی نهێنی'
+      };
+
+      wrap.innerHTML = `
+        <div class="space-y-4">
+          <div class="text-center space-y-1 pt-1">
+            <h2 class="text-xl font-extrabold">${titleMap[authMode]}</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">بۆ پاشەکەوتکردنی داواکارییەکانت و کڕینی خێراتر لە <strong dir="ltr">${esc(state.settings.storeName)}</strong></p>
+            <div class="inline-block px-2.5 py-0.5 rounded-lg bg-amber-500/15 text-amber-600 text-xs font-semibold">
+              دۆخی تاقیکردنەوە (Demo) — لە فایلەکانی PWA بە Firebase چالاک دەبێت
+            </div>
+          </div>
+
+          ${(authMode === 'signin' || authMode === 'signup') ? `
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+              <button type="button" onclick="openAuthModal('signin')" class="py-2 rounded-lg text-xs font-bold transition cursor-pointer ${authMode === 'signin' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">چوونەژوورەوە</button>
+              <button type="button" onclick="openAuthModal('signup')" class="py-2 rounded-lg text-xs font-bold transition cursor-pointer ${authMode === 'signup' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">ئەکاونتی نوێ</button>
+            </div>
+
+            <button type="button" onclick="openAuthModal('google')"
+              class="w-full h-11 px-4 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] flex items-center justify-center gap-2.5 text-sm font-bold transition cursor-pointer">
+              ${GOOGLE_SVG}
+              <span>بەردەوامبوون لە ڕێگای Google</span>
+            </button>
+
+            <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+              <span class="flex-1 h-px bg-[var(--border)]"></span>
+              <span>یان لە ڕێگای ئیمەیڵ</span>
+              <span class="flex-1 h-px bg-[var(--border)]"></span>
+            </div>
+          ` : ''}
+
+          <div id="authErrorBox" class="hidden p-3 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-semibold"></div>
+
+          ${authMode === 'signin' ? `
+            <form onsubmit="handleEmailSignIn(event)" class="space-y-3">
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold">ئیمەیڵ (Email)</span>
+                <input id="authEmail" type="email" required dir="ltr" placeholder="name@gmail.com"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-end" />
+              </label>
+              <label class="block space-y-1 text-xs">
+                <div class="flex justify-between">
+                  <span class="font-semibold">وشەی نهێنی (Password)</span>
+                  <button type="button" onclick="openAuthModal('forgot')" class="text-[#16a34a] hover:underline cursor-pointer">لەبیرت چووە؟</button>
+                </div>
+                <div class="relative">
+                  <input id="authPass" type="password" required minlength="6" dir="ltr" placeholder="••••••••"
+                    class="w-full h-10 px-3 pl-14 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-end" />
+                  <button type="button" onclick="toggleAuthPass()" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">پیشاندان</button>
+                </div>
+              </label>
+              <button type="submit" class="w-full xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">چوونەژوورەوە</button>
+            </form>
+          ` : ''}
+
+          ${authMode === 'signup' ? `
+            <form onsubmit="handleEmailSignUp(event)" class="space-y-3">
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold">ناوی سیانی</span>
+                <input id="authName" required placeholder="نموونە: کاروان ئەحمەد"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold">ئیمەیڵ (Email)</span>
+                <input id="authEmail" type="email" required dir="ltr" placeholder="name@gmail.com"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-end" />
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold">وشەی نهێنی (لانیکەم ٦ پیت)</span>
+                <div class="relative">
+                  <input id="authPass" type="password" required minlength="6" dir="ltr" placeholder="••••••••"
+                    class="w-full h-10 px-3 pl-14 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-end" />
+                  <button type="button" onclick="toggleAuthPass()" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">پیشاندان</button>
+                </div>
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold">دووبارەکردنەوەی وشەی نهێنی</span>
+                <input id="authPassConfirm" type="password" required minlength="6" dir="ltr" placeholder="••••••••"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-end" />
+              </label>
+              <button type="submit" class="w-full xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">دروستکردنی ئەکاونت</button>
+            </form>
+          ` : ''}
+
+          ${authMode === 'google' ? `
+            <form onsubmit="handleGoogleDemoSignIn(event)" class="space-y-3">
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed flex items-start gap-2.5">
+                ${GOOGLE_SVG}
+                <span>لەم تاقیکردنەوەیەدا ئیمەیڵی Google ـەکەت بنووسە بۆ تاقیکردنەوەی چوونەژوورەوە. لە وەشانی کۆتایی وێبسایتەکە بە Firebase OAuth ڕاستەوخۆ پۆپئەپی فەرمی گووگڵ دەکرێتەوە.</span>
+              </div>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold">ئیمەیڵی Google</span>
+                <input id="googleEmail" type="email" required dir="ltr" placeholder="example@gmail.com"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-end" />
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold">ناوی نمایشکراو</span>
+                <input id="googleName" required placeholder="نموونە: Muhamad Ahmad"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+              </label>
+              <div class="flex gap-2">
+                <button type="button" onclick="openAuthModal('signin')" class="px-4 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold cursor-pointer">گەڕانەوە</button>
+                <button type="submit" class="flex-1 xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">چوونەژوورەوە بە Google</button>
+              </div>
+            </form>
+          ` : ''}
+
+          ${authMode === 'forgot' ? `
+            <form onsubmit="handleForgotPassword(event)" class="space-y-3">
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">ئیمەیڵی ئەکاونتەکەت بنووسە تا ڕێنمایی گەڕاندنەوەی وشەی نهێنی پیشان بدەین.</p>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold">ئیمەیڵ (Email)</span>
+                <input id="forgotEmail" type="email" required dir="ltr" placeholder="name@gmail.com"
+                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-end" />
+              </label>
+              <div class="flex gap-2">
+                <button type="button" onclick="openAuthModal('signin')" class="px-4 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold cursor-pointer">گەڕانەوە</button>
+                <button type="submit" class="flex-1 xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">ناردنی بەستەری گەڕاندنەوە</button>
+              </div>
+            </form>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function handleEmailSignUp(e) {
+      e.preventDefault();
+      const name = document.getElementById('authName').value.trim();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('authPass').value;
+      const confirm = document.getElementById('authPassConfirm').value;
+
+      if (pass !== confirm) return setAuthError('وشەی نهێنی و دووبارەکردنەوەکەی یەک ناگرنەوە!');
+      if (state.users.some(u => u.email === email)) return setAuthError('ئەم ئیمەیڵە پێشتر تۆمار کراوە! تکایە بچۆ ژوورەوە.');
+
+      const salt = Math.random().toString(36).slice(2, 10);
+      const passHash = await hashPassword(pass, salt);
+      const user = {
+        id: 'u-' + Date.now(),
+        name,
+        email,
+        provider: 'email',
+        salt,
+        passHash,
+        phone: '',
+        city: 'هەولێر',
+        gamertag: '',
+        joinedAt: new Date().toISOString().slice(0, 10)
+      };
+      state.users.push(user);
+      state.currentUser = { id: user.id, name: user.name, email: user.email, provider: 'email', phone: '', city: user.city, gamertag: '', joinedAt: user.joinedAt };
+      saveState();
+      syncBranding();
+      closeAuthModal();
+      showToast(`بەخێربێیت ${name}! ئەکاونتەکەت دروستکرا.`);
+      if (!document.getElementById('cartDrawer').classList.contains('hidden')) renderCartDrawer();
+    }
+
+    async function handleEmailSignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('authPass').value;
+      const user = state.users.find(u => u.email === email);
+      if (!user) return setAuthError('ئەکاونتێک بەم ئیمەیڵە نەدۆزرایەوە.');
+      if (user.provider === 'google') return setAuthError('ئەم ئیمەیڵە بە Google تۆمارکراوە — تکایە دوگمەی Google دابگرە.');
+      const hash = await hashPassword(pass, user.salt);
+      if (hash !== user.passHash) return setAuthError('وشەی نهێنی هەڵەیە!');
+
+      state.currentUser = { id: user.id, name: user.name, email: user.email, provider: user.provider, phone: user.phone || '', city: user.city || 'هەولێر', gamertag: user.gamertag || '', joinedAt: user.joinedAt };
+      saveState();
+      syncBranding();
+      closeAuthModal();
+      showToast(`بەخێربێیتەوە ${user.name}!`);
+      if (!document.getElementById('cartDrawer').classList.contains('hidden')) renderCartDrawer();
+    }
+
+    function handleGoogleDemoSignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('googleEmail').value.trim().toLowerCase();
+      const name = document.getElementById('googleName').value.trim();
+      let user = state.users.find(u => u.email === email);
+      if (!user) {
+        user = {
+          id: 'g-' + Date.now(),
+          name,
+          email,
+          provider: 'google',
+          phone: '',
+          city: 'هەولێر',
+          gamertag: '',
+          joinedAt: new Date().toISOString().slice(0, 10)
+        };
+        state.users.push(user);
+      }
+      state.currentUser = { id: user.id, name: user.name, email: user.email, provider: 'google', phone: user.phone || '', city: user.city || 'هەولێر', gamertag: user.gamertag || '', joinedAt: user.joinedAt };
+      saveState();
+      syncBranding();
+      closeAuthModal();
+      showToast(`چوونەژوورەوە بە Google سەرکەوتوو بوو (${user.name})`);
+      if (!document.getElementById('cartDrawer').classList.contains('hidden')) renderCartDrawer();
+    }
+
+    function handleForgotPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById('forgotEmail').value.trim().toLowerCase();
+      const found = state.users.find(u => u.email === email);
+      if (!found) return setAuthError('ئەم ئیمەیڵە لە ئەکاونتەکاندا نەدۆزرایەوە.');
+      closeAuthModal();
+      showToast('لە دۆخی ڕاستەقینە (Firebase) بەستەری گەڕاندنەوە دەنێردرێت بۆ ئیمەیڵەکەت.');
+    }
+
+    function openProfileModal() {
+      const u = state.currentUser;
+      if (!u) return openAuthModal('signin');
+      const myOrdersCount = state.orders.filter(o => o.userEmail === u.email).length;
+      const initials = (u.name || u.email).split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase();
+      document.getElementById('profileModalContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center gap-3 pt-1">
+            <div class="w-12 h-12 rounded-2xl xbox-btn flex items-center justify-center font-extrabold text-base shrink-0">${esc(initials)}</div>
+            <div class="min-w-0">
+              <div class="font-extrabold text-base truncate">${esc(u.name)}</div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate" dir="ltr">${esc(u.email)}</div>
+              <div class="text-xs text-[#16a34a] font-semibold mt-0.5">${u.provider === 'google' ? 'Google ئەکاونت' : 'ئیمەیڵ ئەکاونت'} • ${myOrdersCount} داواکاری</div>
+            </div>
+          </div>
+
+          <form onsubmit="handleSaveProfile(event)" class="space-y-3 border-t border-[var(--border)] pt-3">
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">زانیارییە پاشەکەوتکراوەکان بۆ کڕینی خێراتر</div>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold">ناو</span>
+              <input id="profName" required value="${esc(u.name)}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-semibold">ژمارەی واتسئەپ</span>
+              <input id="profPhone" value="${esc(u.phone || '')}" dir="ltr" placeholder="0750 XXX XXXX" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-end tabular-nums" />
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold">شار</span>
+                <select id="profCity" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
+                  ${KURDISTAN_CITIES.map(c => `<option value="${esc(c)}" ${u.city === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-semibold">Gamertag</span>
+                <input id="profGamertag" value="${esc(u.gamertag || '')}" dir="ltr" placeholder="AzadKRD" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-end" />
+              </label>
+            </div>
+            <button type="submit" class="w-full xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">پاشەکەوتکردنی پڕۆفایل</button>
+          </form>
+
+          <div class="flex gap-2 pt-2 border-t border-[var(--border)]">
+            <button type="button" onclick="closeProfileModal(); navigate('orders');" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold hover:border-[#107C10] cursor-pointer">داواکارییەکانم</button>
+            <button type="button" onclick="handleSignOut()" class="flex-1 py-2.5 rounded-xl border border-rose-500/40 text-rose-500 text-xs font-bold hover:bg-rose-500/10 cursor-pointer">چوونەدەرەوە</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      if (!state.currentUser) return;
+      state.currentUser.name = document.getElementById('profName').value.trim();
+      state.currentUser.phone = document.getElementById('profPhone').value.trim();
+      state.currentUser.city = document.getElementById('profCity').value;
+      state.currentUser.gamertag = document.getElementById('profGamertag').value.trim();
+      const idx = state.users.findIndex(x => x.email === state.currentUser.email);
+      if (idx >= 0) Object.assign(state.users[idx], {
+        name: state.currentUser.name,
+        phone: state.currentUser.phone,
+        city: state.currentUser.city,
+        gamertag: state.currentUser.gamertag
+      });
+      saveState();
+      syncBranding();
+      closeProfileModal();
+      showToast('پڕۆفایلەکەت نوێکرایەوە');
+    }
+
+    function handleSignOut() {
+      state.currentUser = null;
+      saveState();
+      syncBranding();
+      closeProfileModal();
+      showToast('بە سەرکەوتوویی چوویتە دەرەوە');
+    }
+
+    // ---------- INIT ----------
+    document.getElementById('promoCopyBtn').addEventListener('click', () => {
+      copyText(state.settings.promoCode, `کۆدی ${state.settings.promoCode} کۆپیکرا!`);
+    });
+
+    syncBranding();
+    selectHeroDuration(1);
+    renderCategoryChips();
+    renderCatalog();
+    renderFaq();
+    navigate('store');
+    setAdminTab('orders');
+    setInterval(() => {
+      if (currentView === 'store') renderCatalog();
+      if (currentView === 'admin' && adminTab === 'products') renderAdmin();
+    }, 30000);
+  </script>
+</body>
+</html>
