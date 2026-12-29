@@ -218,11 +218,7 @@
                 <span class="px-2.5 py-1 rounded-lg xbox-soft-bg text-xs font-bold text-[#16a34a] shrink-0" data-i18n="specialDiscount">داشکاندنی تایبەت</span>
               </div>
 
-              <div class="grid grid-cols-3 gap-2" id="heroDurationPicker">
-                <button type="button" onclick="selectHeroDuration(1)" data-dur="1" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer" data-i18n="m1">1 مانگ</button>
-                <button type="button" onclick="selectHeroDuration(3)" data-dur="3" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer" data-i18n="m3">3 مانگ</button>
-                <button type="button" onclick="selectHeroDuration(12)" data-dur="12" class="hero-dur-btn py-2 px-2 rounded-xl border border-[var(--border)] text-xs font-semibold transition cursor-pointer" data-i18n="m12">12 مانگ</button>
-              </div>
+              <div class="flex flex-wrap gap-2" id="heroDurationPicker"></div>
 
               <div class="flex items-end justify-between gap-2 pt-1">
                 <div>
@@ -356,12 +352,7 @@
             </p>
           </div>
           <!-- Duration Switch -->
-          <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1 self-start shrink-0" id="gpDurationBar">
-            <button type="button" onclick="setGpDuration(1)" data-dur="1" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" data-i18n="m1">1 مانگ</button>
-            <button type="button" onclick="setGpDuration(3)" data-dur="3" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" data-i18n="m3">3 مانگ</button>
-            <button type="button" onclick="setGpDuration(6)" data-dur="6" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" data-i18n="m6">6 مانگ</button>
-            <button type="button" onclick="setGpDuration(12)" data-dur="12" class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer" data-i18n="m12">12 مانگ</button>
-          </div>
+          <div class="flex flex-wrap sm:inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1 self-start max-w-full overflow-x-auto no-scrollbar" id="gpDurationBar"></div>
         </div>
         <!-- Tier Explanation -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-xs">
@@ -467,8 +458,15 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <label class="block space-y-1 text-xs">
               <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdNameLabel">ناوی یاری (بە ئینگلیزی)</span>
-              <input id="newProdName" required dir="ltr" placeholder="Battlefield 6 / Halo Infinite"
-                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+              <div class="flex gap-1.5">
+                <input id="newProdName" required dir="ltr" placeholder="Battlefield 6 / Halo Infinite"
+                  oninput="scheduleCoverSearch('new', this.value)"
+                  class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+                <button type="button" onclick="searchGameCovers('new', true)" title="Search official cover"
+                  class="h-10 px-3 rounded-xl xbox-soft-bg text-[#16a34a] border border-[#107C10]/30 hover:bg-[#107C10] hover:text-white text-xs font-bold shrink-0 transition cursor-pointer">
+                  🔎
+                </button>
+              </div>
             </label>
             <label class="block space-y-1 text-xs">
               <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdCatLabel">جۆر / پۆل</span>
@@ -489,18 +487,18 @@
               </select>
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdOldPriceLabel">نرخی ئاسایی (بەرز - د.ع)</span>
-              <input id="newProdOldPrice" type="number" min="1000" step="500" required value="75000"
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdOldPriceLabel">نرخی دوای تەواوبوونی داشکاندن (د.ع)</span>
+              <input id="newProdOldPrice" type="number" min="1000" step="500" required value="75000" oninput="updatePricePreview('new')"
                 class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm tabular-nums" />
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdPriceLabel">نرخی داشکاندن / ئۆفەر (د.ع)</span>
-              <input id="newProdPrice" type="number" min="1000" step="500" required value="25000"
-                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm tabular-nums" />
+              <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdPriceLabel">نرخی ئێستا / داشکاندن (د.ع)</span>
+              <input id="newProdPrice" type="number" min="1000" step="500" required value="25000" oninput="updatePricePreview('new')"
+                class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm font-bold text-[#16a34a] tabular-nums" />
             </label>
             <label class="block space-y-1 text-xs">
               <span class="text-[var(--muted-foreground)] font-medium" data-i18n="newProdDurLabel">ماوەی داشکاندن</span>
-              <select id="newProdSaleDuration" onchange="toggleCustomDate('newProdCustomDateWrap', this.value)"
+              <select id="newProdSaleDuration" onchange="toggleCustomDate('newProdCustomDateWrap', this.value); updatePricePreview('new')"
                 class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm">
                 <option value="2" data-i18n="dur2">داشکاندن بۆ ٢ ڕۆژ (Flash Sale)</option>
                 <option value="7" data-i18n="dur7">داشکاندن بۆ ٧ ڕۆژ (هەفتانە)</option>
@@ -527,35 +525,48 @@
             </label>
           </div>
 
-          <!-- Image Picker -->
-          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-            <div class="md:col-span-3 aspect-[16/10] rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] flex items-center justify-center text-xs text-[var(--muted-foreground)]" id="newProdImagePreview" data-i18n="imgPreview">
-              پێشبینینی وێنە
-            </div>
-            <div class="md:col-span-9 space-y-2">
-              <div class="flex flex-wrap gap-2">
-                <label class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
-                  <span data-i18n="pickImageBtn">📷 هەڵبژاردنی وێنە لە مۆبایل/کۆمپیوتەر</span>
-                  <input id="newProdImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'new')" />
-                </label>
-                <button type="button" onclick="autoPickCover('new')" class="px-3 py-2 rounded-xl xbox-soft-bg text-[#16a34a] text-xs font-bold hover:opacity-85 cursor-pointer" data-i18n="autoCoverBtn">
-                  ✨ هەڵبژاردنی وێنەی خۆکار بەپێی ناو
-                </button>
-                <button type="button" onclick="clearPickedImage('new')" class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold text-rose-500 cursor-pointer" data-i18n="del">
-                  سڕینەوە
-                </button>
+          <!-- Live Sale → Post-Sale Price Preview -->
+          <div id="newProdPricePreview" class="px-3.5 py-2 rounded-xl xbox-soft-bg text-xs font-semibold text-[var(--foreground)]"></div>
+
+          <!-- Image Picker + Auto Cover Search -->
+          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+              <div class="relative md:col-span-3 aspect-[16/10] rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] flex items-center justify-center text-xs text-[var(--muted-foreground)]" id="newProdImagePreview">
+                <span data-i18n="imgPreview">پێشبینینی وێنە</span>
               </div>
-              <input id="newProdImageUrl" type="url" dir="ltr" oninput="handleImageUrlInput('new', this.value)"
-                data-i18n-placeholder="imgUrlPh" placeholder="یان لینکی وێنە (URL) دابنێ: https://..."
-                class="w-full h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-xs" />
+              <div class="md:col-span-9 space-y-2">
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="searchGameCovers('new', true)" class="px-3 py-2 rounded-xl xbox-btn text-xs font-bold hover:opacity-90 cursor-pointer" data-i18n="searchCoverBtn">
+                    🔎 گەڕان بەدوای وێنەی فەرمی یاری
+                  </button>
+                  <label class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                    <span data-i18n="pickImageBtn">📷 هەڵبژاردنی وێنە لە مۆبایل/کۆمپیوتەر</span>
+                    <input id="newProdImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'new')" />
+                  </label>
+                  <button type="button" onclick="clearPickedImage('new')" class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold text-rose-500 cursor-pointer" data-i18n="del">
+                    سڕینەوە
+                  </button>
+                </div>
+                <input id="newProdImageUrl" type="url" dir="ltr" oninput="handleImageUrlInput('new', this.value)"
+                  data-i18n-placeholder="imgUrlPh" placeholder="یان لینکی وێنە (URL) دابنێ: https://..."
+                  class="w-full h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-xs" />
+                <div id="newCoverSearchStatus" class="hidden text-xs text-[var(--muted-foreground)]"></div>
+              </div>
             </div>
+            <div id="newCoverSearchResults" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 pt-1"></div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
-              <input id="newProdHot" type="checkbox" class="accent-[#107C10] w-4 h-4" />
-              <span data-i18n="hotDealCheck">وەک ئۆفەری گەرم (Hot Deal) نیشان بدرێت</span>
-            </label>
+            <div class="flex flex-wrap items-center gap-4">
+              <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <input id="newProdHot" type="checkbox" class="accent-[#107C10] w-4 h-4" />
+                <span data-i18n="hotDealCheck">وەک ئۆفەری گەرم (Hot Deal) نیشان بدرێت</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+                <input id="newProdXboxBadge" type="checkbox" checked onchange="updateImagePreview('new')" class="accent-[#107C10] w-4 h-4" />
+                <span data-i18n="xboxLogoCheck">دانانی لۆگۆی Xbox لەسەر وێنە</span>
+              </label>
+            </div>
             <button type="submit" class="xbox-btn px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer" data-i18n="addProdSubmit">+ زیادکردن بۆ فرۆشگا</button>
           </div>
         </form>
@@ -773,8 +784,30 @@
       };
       return { ...base, ...(enMap[key] || {}) };
     }
+    function getGpDurations() {
+      return Array.isArray(state.gpDurations) && state.gpDurations.length ? state.gpDurations : DEFAULT_GP_DURATIONS;
+    }
+    function getGpDurLabel(durObj) {
+      if (!durObj) return '';
+      return isEn() ? (durObj.labelEn || durObj.labelCkb || durObj.id) : (durObj.labelCkb || durObj.labelEn || durObj.id);
+    }
+    function findGpDurLabel(durId) {
+      const d = getGpDurations().find(x => String(x.id) === String(durId));
+      return d ? getGpDurLabel(d) : String(durId);
+    }
     function getGpPlans() {
-      return Array.isArray(state.gamePassPlans) && state.gamePassPlans.length ? state.gamePassPlans : GAME_PASS_PLANS;
+      const plans = Array.isArray(state.gamePassPlans) && state.gamePassPlans.length ? state.gamePassPlans : GAME_PASS_PLANS;
+      const durs = getGpDurations();
+      return plans.map(plan => {
+        const prices = { ...(plan.prices || {}) };
+        durs.forEach(d => {
+          if (!prices[d.id]) {
+            const extra = DEFAULT_EXTRA_GP_PRICES[plan.id]?.[d.id];
+            prices[d.id] = extra ? { ...extra } : { ...(prices['1'] || { home: 10000, private: 15000, code: 20000, old: 25000 }) };
+          }
+        });
+        return { ...plan, prices };
+      });
     }
 
     function discountPct(oldP, newP) {
@@ -1131,6 +1164,22 @@
       }
     ];
 
+
+    const DEFAULT_GP_DURATIONS = [
+      { id: '20d', labelCkb: '٢٠ ڕۆژ', labelEn: '20 Days', showInHero: false },
+      { id: '1', labelCkb: '1 مانگ', labelEn: '1 Month', showInHero: true },
+      { id: '2', labelCkb: '2 مانگ', labelEn: '2 Months', showInHero: false },
+      { id: '3', labelCkb: '3 مانگ', labelEn: '3 Months', showInHero: true },
+      { id: '6', labelCkb: '6 مانگ', labelEn: '6 Months', showInHero: false },
+      { id: '12', labelCkb: '12 مانگ', labelEn: '12 Months', showInHero: true }
+    ];
+
+    const DEFAULT_EXTRA_GP_PRICES = {
+      'gp-core': { '20d': { home: 4500, private: 6500, code: 9500, old: 11000 }, '2': { home: 10500, private: 16000, code: 23000, old: 27000 } },
+      'gp-ultimate': { '20d': { home: 8500, private: 13000, code: 18000, old: 20000 }, '2': { home: 21000, private: 32000, code: 44000, old: 50000 } },
+      'gp-standard': { '20d': { home: 6500, private: 9500, code: 14000, old: 16000 }, '2': { home: 16000, private: 24000, code: 34000, old: 40000 } }
+    };
+
     const DELIVERY_TIERS = {
       home: { label: 'ئەکاونتی هۆم (هەرزانترین)', mult: 1.0, note: 'لەسەر ئەکاونتی خۆت یاری دەکەیت — هەمیشە گەرەنتی' },
       private: { label: 'ئەکاونتی تایبەت (بە ناوی خۆت)', mult: 1.45, note: 'چالاککردنی تایبەت بە ئیمەیڵ و پاسۆردی جیا' },
@@ -1385,8 +1434,10 @@
         newProdNameLabel: 'ناوی یاری (بە ئینگلیزی)',
         newProdCatLabel: 'جۆر / پۆل',
         newProdConsoleLabel: 'ئامێر / کۆنسۆڵ',
-        newProdOldPriceLabel: 'نرخی ئاسایی (بەرز - د.ع)',
-        newProdPriceLabel: 'نرخی داشکاندن / ئۆفەر (د.ع)',
+        newProdOldPriceLabel: 'نرخی دوای تەواوبوونی داشکاندن (د.ع)',
+        newProdPriceLabel: 'نرخی ئێستا / داشکاندن (د.ع)',
+        searchCoverBtn: '🔎 گەڕان بەدوای وێنەی فەرمی یاری',
+        xboxLogoCheck: 'دانانی لۆگۆی Xbox لەسەر وێنە',
         newProdDurLabel: 'ماوەی داشکاندن',
         newProdEndLabel: 'کاتی تەواوبوونی داشکاندن',
         catShooter: 'شووتەر',
@@ -1529,8 +1580,10 @@
         newProdNameLabel: 'Game Name (English)',
         newProdCatLabel: 'Category',
         newProdConsoleLabel: 'Console / Platform',
-        newProdOldPriceLabel: 'Regular Price (IQD)',
-        newProdPriceLabel: 'Sale / Offer Price (IQD)',
+        newProdOldPriceLabel: 'Price After Sale Ends (IQD)',
+        newProdPriceLabel: 'Current Sale Price (IQD)',
+        searchCoverBtn: '🔎 Search Official Game Cover',
+        xboxLogoCheck: 'Show Xbox logo on cover',
         newProdDurLabel: 'Sale Duration',
         newProdEndLabel: 'Sale End Date & Time',
         catShooter: 'Shooter',
@@ -1591,8 +1644,8 @@
     let currentView = 'store';
     let selectedCategory = 'all';
     let wishlistOnly = false;
-    let heroDuration = 1;
-    let gpDuration = 1;
+    let heroDuration = '1';
+    let gpDuration = '1';
     let adminTab = 'products';
     let checkoutStep = 'cart'; // 'cart' | 'checkout'
     let appliedPromo = false;
@@ -1619,6 +1672,7 @@
             lang: parsed.lang === 'en' ? 'en' : 'ckb',
             settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
             products: prods,
+            gpDurations: Array.isArray(parsed.gpDurations) && parsed.gpDurations.length ? parsed.gpDurations : structuredClone(DEFAULT_GP_DURATIONS),
             gamePassPlans: Array.isArray(parsed.gamePassPlans) && parsed.gamePassPlans.length ? parsed.gamePassPlans : structuredClone(GAME_PASS_PLANS),
             orders: Array.isArray(parsed.orders) ? parsed.orders : structuredClone(DEFAULT_ORDERS),
             cart: Array.isArray(parsed.cart) ? parsed.cart : [],
@@ -1634,6 +1688,7 @@
         lang: 'ckb',
         settings: structuredClone(DEFAULT_SETTINGS),
         products: structuredClone(DEFAULT_PRODUCTS),
+        gpDurations: structuredClone(DEFAULT_GP_DURATIONS),
         gamePassPlans: structuredClone(GAME_PASS_PLANS),
         orders: structuredClone(DEFAULT_ORDERS),
         cart: [],
@@ -1737,11 +1792,20 @@
       return { saleActive: true, saleEndsAt: Date.now() + days * 24 * 60 * 60 * 1000 };
     }
 
-    function makeCoverMedia(product) {
+    const XBOX_ORB_SVG = `<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M6.4 7.6C8.5 9.6 10.6 12.2 12 15.1c1.4-2.9 3.5-5.5 5.6-7.5"/><path d="M7.6 17.4c1.3-2 2.8-3.8 4.4-5.2 1.6 1.4 3.1 3.2 4.4 5.2"/></svg>`;
+
+    function xboxBadgeOverlayHTML() {
+      return `<span class="pointer-events-none inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#107C10]/95 text-white text-xs font-extrabold tracking-wide shadow-sm" dir="ltr">${XBOX_ORB_SVG}<span>XBOX</span></span>`;
+    }
+
+    function makeCoverMedia(product, includeXboxBadge = true) {
+      const showBadge = includeXboxBadge && product && product.showXboxBadge !== false;
+      const badge = showBadge ? `<div class="pointer-events-none absolute top-2 start-2 z-[2] hidden cover-xbox-badge">${xboxBadgeOverlayHTML()}</div>` : '';
       if (product && product.image) {
-        return `<img src="${esc(product.image)}" alt="${esc(product.name)}" class="w-full h-full object-cover" loading="lazy" />`;
+        const fb = product.fallbackImage ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(product.fallbackImage)}';}"` : '';
+        return `<img src="${esc(product.image)}" ${fb} alt="${esc(product.name)}" class="w-full h-full object-cover" loading="lazy" />${badge}`;
       }
-      return makeCoverSVG(product);
+      return makeCoverSVG(product) + badge;
     }
 
     function makeCoverSVG(product) {
@@ -1879,27 +1943,39 @@
 
     // ---------- HERO GAME PASS PICKER ----------
     function selectHeroDuration(dur) {
-      heroDuration = dur;
-      const ult = getGpPlans().find(p => p.id === 'gp-ultimate') || GAME_PASS_PLANS[1];
-      document.getElementById('heroGpuPrice').textContent = fmtIQD(ult.prices[dur].home);
-      document.getElementById('heroGpuOld').textContent = fmtIQD(ult.prices[dur].old);
-      document.querySelectorAll('.hero-dur-btn').forEach(btn => {
-        const active = Number(btn.dataset.dur) === dur;
-        btn.className = `hero-dur-btn py-2 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
-          active ? 'xbox-chip-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'
-        }`;
-      });
+      const allDurs = getGpDurations();
+      let heroDurs = allDurs.filter(d => d.showInHero);
+      if (!heroDurs.length) heroDurs = allDurs.slice(0, 4);
+      const validIds = allDurs.map(d => String(d.id));
+      heroDuration = validIds.includes(String(dur)) ? String(dur) : String(heroDurs[0].id);
+
+      const picker = document.getElementById('heroDurationPicker');
+      if (picker) {
+        picker.innerHTML = heroDurs.map(d => {
+          const active = String(d.id) === String(heroDuration);
+          return `<button type="button" onclick="selectHeroDuration('${esc(d.id)}')" data-dur="${esc(d.id)}"
+            class="hero-dur-btn flex-1 min-w-[72px] py-2 px-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+              active ? 'xbox-chip-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'
+            }">${esc(getGpDurLabel(d))}</button>`;
+        }).join('');
+      }
+
+      const ult = getGpPlans().find(p => p.id === 'gp-ultimate') || getGpPlans()[0];
+      const pr = ult.prices[heroDuration] || Object.values(ult.prices)[0];
+      document.getElementById('heroGpuPrice').textContent = fmtIQD(pr.home);
+      document.getElementById('heroGpuOld').textContent = fmtIQD(pr.old);
     }
 
     function buyHeroGpu() {
-      const ult = getGpPlans().find(p => p.id === 'gp-ultimate') || GAME_PASS_PLANS[1];
+      const ult = getGpPlans().find(p => p.id === 'gp-ultimate') || getGpPlans()[0];
+      const pr = ult.prices[heroDuration] || Object.values(ult.prices)[0];
       addToCart({
         key: `gp-ultimate-${heroDuration}-home`,
         productId: 'gp-ultimate',
-        name: `Game Pass Ultimate (${fmtMonths(heroDuration)})`,
+        name: `Game Pass Ultimate (${findGpDurLabel(heroDuration)})`,
         tierKey: 'home',
         tierLabel: getTierMeta('home').label,
-        price: ult.prices[heroDuration].home
+        price: pr.home
       });
     }
 
@@ -1982,7 +2058,9 @@
               </svg>
             </button>
             <div class="absolute bottom-2 inset-x-2 flex items-center justify-between gap-1.5">
-              <span class="px-2 py-0.5 rounded-md bg-black/70 text-white text-xs font-medium" dir="ltr">${esc(p.console)}</span>
+              ${p.showXboxBadge !== false
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#107C10]/95 text-white text-xs font-bold shadow-sm" dir="ltr">${XBOX_ORB_SVG}<span>${esc(p.console)}</span></span>`
+                : `<span class="px-2 py-0.5 rounded-md bg-black/70 text-white text-xs font-medium" dir="ltr">${esc(p.console)}</span>`}
               ${timerLabel ? `<span class="px-2 py-0.5 rounded-md bg-rose-600/95 text-white text-xs font-bold tabular-nums">⏱ ${esc(timerLabel)}</span>` : ''}
             </div>
           </div>
@@ -2114,7 +2192,9 @@
         <div class="relative aspect-[16/9] w-full overflow-hidden bg-[var(--background)]">
           ${makeCoverMedia(p)}
           <div class="absolute bottom-3 start-3 flex flex-wrap gap-1.5">
-            <span class="px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-semibold" dir="ltr">${esc(p.console)}</span>
+            ${p.showXboxBadge !== false
+              ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#107C10]/95 text-white text-xs font-bold shadow-sm" dir="ltr">${XBOX_ORB_SVG}<span>Xbox • ${esc(p.console)}</span></span>`
+              : `<span class="px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-semibold" dir="ltr">${esc(p.console)}</span>`}
             ${pct > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold tabular-nums">-${pct}%</span>` : ''}
             ${timerLabel ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500 text-black text-xs font-bold tabular-nums">⏱ ${esc(timerLabel)}</span>` : ''}
           </div>
@@ -2202,21 +2282,29 @@
 
     // ---------- GAME PASS PAGE ----------
     function setGpDuration(dur) {
-      gpDuration = dur;
+      gpDuration = String(dur);
       renderGamePass();
     }
 
     function renderGamePass() {
-      document.querySelectorAll('.gp-dur-btn').forEach(btn => {
-        const active = Number(btn.dataset.dur) === gpDuration;
-        btn.className = `gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-          active ? 'xbox-btn' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
-        }`;
-      });
+      const durs = getGpDurations();
+      if (!durs.some(d => String(d.id) === String(gpDuration))) {
+        gpDuration = String(durs[0].id);
+      }
+      const bar = document.getElementById('gpDurationBar');
+      if (bar) {
+        bar.innerHTML = durs.map(d => {
+          const active = String(d.id) === String(gpDuration);
+          return `<button type="button" onclick="setGpDuration('${esc(d.id)}')" data-dur="${esc(d.id)}"
+            class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+              active ? 'xbox-btn' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+            }">${esc(getGpDurLabel(d))}</button>`;
+        }).join('');
+      }
 
       const grid = document.getElementById('gamePassPlansGrid');
       grid.innerHTML = getGpPlans().map(plan => {
-        const pr = plan.prices[gpDuration];
+        const pr = plan.prices[gpDuration] || { home: 0, private: 0, code: 0, old: 0 };
         const pct = discountPct(pr.old, pr.home);
         const enInfo = isEn() ? (GP_PLAN_EN[plan.id] || {}) : {};
         const badge = enInfo.badge || plan.badge;
@@ -2233,7 +2321,7 @@
             </div>
 
             <div class="space-y-2">
-              <div class="text-xs text-[var(--muted-foreground)]">${isEn() ? 'Duration:' : 'ماوە:'} <strong class="text-[var(--foreground)]">${esc(fmtMonths(gpDuration))}</strong> ${pct > 0 ? `• ${esc(t('discountLabel'))} ${pct}%` : ''}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${isEn() ? 'Duration:' : 'ماوە:'} <strong class="text-[var(--foreground)]">${esc(findGpDurLabel(gpDuration))}</strong> ${pct > 0 ? `• ${esc(t('discountLabel'))} ${pct}%` : ''}</div>
               <div class="space-y-1.5 text-xs">
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
                   <span>${isEn() ? 'Home Account' : 'ئەکاونتی هۆم'}</span>
@@ -2270,13 +2358,14 @@
     function addGp(planId, tierKey) {
       const plan = getGpPlans().find(p => p.id === planId);
       if (!plan) return;
+      const pr = plan.prices[gpDuration] || { home: 0, private: 0, code: 0 };
       addToCart({
         key: `${plan.id}-${gpDuration}-${tierKey}`,
         productId: plan.id,
-        name: `${plan.name} (${fmtMonths(gpDuration)})`,
+        name: `${plan.name} (${findGpDurLabel(gpDuration)})`,
         tierKey,
         tierLabel: getTierMeta(tierKey).label,
-        price: plan.prices[gpDuration][tierKey]
+        price: pr[tierKey]
       });
     }
 
@@ -2982,14 +3071,53 @@
       }
       wrap.classList.remove('hidden');
       const en = isEn();
+      const durs = getGpDurations();
       const plans = getGpPlans();
       wrap.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-bold">${en ? 'Game Pass Price Editor (IQD)' : 'دەستکاری نرخی پاکێجەکانی Game Pass (د.ع)'}</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Changes update the Hero card and Game Pass page immediately.' : 'گۆڕانکارییەکان یەکسەر لەسەر سەرەتای سایت و پەڕەی گەیم پاس دەردەکەون.'}</p>
+            <h3 class="text-base font-bold">${en ? 'Game Pass Durations & Price Editor (IQD)' : 'دەستکاری ماوەکان و نرخی Game Pass (د.ع)'}</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Add any duration (like 20 Days, 2 Months, 45 Days), rename labels, or edit prices immediately.' : 'هەر ماوەیەکت دەوێت زیادی بکە (وەک ٢٠ ڕۆژ، ٢ مانگ، ٤٥ ڕۆژ)، ناوی بگۆڕە، یان نرخەکان بە دڵی خۆت ڕێکبخە.'}</p>
           </div>
         </div>
+
+        <!-- Add New Custom Duration -->
+        <form onsubmit="handleAddGpDuration(event)" class="p-3.5 rounded-xl border border-[#107C10]/30 xbox-soft-bg grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <label class="block space-y-1 text-xs sm:col-span-4">
+            <span class="font-bold text-[var(--foreground)]">${en ? 'Duration Name (Kurdish)' : 'ناوی ماوە (کوردی)'}</span>
+            <input id="newGpDurCkb" required placeholder="نموونە: ١٠ ڕۆژ / ٤٥ ڕۆژ / ٢ مانگ"
+              class="w-full h-9 px-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+          </label>
+          <label class="block space-y-1 text-xs sm:col-span-4">
+            <span class="font-bold text-[var(--foreground)]">${en ? 'Duration Name (English)' : 'ناوی ماوە (ئینگلیزی)'}</span>
+            <input id="newGpDurEn" dir="ltr" placeholder="e.g. 10 Days / 45 Days"
+              class="w-full h-9 px-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+          </label>
+          <label class="flex items-center gap-2 text-xs font-semibold sm:col-span-2 h-9 cursor-pointer">
+            <input id="newGpDurHero" type="checkbox" checked class="accent-[#107C10] w-4 h-4" />
+            <span>${en ? 'Show in Hero' : 'سەرەتا'}</span>
+          </label>
+          <button type="submit" class="sm:col-span-2 h-9 px-3 rounded-lg xbox-btn text-xs font-bold cursor-pointer">
+            ${en ? '+ Add' : '+ زیادکردن'}
+          </button>
+        </form>
+
+        <!-- Active Durations Strip (Rename / Hero Toggle / Delete) -->
+        <div class="flex flex-wrap gap-2">
+          ${durs.map(d => `
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs">
+              <span class="font-bold">${esc(d.labelCkb)}</span>
+              <span class="text-[var(--muted-foreground)]" dir="ltr">(${esc(d.labelEn)})</span>
+              <button type="button" onclick="toggleGpDurHero('${esc(d.id)}')" title="${en ? 'Show on Home Hero' : 'پیشاندان لە سەرەتای سایت'}"
+                class="px-1.5 py-0.5 rounded ${d.showInHero ? 'xbox-soft-bg text-[#16a34a] font-bold' : 'text-[var(--muted-foreground)]'} cursor-pointer">★</button>
+              <button type="button" onclick="renameGpDuration('${esc(d.id)}')" title="${en ? 'Rename' : 'گۆڕینی ناو'}"
+                class="text-[#16a34a] hover:underline font-semibold cursor-pointer">✎</button>
+              ${durs.length > 1 ? `<button type="button" onclick="deleteGpDuration('${esc(d.id)}')" title="${en ? 'Delete duration' : 'سڕینەوەی ماوە'}"
+                class="text-rose-500 hover:underline font-bold cursor-pointer">✕</button>` : ''}
+            </div>
+          `).join('')}
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           ${plans.map(plan => `
             <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5">
@@ -3002,17 +3130,19 @@
                       <th class="py-1 text-start">${en ? 'Home' : 'هۆم'}</th>
                       <th class="py-1 text-start">${en ? 'Priv' : 'تایبەت'}</th>
                       <th class="py-1 text-start">${en ? 'Code' : 'کۆد'}</th>
+                      <th class="py-1 text-start">${en ? 'Old' : 'بەرز'}</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-[var(--border)]">
-                    ${[1, 3, 6, 12].map(dur => {
-                      const pr = plan.prices[dur];
+                    ${durs.map(d => {
+                      const pr = plan.prices[d.id] || { home: 0, private: 0, code: 0, old: 0 };
                       return `
                         <tr>
-                          <td class="py-1.5 font-bold whitespace-nowrap">${dur}m</td>
-                          <td class="py-1.5 pe-1"><input type="number" step="500" min="1000" value="${pr.home}" onchange="updateGpPrice('${plan.id}', ${dur}, 'home', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold text-[#16a34a] tabular-nums" /></td>
-                          <td class="py-1.5 pe-1"><input type="number" step="500" min="1000" value="${pr.private}" onchange="updateGpPrice('${plan.id}', ${dur}, 'private', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs tabular-nums" /></td>
-                          <td class="py-1.5"><input type="number" step="500" min="1000" value="${pr.code}" onchange="updateGpPrice('${plan.id}', ${dur}, 'code', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs tabular-nums" /></td>
+                          <td class="py-1.5 pe-1 font-bold whitespace-nowrap">${esc(getGpDurLabel(d))}</td>
+                          <td class="py-1.5 pe-1"><input type="number" step="500" min="500" value="${pr.home}" onchange="updateGpPrice('${plan.id}', '${esc(d.id)}', 'home', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold text-[#16a34a] tabular-nums" /></td>
+                          <td class="py-1.5 pe-1"><input type="number" step="500" min="500" value="${pr.private}" onchange="updateGpPrice('${plan.id}', '${esc(d.id)}', 'private', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs tabular-nums" /></td>
+                          <td class="py-1.5 pe-1"><input type="number" step="500" min="500" value="${pr.code}" onchange="updateGpPrice('${plan.id}', '${esc(d.id)}', 'code', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs tabular-nums" /></td>
+                          <td class="py-1.5"><input type="number" step="500" min="500" value="${pr.old || pr.code}" onchange="updateGpPrice('${plan.id}', '${esc(d.id)}', 'old', this.value)" class="w-16 h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] tabular-nums" /></td>
                         </tr>
                       `;
                     }).join('')}
@@ -3025,18 +3155,88 @@
       `;
     }
 
+    function handleAddGpDuration(e) {
+      e.preventDefault();
+      if (!hasPerm('editPrices')) return;
+      const ckb = document.getElementById('newGpDurCkb').value.trim();
+      const enLbl = document.getElementById('newGpDurEn').value.trim() || ckb;
+      const showInHero = document.getElementById('newGpDurHero').checked;
+      if (!ckb) return;
+      const id = 'd-' + Date.now().toString(36);
+      state.gpDurations = structuredClone(getGpDurations());
+      state.gpDurations.push({ id, labelCkb: ckb, labelEn: enLbl, showInHero });
+      state.gamePassPlans = structuredClone(getGpPlans());
+      state.gamePassPlans.forEach(plan => {
+        const base = plan.prices['1'] || { home: 10000, private: 15000, code: 20000, old: 25000 };
+        plan.prices[id] = { ...base };
+      });
+      logAdminAction(isEn() ? `Added Game Pass duration: ${enLbl}` : `ماوەی نوێی گەیم پاس زیادکرا: ${ckb}`);
+      saveState();
+      selectHeroDuration(id);
+      renderGamePass();
+      renderAdminGamePassEditor();
+      showToast(isEn() ? `Added "${enLbl}" to Game Pass!` : `ماوەی «${ckb}» زیادکرا بۆ گەیم پاس!`);
+    }
+
+    function renameGpDuration(durId) {
+      if (!hasPerm('editPrices')) return;
+      state.gpDurations = structuredClone(getGpDurations());
+      const d = state.gpDurations.find(x => String(x.id) === String(durId));
+      if (!d) return;
+      const newCkb = window.prompt(isEn() ? 'Kurdish label:' : 'ناوی کوردی (بۆ نموونە: ٢٠ ڕۆژ):', d.labelCkb);
+      if (newCkb === null || !newCkb.trim()) return;
+      const newEn = window.prompt(isEn() ? 'English label:' : 'ناوی ئینگلیزی (بۆ نموونە: 20 Days):', d.labelEn);
+      d.labelCkb = newCkb.trim();
+      if (newEn !== null && newEn.trim()) d.labelEn = newEn.trim();
+      logAdminAction(`Renamed GP duration → ${d.labelEn}`);
+      saveState();
+      selectHeroDuration(heroDuration);
+      renderGamePass();
+      renderAdminGamePassEditor();
+    }
+
+    function toggleGpDurHero(durId) {
+      if (!hasPerm('editPrices')) return;
+      state.gpDurations = structuredClone(getGpDurations());
+      const d = state.gpDurations.find(x => String(x.id) === String(durId));
+      if (!d) return;
+      d.showInHero = !d.showInHero;
+      saveState();
+      selectHeroDuration(heroDuration);
+      renderAdminGamePassEditor();
+    }
+
+    function deleteGpDuration(durId) {
+      if (!hasPerm('editPrices')) return;
+      const cur = getGpDurations();
+      if (cur.length <= 1) return;
+      const target = cur.find(x => String(x.id) === String(durId));
+      state.gpDurations = structuredClone(cur.filter(x => String(x.id) !== String(durId)));
+      state.gamePassPlans = structuredClone(getGpPlans());
+      state.gamePassPlans.forEach(p => { delete p.prices[durId]; });
+      if (String(heroDuration) === String(durId)) heroDuration = state.gpDurations[0].id;
+      if (String(gpDuration) === String(durId)) gpDuration = state.gpDurations[0].id;
+      if (target) logAdminAction(`Deleted GP duration: ${target.labelEn}`);
+      saveState();
+      selectHeroDuration(heroDuration);
+      renderGamePass();
+      renderAdminGamePassEditor();
+      showToast(isEn() ? 'Duration deleted' : 'ماوەکە سڕایەوە');
+    }
+
     function updateGpPrice(planId, dur, tier, val) {
       if (!hasPerm('editPrices')) return;
       state.gamePassPlans = structuredClone(getGpPlans());
       const plan = state.gamePassPlans.find(p => p.id === planId);
-      const num = Math.max(1000, Math.round(Number(val) || 0));
-      if (!plan || !plan.prices[dur]) return;
+      const num = Math.max(500, Math.round(Number(val) || 0));
+      if (!plan) return;
+      if (!plan.prices[dur]) plan.prices[dur] = { home: num, private: num, code: num, old: num };
       plan.prices[dur][tier] = num;
-      logAdminAction(`${plan.name} ${dur}m (${tier}) → ${fmtIQD(num)}`);
+      logAdminAction(`${plan.name} ${findGpDurLabel(dur)} (${tier}) → ${fmtIQD(num)}`);
       saveState();
       selectHeroDuration(heroDuration);
       renderGamePass();
-      showToast(isEn() ? `Updated ${plan.name} (${dur}m ${tier}) to ${fmtIQD(num)}` : `نرخی ${plan.name} (${dur} مانگ) نوێکرایەوە بۆ ${fmtIQD(num)}`);
+      showToast(isEn() ? `Updated ${plan.name} (${findGpDurLabel(dur)} ${tier}) to ${fmtIQD(num)}` : `نرخی ${plan.name} (${findGpDurLabel(dur)}) نوێکرایەوە بۆ ${fmtIQD(num)}`);
     }
 
     function renderAdminTeamTab() {
@@ -3334,6 +3534,11 @@
     }
 
     const pickedImages = { new: '', edit: '' };
+    const pickedFallbacks = { new: '', edit: '' };
+    const pickedManual = { new: false, edit: false };
+    const coverSearchTimers = { new: null, edit: null };
+    const coverSearchSeq = { new: 0, edit: 0 };
+
     const AUTO_THEME_PRESETS = [
       { keys: ['battlefield', 'bf'], theme: ['#0f2942', '#0ea5e9', '#f97316'], image: BF6_COVER },
       { keys: ['fc', 'fifa', 'pes', 'soccer', 'football'], theme: ['#0a3d2e', '#10b981', '#fbbf24'] },
@@ -3345,20 +3550,155 @@
       { keys: ['gift', 'card', '$'], theme: ['#064e3b', '#10b981', '#d1fae5'] }
     ];
 
+    function updatePricePreview(slot) {
+      const box = document.getElementById(slot === 'new' ? 'newProdPricePreview' : 'editProdPricePreview');
+      if (!box) return;
+      const oldP = Number(document.getElementById(slot === 'new' ? 'newProdOldPrice' : 'editProdOldPrice')?.value) || 0;
+      const curP = Number(document.getElementById(slot === 'new' ? 'newProdPrice' : 'editProdPrice')?.value) || 0;
+      const dur = document.getElementById(slot === 'new' ? 'newProdSaleDuration' : 'editProdSaleDuration')?.value || '2';
+      const en = isEn();
+      if (dur === 'none' || curP >= oldP) {
+        const sell = dur === 'none' ? oldP : curP;
+        box.innerHTML = en
+          ? `Regular selling price: <strong class="text-[#16a34a] tabular-nums">${fmtIQD(sell)}</strong> (no discount badge)`
+          : `نرخی فرۆشتن: <strong class="text-[#16a34a] tabular-nums">${fmtIQD(sell)}</strong> (بێ داشکاندن)`;
+      } else {
+        const pct = discountPct(oldP, curP);
+        box.innerHTML = en
+          ? `During sale: <strong class="text-[#16a34a] tabular-nums">${fmtIQD(curP)}</strong> (-${pct}%) → After sale ends: <strong class="tabular-nums">${fmtIQD(oldP)}</strong>`
+          : `لە کاتی داشکاندن: <strong class="text-[#16a34a] tabular-nums">${fmtIQD(curP)}</strong> (-${pct}%) ← دوای تەواوبوونی داشکاندن دەبێتە: <strong class="tabular-nums">${fmtIQD(oldP)}</strong>`;
+      }
+    }
+
     function updateImagePreview(slot, name = '') {
       const box = document.getElementById(slot === 'new' ? 'newProdImagePreview' : 'editProdImagePreview');
       if (!box) return;
       const src = pickedImages[slot];
+      const showBadgeEl = document.getElementById(slot === 'new' ? 'newProdXboxBadge' : 'editProdXboxBadge');
+      const showBadge = showBadgeEl ? showBadgeEl.checked : true;
+      const badgeHTML = showBadge
+        ? `<span class="pointer-events-none absolute bottom-1.5 start-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#107C10]/95 text-white text-xs font-extrabold shadow" dir="ltr">${XBOX_ORB_SVG}<span>XBOX</span></span>`
+        : '';
       if (src) {
-        box.innerHTML = `<img src="${esc(src)}" alt="Preview" class="w-full h-full object-cover" />`;
+        const fb = pickedFallbacks[slot] ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(pickedFallbacks[slot])}';}"` : '';
+        box.innerHTML = `<img src="${esc(src)}" ${fb} alt="Preview" class="w-full h-full object-cover" />${badgeHTML}`;
       } else {
-        box.innerHTML = `<span class="text-xs text-[var(--muted-foreground)] px-2 text-center">${name ? (isEn() ? 'Auto cover ready' : 'کۆڤەری خۆکار ئامادەیە') : (isEn() ? 'Image preview' : 'پێشبینینی وێنە')}</span>`;
+        box.innerHTML = `<span class="text-xs text-[var(--muted-foreground)] px-2 text-center">${name ? (isEn() ? 'Auto cover ready' : 'کۆڤەری خۆکار ئامادەیە') : (isEn() ? 'Image preview' : 'پێشبینینی وێنە')}</span>${badgeHTML}`;
       }
+    }
+
+    function scheduleCoverSearch(slot, query) {
+      clearTimeout(coverSearchTimers[slot]);
+      const q = (query || '').trim();
+      if (q.length < 3 || pickedManual[slot]) return;
+      coverSearchTimers[slot] = setTimeout(() => {
+        searchGameCovers(slot, false);
+      }, 650);
+    }
+
+    function upgradeSteamCoverUrl(item) {
+      const steamId = item.steamAppID;
+      const thumb = item.thumb || '';
+      if (steamId) {
+        return {
+          hd: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${steamId}/header.jpg`,
+          fallback: thumb
+        };
+      }
+      if (thumb.includes('steamstatic.com') && thumb.includes('capsule_231x87')) {
+        return {
+          hd: thumb.replace(/capsule_231x87[^?]*/, 'header.jpg'),
+          fallback: thumb
+        };
+      }
+      return { hd: thumb, fallback: '' };
+    }
+
+    let lastCoverHits = { new: [], edit: [] };
+
+    async function searchGameCovers(slot, force = false) {
+      const nameEl = document.getElementById(slot === 'new' ? 'newProdName' : 'editProdName');
+      const statusEl = document.getElementById(slot === 'new' ? 'newCoverSearchStatus' : 'editCoverSearchStatus');
+      const resultsEl = document.getElementById(slot === 'new' ? 'newCoverSearchResults' : 'editCoverSearchResults');
+      const q = (nameEl?.value || '').trim();
+      const en = isEn();
+      if (q.length < 2) {
+        if (force) showToast(en ? 'Type a game name first' : 'سەرەتا ناوی یارییەکە بنووسە');
+        return;
+      }
+      const seq = ++coverSearchSeq[slot];
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = en ? `Searching official covers for "${q}"...` : `گەڕان بەدوای وێنەی فەرمی بۆ «${q}»...`;
+      }
+      try {
+        const url = `https://www.cheapshark.com/api/1.0/games?limit=8&title=${encodeURIComponent(q)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (seq !== coverSearchSeq[slot]) return;
+        const hits = (Array.isArray(data) ? data : []).filter(x => x && x.thumb).slice(0, 6).map(item => {
+          const urls = upgradeSteamCoverUrl(item);
+          return { title: item.external || q, hd: urls.hd, fallback: urls.fallback };
+        });
+        lastCoverHits[slot] = hits;
+        if (!hits.length) {
+          if (statusEl) statusEl.textContent = en ? 'No official cover found — upload an image or paste a URL.' : 'وێنەی فەرمی نەدۆزرایەوە — دەتوانیت وێنە باربکەیت یان لینک دابنێیت.';
+          if (resultsEl) { resultsEl.innerHTML = ''; resultsEl.classList.add('hidden'); }
+          return;
+        }
+        // Auto-select first official cover if user hasn't manually uploaded one (or pressed search button)
+        if (force || !pickedManual[slot]) {
+          selectSearchedCover(slot, 0, false);
+        }
+        if (statusEl) {
+          statusEl.textContent = en
+            ? `Found ${hits.length} official covers — first match selected! Tap any cover to switch:`
+            : `${hits.length} وێنەی فەرمی دۆزرایەوە و یەکەمیان دانرا! کلیک لە هەر کامیان بکە بۆ گۆڕین:`;
+        }
+        if (resultsEl) {
+          resultsEl.classList.remove('hidden');
+          resultsEl.innerHTML = hits.map((h, i) => `
+            <button type="button" onclick="selectSearchedCover('${slot}', ${i}, true)"
+              class="group relative aspect-[16/9] rounded-lg overflow-hidden border-2 ${pickedImages[slot] === h.hd ? 'border-[#107C10]' : 'border-[var(--border)]'} hover:border-[#107C10] bg-[var(--card)] cursor-pointer text-start">
+              <img src="${esc(h.hd)}" ${h.fallback ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(h.fallback)}';}"` : ''} alt="${esc(h.title)}" class="w-full h-full object-cover" loading="lazy" />
+              <span class="absolute bottom-0 inset-x-0 px-1 py-0.5 bg-black/70 text-white text-[10px] truncate" dir="ltr">${esc(h.title)}</span>
+            </button>
+          `).join('');
+        }
+      } catch {
+        if (seq !== coverSearchSeq[slot]) return;
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = en ? 'Cover search unavailable right now — please upload an image or paste a URL.' : 'ئێستا سێرچی وێنە بەردەست نییە — تکایە وێنە باربکە یان لینک دابنێ.';
+        }
+      }
+    }
+
+    function selectSearchedCover(slot, idx, notify = true) {
+      const h = lastCoverHits[slot]?.[idx];
+      if (!h) return;
+      pickedImages[slot] = h.hd;
+      pickedFallbacks[slot] = h.fallback || '';
+      const urlInput = document.getElementById(slot === 'new' ? 'newProdImageUrl' : 'editProdImageUrl');
+      if (urlInput) urlInput.value = h.hd;
+      updateImagePreview(slot, h.title);
+      // Update highlight borders on thumbnails
+      const resultsEl = document.getElementById(slot === 'new' ? 'newCoverSearchResults' : 'editCoverSearchResults');
+      if (resultsEl) {
+        resultsEl.querySelectorAll('button').forEach((btn, i) => {
+          btn.classList.toggle('border-[#107C10]', i === idx);
+          btn.classList.toggle('border-[var(--border)]', i !== idx);
+        });
+      }
+      if (notify) showToast(isEn() ? `Selected cover: ${h.title}` : `وێنەی «${h.title}» دانرا`);
     }
 
     function handleImageUpload(input, slot) {
       const file = input.files?.[0];
       if (!file) return;
+      pickedManual[slot] = true;
+      pickedFallbacks[slot] = '';
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
@@ -3380,32 +3720,29 @@
     }
 
     function handleImageUrlInput(slot, val) {
+      pickedManual[slot] = Boolean((val || '').trim());
       pickedImages[slot] = (val || '').trim();
+      pickedFallbacks[slot] = '';
       updateImagePreview(slot);
     }
 
     function clearPickedImage(slot) {
       pickedImages[slot] = '';
+      pickedFallbacks[slot] = '';
+      pickedManual[slot] = false;
       const f = document.getElementById(slot === 'new' ? 'newProdImageFile' : 'editProdImageFile');
       const u = document.getElementById(slot === 'new' ? 'newProdImageUrl' : 'editProdImageUrl');
+      const r = document.getElementById(slot === 'new' ? 'newCoverSearchResults' : 'editCoverSearchResults');
+      const s = document.getElementById(slot === 'new' ? 'newCoverSearchStatus' : 'editCoverSearchStatus');
       if (f) f.value = '';
       if (u) u.value = '';
+      if (r) { r.innerHTML = ''; r.classList.add('hidden'); }
+      if (s) s.classList.add('hidden');
       updateImagePreview(slot);
     }
 
     function autoPickCover(slot) {
-      const nameEl = document.getElementById(slot === 'new' ? 'newProdName' : 'editProdName');
-      const nm = (nameEl?.value || '').trim().toLowerCase();
-      const match = AUTO_THEME_PRESETS.find(pr => pr.keys.some(k => nm.includes(k)));
-      if (match && match.image) {
-        pickedImages[slot] = match.image;
-        updateImagePreview(slot, nm);
-        showToast(isEn() ? 'Matching cover selected!' : 'وێنەی گونجاو بە خۆکاری هەڵبژێردرا!');
-      } else {
-        pickedImages[slot] = '';
-        updateImagePreview(slot, nm || 'game');
-        showToast(isEn() ? 'Custom cover theme ready' : 'ڕەنگ و کۆڤەری تایبەت بە خۆکاری ئامادەکرا (دەتوانیت وێنەش دابنێیت)');
-      }
+      searchGameCovers(slot, true);
     }
 
     let editingProductId = null;
@@ -3416,6 +3753,8 @@
       const en = isEn();
       editingProductId = id;
       pickedImages.edit = p.image || '';
+      pickedFallbacks.edit = p.fallbackImage || '';
+      pickedManual.edit = Boolean(p.image);
       const curMode = !p.saleActive ? 'none' : (!p.saleEndsAt ? 'forever' : 'custom');
       const dtVal = p.saleEndsAt ? new Date(p.saleEndsAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
       document.getElementById('editProductModalContent').innerHTML = `
@@ -3423,22 +3762,25 @@
           <h2 class="text-lg font-extrabold">${en ? 'Edit Game & Price' : 'دەستکاری یاری و داشکاندن'}</h2>
           <label class="block space-y-1 text-xs">
             <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Game Name' : 'ناوی یاری'}</span>
-            <input id="editProdName" required value="${esc(p.name)}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+            <div class="flex gap-1.5">
+              <input id="editProdName" required dir="ltr" value="${esc(p.name)}" oninput="scheduleCoverSearch('edit', this.value)" class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
+              <button type="button" onclick="searchGameCovers('edit', true)" class="h-10 px-3 rounded-xl xbox-soft-bg text-[#16a34a] border border-[#107C10]/30 text-xs font-bold shrink-0 cursor-pointer">🔎</button>
+            </div>
           </label>
           <div class="grid grid-cols-2 gap-2.5">
             <label class="block space-y-1 text-xs">
-              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Regular Price (IQD)' : 'نرخی ئاسایی (بەرز - د.ع)'}</span>
-              <input id="editProdOldPrice" type="number" min="500" step="500" required value="${p.oldPrice}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" />
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Price After Sale Ends (IQD)' : 'نرخی دوای تەواوبوونی داشکاندن (د.ع)'}</span>
+              <input id="editProdOldPrice" type="number" min="500" step="500" required value="${p.oldPrice}" oninput="updatePricePreview('edit')" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" />
             </label>
             <label class="block space-y-1 text-xs">
-              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Sale Price (IQD)' : 'نرخی داشکاندن (د.ع)'}</span>
-              <input id="editProdPrice" type="number" min="500" step="500" required value="${p.price}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-bold text-[#16a34a] tabular-nums" />
+              <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Current Sale Price (IQD)' : 'نرخی ئێستا / داشکاندن (د.ع)'}</span>
+              <input id="editProdPrice" type="number" min="500" step="500" required value="${p.price}" oninput="updatePricePreview('edit')" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-bold text-[#16a34a] tabular-nums" />
             </label>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <label class="block space-y-1 text-xs">
               <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Sale Duration' : 'ماوەی داشکاندن'}</span>
-              <select id="editProdSaleDuration" onchange="toggleCustomDate('editProdCustomDateWrap', this.value)" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
+              <select id="editProdSaleDuration" onchange="toggleCustomDate('editProdCustomDateWrap', this.value); updatePricePreview('edit')" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
                 <option value="none" ${curMode === 'none' ? 'selected' : ''}>${en ? 'No sale (regular)' : 'بێ داشکاندن (نرخی ئاسایی)'}</option>
                 <option value="2">${en ? '2 Days Flash Sale' : 'داشکاندن بۆ ٢ ڕۆژ'}</option>
                 <option value="7">${en ? '7 Days Sale' : 'داشکاندن بۆ ٧ ڕۆژ'}</option>
@@ -3452,6 +3794,7 @@
               <input id="editProdCustomDate" type="datetime-local" value="${dtVal}" class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm" />
             </label>
           </div>
+          <div id="editProdPricePreview" class="px-3 py-2 rounded-xl xbox-soft-bg text-xs font-semibold"></div>
           <label class="block space-y-1 text-xs">
             <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Description (Kurdish)' : 'وەسف (کوردی)'}</span>
             <textarea id="editProdDesc" rows="2" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">${esc(p.desc || '')}</textarea>
@@ -3461,24 +3804,32 @@
             <textarea id="editProdDescEn" rows="2" dir="ltr" class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">${esc(p.descEn || PRODUCT_DESC_EN[p.id] || '')}</textarea>
           </label>
           <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2">
-            <div class="aspect-[16/9] rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--card)] flex items-center justify-center" id="editProdImagePreview">
+            <div class="relative aspect-[16/9] rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--card)] flex items-center justify-center" id="editProdImagePreview">
               ${makeCoverMedia(p)}
             </div>
             <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="searchGameCovers('edit', true)" class="px-3 py-1.5 rounded-lg xbox-btn text-xs font-bold cursor-pointer">🔎 ${en ? 'Search Official Cover' : 'سێرچی وێنەی فەرمی'}</button>
               <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
-                📷 ${en ? 'Change Image' : 'گۆڕینی وێنە'}
+                📷 ${en ? 'Upload' : 'گۆڕینی وێنە'}
                 <input id="editProdImageFile" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, 'edit')" />
               </label>
-              <button type="button" onclick="autoPickCover('edit')" class="px-3 py-1.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold cursor-pointer">✨ ${en ? 'Auto' : 'خۆکار'}</button>
               <button type="button" onclick="clearPickedImage('edit')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs text-rose-500 cursor-pointer">${esc(t('del'))}</button>
             </div>
             <input id="editProdImageUrl" type="url" dir="ltr" value="${p.image && !p.image.startsWith('data:') ? esc(p.image) : ''}" oninput="handleImageUrlInput('edit', this.value)"
               placeholder="https://..." class="w-full h-9 px-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+            <div id="editCoverSearchStatus" class="hidden text-xs text-[var(--muted-foreground)]"></div>
+            <div id="editCoverSearchResults" class="hidden grid grid-cols-3 gap-2 pt-1"></div>
           </div>
-          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-            <input id="editProdHot" type="checkbox" ${p.hot ? 'checked' : ''} class="accent-[#107C10] w-4 h-4" />
-            ${esc(t('hotDeal'))}
-          </label>
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input id="editProdHot" type="checkbox" ${p.hot ? 'checked' : ''} class="accent-[#107C10] w-4 h-4" />
+              ${esc(t('hotDeal'))}
+            </label>
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input id="editProdXboxBadge" type="checkbox" ${p.showXboxBadge !== false ? 'checked' : ''} onchange="updateImagePreview('edit')" class="accent-[#107C10] w-4 h-4" />
+              ${esc(t('xboxLogoCheck'))}
+            </label>
+          </div>
           <div class="flex gap-2">
             <button type="button" onclick="closeEditProductModal()" class="px-4 py-2.5 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer">${esc(t('cancel'))}</button>
             <button type="submit" class="flex-1 xbox-btn py-2.5 rounded-xl text-sm font-bold cursor-pointer">${esc(t('save'))}</button>
@@ -3486,6 +3837,8 @@
         </form>
       `;
       document.getElementById('editProductModal').classList.remove('hidden');
+      updatePricePreview('edit');
+      updateImagePreview('edit');
     }
 
     function closeEditProductModal() {
@@ -3503,7 +3856,9 @@
       p.desc = document.getElementById('editProdDesc').value.trim();
       p.descEn = document.getElementById('editProdDescEn').value.trim();
       p.hot = document.getElementById('editProdHot').checked;
+      p.showXboxBadge = document.getElementById('editProdXboxBadge')?.checked !== false;
       p.image = pickedImages.edit || '';
+      p.fallbackImage = pickedFallbacks.edit || '';
       const durVal = document.getElementById('editProdSaleDuration').value;
       const customVal = document.getElementById('editProdCustomDate')?.value;
       const saleMeta = saleEndsFromDuration(durVal, customVal);
@@ -3563,12 +3918,16 @@
       ];
       const theme = preset ? preset.theme : palettes[Math.floor(Math.random() * palettes.length)];
       const image = pickedImages.new || (preset?.image || '');
+      const fallbackImage = pickedFallbacks.new || '';
+      const showXboxBadge = document.getElementById('newProdXboxBadge')?.checked !== false;
       state.products.unshift({
         id: 'p-' + Date.now(),
         name,
         category: cat,
         console: con,
         image,
+        fallbackImage,
+        showXboxBadge,
         oldPrice: oldP,
         price,
         saleActive: saleMeta.saleActive,
@@ -3636,6 +3995,7 @@
             ...parsed,
             settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
             products: parsed.products,
+            gpDurations: Array.isArray(parsed.gpDurations) && parsed.gpDurations.length ? parsed.gpDurations : structuredClone(DEFAULT_GP_DURATIONS),
             gamePassPlans: Array.isArray(parsed.gamePassPlans) && parsed.gamePassPlans.length ? parsed.gamePassPlans : structuredClone(GAME_PASS_PLANS),
             admins: Array.isArray(parsed.admins) ? parsed.admins : state.admins,
             adminLogs: Array.isArray(parsed.adminLogs) ? parsed.adminLogs : []
@@ -4047,11 +4407,12 @@
 
     applyLanguage();
     syncBranding();
-    selectHeroDuration(1);
+    selectHeroDuration('1');
     renderCategoryChips();
     renderCatalog();
     renderGiftCards();
     renderFaq();
+    updatePricePreview('new');
     navigate('store');
     setAdminTab('products');
     setInterval(() => {
