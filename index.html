@@ -553,7 +553,7 @@
                 <div id="newCoverSearchStatus" class="hidden text-xs text-[var(--muted-foreground)]"></div>
               </div>
             </div>
-            <div id="newCoverSearchResults" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 pt-1"></div>
+            <div id="newCoverSearchResults" class="hidden space-y-1.5 pt-1 max-w-xl"></div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -843,7 +843,7 @@
     }
 
     // ---------- DEFAULT DATA ----------
-    const STORAGE_KEY = 'muhamad_ahmad_xbox_store_v3';
+    const STORAGE_KEY = 'muhamad_ahmad_xbox_store_v4';
 
     const DEFAULT_SETTINGS = {
       storeName: 'Muhamad Ahmad',
@@ -859,12 +859,12 @@
     const DEFAULT_HD_COVERS = {
       "fc25": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2669320/capsule_616x353.jpg",
       "bo6": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2933620/capsule_616x353.jpg",
-      "gta5": "https://store-images.s-microsoft.com/image/apps.41941.13664067683563799.b42b9c64-0ee3-4ad7-b8d4-8586256dbb4a.4b49e12a-8e54-43b7-bc2f-55f47e425f3d",
-      "rdr2": "https://store-images.s-microsoft.com/image/apps.24769.14244061853036130.7c2802a8-1b30-475c-bf05-1f4138de9fd0.dca72610-09ce-4ea7-af2a-00a1eb974252",
+      "gta5": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/capsule_616x353.jpg",
+      "rdr2": "https://store-images.s-microsoft.com/image/apps.13625.68182501197884443.ac728a87-7bc1-4a0d-8bc6-0712072da93c.f644649a-f93e-439f-9b08-44ec582d848d",
       "eldenring": "https://store-images.s-microsoft.com/image/apps.19550.14537704372270848.6ecb6038-5426-409a-8660-158d1eb64fb0.2e50f37f-6dd9-4674-aa29-3d952eeda2bb",
-      "forza5": "https://store-images.s-microsoft.com/image/apps.28421.13806078025361171.9723cf5e-1e29-4d9d-ad0a-cc37a95bb75d.9fd7cda2-1fd5-4518-b098-57f6799718f1",
+      "forza5": "https://store-images.s-microsoft.com/image/apps.39597.13734397844529069.202e3fc9-37d6-4853-a58b-fabe504b71e8.25ba4c68-e931-48ca-b376-4a72cf8858d6",
       "cyberpunk": "https://store-images.s-microsoft.com/image/apps.3349.63407868131364914.bcaa868c-407e-42c2-baeb-48a3c9f29b54.42284705-0e71-404d-90f3-6a8c5cc87b24",
-      "hogwarts": "https://store-images.s-microsoft.com/image/apps.60297.13853283465555502.df9a42b7-95ee-4088-89b3-08a50204f8ef.bbdf22a1-da02-497c-88d2-1adbeadb3e87",
+      "hogwarts": "https://store-images.s-microsoft.com/image/apps.35209.13814785456466922.4e78e496-4e8c-4f2c-93df-55ea1fa48e05.44b4965b-dbbe-4d12-8fdb-36771d51fc4e",
       "mk1": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1971870/capsule_616x353.jpg",
       "tekken8": "https://store-images.s-microsoft.com/image/apps.17908.14322949163163356.dae4c2ae-9fa8-482a-9815-7473f8376992.7a3391fc-bd07-40ce-a035-f830900fcce1",
       "acmirage": "https://store-images.s-microsoft.com/image/apps.18588.13963895626890559.5a2e55a7-f8be-4e23-a9a3-dcad945adda6.6ee38290-2442-4652-84c3-80b833dde00b",
@@ -3632,30 +3632,60 @@
       return { hd: thumb, fallback: '', tag: 'Cover' };
     }
 
+    function scoreGameEdition(title, query) {
+      const t = (title || '').toLowerCase().trim();
+      const q = (query || '').toLowerCase().trim();
+      let score = 0;
+      if (t === q) score += 120;
+      if (t.includes('standard edition')) score += 70;
+      if (t.startsWith(q)) score += 35;
+      const nonStdWords = [
+        'deluxe', 'ultimate', 'premium', 'gold', 'definitive', 'complete',
+        'goty', 'game of the year', 'content', 'bundle', 'collection',
+        'master assassin', 'cross-gen', 'vault', 'starter', 'pack',
+        'dlc', 'add-on', 'season', 'pass', 'demo', 'trial', 'lite',
+        'beta', 'upgrade', 'points', 'coins', 'credits', 'edition:'
+      ];
+      for (const w of nonStdWords) {
+        if (t.includes(w) && !q.includes(w)) score -= 45;
+      }
+      // Prefer shorter, cleaner exact title
+      score -= t.length * 0.15;
+      return score;
+    }
+
     async function searchXboxStoreCovers(query) {
       const q = encodeURIComponent(query);
       const suggestUrl = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&productFamilyNames=Games&query=${q}`;
       const res = await fetch(suggestUrl);
       if (!res.ok) throw new Error('MS suggest ' + res.status);
       const data = await res.json();
-      const ids = [];
+      const candidates = [];
+      const seenIds = new Set();
       for (const group of (data.Results || [])) {
         for (const p of (group.Products || [])) {
           const pid = p.ProductId;
-          const title = (p.Title || '').toLowerCase();
-          if (pid && !ids.includes(pid) && !/\b(demo|trial|starter pack|add-on|dlc|pass|points|coins|credits|bundle upgrade)\b/.test(title)) {
-            ids.push(pid);
+          const title = p.Title || '';
+          if (pid && !seenIds.has(pid)) {
+            seenIds.add(pid);
+            candidates.push({ pid, title, score: scoreGameEdition(title, query) });
           }
         }
       }
-      if (!ids.length) return [];
-      const prodUrl = `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${ids.slice(0, 6).join(',')}&market=US&languages=en-us`;
+      if (!candidates.length) return [];
+      // Sort so Standard / Base Edition ALWAYS comes FIRST
+      candidates.sort((a, b) => b.score - a.score);
+      const topIds = candidates.slice(0, 6).map(c => c.pid);
+      const prodUrl = `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${topIds.join(',')}&market=US&languages=en-us`;
       const res2 = await fetch(prodUrl);
       if (!res2.ok) throw new Error('MS products ' + res2.status);
       const d2 = await res2.json();
+      const byId = {};
+      for (const p of (d2.Products || [])) byId[p.ProductId] = p;
+
       const hits = [];
       const seenUrls = new Set();
-      const pushImg = (title, purpose, img) => {
+      const pushImg = (title, purpose, img, baseScore) => {
         if (!img || !img.Uri) return;
         const url = img.Uri.startsWith('http') ? img.Uri : 'https:' + img.Uri;
         if (seenUrls.has(url)) return;
@@ -3663,43 +3693,83 @@
         const w = Number(img.Width) || 0;
         const h = Number(img.Height) || 0;
         const shortTag = purpose === 'BoxArt'
-          ? `Xbox Box ${w >= 1000 ? 'HD' : ''}`.trim()
+          ? 'BoxArt HD'
           : purpose === 'SuperHeroArt'
-            ? 'Xbox 4K'
+            ? '4K Art'
             : purpose === 'TitledHeroArt'
-              ? `Xbox ${w >= 2000 ? '4K' : '1080p'}`
-              : 'Xbox HD';
-        hits.push({ title, hd: url, fallback: '', tag: shortTag, dim: w && h ? `${w}×${h}` : '', purpose });
+              ? (w >= 2000 ? '4K' : '1080p')
+              : 'HD';
+        hits.push({ title, hd: url, fallback: '', tag: shortTag, dim: w && h ? `${w}×${h}` : '', purpose, score: baseScore });
       };
 
-      for (const prod of (d2.Products || [])) {
+      // Prioritize best-matching (Standard) product first: take TitledHeroArt + BoxArt + SuperHeroArt
+      for (const cand of candidates.slice(0, 4)) {
+        const prod = byId[cand.pid];
+        if (!prod) continue;
         const lp = (prod.LocalizedProperties || [])[0] || {};
-        const title = lp.ProductTitle || query;
+        const title = lp.ProductTitle || cand.title;
         const imgs = lp.Images || [];
-        // Include both official widescreen TitledHeroArt (1920x1080/4K) AND square BoxArt (2160x2160)
-        for (const purp of ['TitledHeroArt', 'BoxArt', 'FeaturePromotionalSquareArt', 'SuperHeroArt']) {
+        for (const purp of ['TitledHeroArt', 'BoxArt', 'SuperHeroArt', 'FeaturePromotionalSquareArt']) {
           const match = imgs.find(im => im.ImagePurpose === purp && im.Uri);
-          if (match) pushImg(title, purp, match);
+          if (match) pushImg(title, purp, match, cand.score);
         }
+        // If we already got 3+ crisp covers from the exact Standard product, stop pulling Deluxe/Content editions!
+        if (hits.length >= 3 && cand.score >= 0) break;
       }
       return hits;
     }
 
     async function searchCheapSharkFallback(query) {
-      const url = `https://www.cheapshark.com/api/1.0/games?limit=8&title=${encodeURIComponent(query)}`;
+      const url = `https://www.cheapshark.com/api/1.0/games?limit=10&title=${encodeURIComponent(query)}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       return (Array.isArray(data) ? data : [])
         .filter(x => x && (x.steamAppID || (x.thumb && !x.thumb.includes('capsule_231x87'))))
+        .map(item => ({ item, score: scoreGameEdition(item.external || '', query) }))
+        .sort((a, b) => b.score - a.score)
         .slice(0, 6)
-        .map(item => {
+        .map(({ item }) => {
           const urls = upgradeSteamCoverUrl(item);
           return { title: item.external || query, hd: urls.hd, fallback: urls.fallback, tag: urls.tag, dim: item.steamAppID ? '616×353' : '' };
         });
     }
 
     let lastCoverHits = { new: [], edit: [] };
+    let showAllCoverHits = { new: false, edit: false };
+
+    function toggleAllCoverHits(slot) {
+      showAllCoverHits[slot] = !showAllCoverHits[slot];
+      renderCoverHitsGrid(slot);
+    }
+
+    function renderCoverHitsGrid(slot) {
+      const resultsEl = document.getElementById(slot === 'new' ? 'newCoverSearchResults' : 'editCoverSearchResults');
+      if (!resultsEl) return;
+      const hits = lastCoverHits[slot] || [];
+      if (!hits.length) { resultsEl.innerHTML = ''; resultsEl.classList.add('hidden'); return; }
+      const en = isEn();
+      const visible = showAllCoverHits[slot] ? hits.slice(0, 6) : hits.slice(0, 3);
+      const hasMore = hits.length > 3;
+      resultsEl.classList.remove('hidden');
+      resultsEl.innerHTML = `
+        <div class="grid grid-cols-3 gap-2">
+          ${visible.map((h, i) => `
+            <button type="button" data-cover-idx="${i}" onclick="selectSearchedCover('${slot}', ${i}, true)"
+              class="cover-hit-btn group relative h-16 sm:h-20 rounded-lg overflow-hidden border-2 ${pickedImages[slot] === h.hd ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} hover:border-[#107C10] bg-[var(--card)] cursor-pointer text-start">
+              <img src="${esc(h.hd)}" ${h.fallback ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(h.fallback)}';}"` : ''} alt="${esc(h.title)}" class="w-full h-full object-cover" loading="lazy" />
+              <span class="absolute top-1 start-1 px-1 py-0.5 rounded bg-[#107C10]/90 text-white text-[10px] font-bold leading-none" dir="ltr">${esc(h.tag || 'HD')}</span>
+              <span class="absolute bottom-0 inset-x-0 px-1 py-0.5 bg-black/70 text-white text-[10px] truncate leading-tight" dir="ltr">${esc(h.title)}</span>
+            </button>
+          `).join('')}
+        </div>
+        ${hasMore ? `
+          <button type="button" onclick="toggleAllCoverHits('${slot}')" class="text-xs font-semibold text-[#16a34a] hover:underline cursor-pointer">
+            ${showAllCoverHits[slot] ? (en ? 'Show fewer (3)' : 'کەمکردنەوە بۆ ٣ وێنە') : (en ? `+ Show ${Math.min(6, hits.length) - 3} more covers` : `+ پیشاندانی ${Math.min(6, hits.length) - 3} وێنەی تر`)}
+          </button>
+        ` : ''}
+      `;
+    }
 
     async function searchGameCovers(slot, force = false) {
       const nameEl = document.getElementById(slot === 'new' ? 'newProdName' : 'editProdName');
@@ -3712,15 +3782,14 @@
         return;
       }
       const seq = ++coverSearchSeq[slot];
+      showAllCoverHits[slot] = false;
       if (statusEl) {
         statusEl.classList.remove('hidden');
-        statusEl.textContent = en ? `Searching official Xbox Store HD covers for "${q}"...` : `گەڕان لە ستۆری فەرمی Xbox بۆ وێنەی کوالێتی بەرزی «${q}»...`;
+        statusEl.textContent = en ? `Searching Standard Edition covers for "${q}"...` : `گەڕان بۆ وێنەی فەرمی (Standard) ـی «${q}»...`;
       }
       try {
         let hits = [];
-        try {
-          hits = await searchXboxStoreCovers(q);
-        } catch {}
+        try { hits = await searchXboxStoreCovers(q); } catch {}
         if (seq !== coverSearchSeq[slot]) return;
         if (hits.length < 2) {
           try {
@@ -3729,10 +3798,10 @@
           } catch {}
         }
         if (seq !== coverSearchSeq[slot]) return;
-        hits = hits.slice(0, 8);
+        hits = hits.slice(0, 6);
         lastCoverHits[slot] = hits;
         if (!hits.length) {
-          if (statusEl) statusEl.textContent = en ? 'No official HD cover found — upload an image or paste a URL.' : 'وێنەی فەرمی کوالێتی بەرز نەدۆزرایەوە — دەتوانیت وێنە باربکەیت یان لینک دابنێیت.';
+          if (statusEl) statusEl.textContent = en ? 'No official cover found — upload an image or paste a URL.' : 'وێنەی فەرمی نەدۆزرایەوە — دەتوانیت وێنە باربکەیت یان لینک دابنێیت.';
           if (resultsEl) { resultsEl.innerHTML = ''; resultsEl.classList.add('hidden'); }
           return;
         }
@@ -3740,26 +3809,17 @@
           selectSearchedCover(slot, 0, false);
         }
         if (statusEl) {
+          const shown = Math.min(3, hits.length);
           statusEl.textContent = en
-            ? `Found ${hits.length} official HD covers (Xbox Store / Steam HD) — tap any to choose:`
-            : `${hits.length} وێنەی فەرمی کوالێتی بەرز دۆزرایەوە (Xbox Store 1080p–4K) — کلیک لە هەر کامیان بکە:`;
+            ? `Pick your favorite cover (${shown} best Standard matches):`
+            : `کام وێنەیەت بە دڵە هەڵیبژێرە (${shown} باشترین وێنەی فەرمی Standard):`;
         }
-        if (resultsEl) {
-          resultsEl.classList.remove('hidden');
-          resultsEl.innerHTML = hits.map((h, i) => `
-            <button type="button" onclick="selectSearchedCover('${slot}', ${i}, true)"
-              class="group relative aspect-[16/10] rounded-xl overflow-hidden border-2 ${pickedImages[slot] === h.hd ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} hover:border-[#107C10] bg-[var(--card)] cursor-pointer text-start">
-              <img src="${esc(h.hd)}" ${h.fallback ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(h.fallback)}';}"` : ''} alt="${esc(h.title)}" class="w-full h-full object-cover" loading="lazy" />
-              <span class="absolute top-1 start-1 px-1.5 py-0.5 rounded bg-[#107C10]/95 text-white text-[10px] font-bold shadow" dir="ltr">${esc(h.tag || 'HD')}</span>
-              <span class="absolute bottom-0 inset-x-0 px-1.5 py-0.5 bg-black/75 text-white text-[10px] truncate" dir="ltr">${esc(h.title)}${h.dim ? ` (${h.dim})` : ''}</span>
-            </button>
-          `).join('');
-        }
+        renderCoverHitsGrid(slot);
       } catch {
         if (seq !== coverSearchSeq[slot]) return;
         if (statusEl) {
           statusEl.classList.remove('hidden');
-          statusEl.textContent = en ? 'Cover search unavailable right now — please upload an image or paste a URL.' : 'ئێستا سێرچی وێنە بەردەست نییە — تکایە وێنە باربکە یان لینک دابنێ.';
+          statusEl.textContent = en ? 'Cover search unavailable right now — upload an image or paste a URL.' : 'ئێستا سێرچی وێنە بەردەست نییە — وێنە باربکە یان لینک دابنێ.';
         }
       }
     }
@@ -3775,11 +3835,12 @@
       // Update highlight borders on thumbnails
       const resultsEl = document.getElementById(slot === 'new' ? 'newCoverSearchResults' : 'editCoverSearchResults');
       if (resultsEl) {
-        resultsEl.querySelectorAll('button').forEach((btn, i) => {
-          btn.classList.toggle('border-[#107C10]', i === idx);
-          btn.classList.toggle('ring-2', i === idx);
-          btn.classList.toggle('ring-[#107C10]/30', i === idx);
-          btn.classList.toggle('border-[var(--border)]', i !== idx);
+        resultsEl.querySelectorAll('.cover-hit-btn').forEach((btn) => {
+          const active = Number(btn.dataset.coverIdx) === idx;
+          btn.classList.toggle('border-[#107C10]', active);
+          btn.classList.toggle('ring-2', active);
+          btn.classList.toggle('ring-[#107C10]/30', active);
+          btn.classList.toggle('border-[var(--border)]', !active);
         });
       }
       if (notify) showToast(isEn() ? `Selected cover: ${h.title}` : `وێنەی «${h.title}» دانرا`);
@@ -3909,7 +3970,7 @@
             <input id="editProdImageUrl" type="url" dir="ltr" value="${p.image && !p.image.startsWith('data:') ? esc(p.image) : ''}" oninput="handleImageUrlInput('edit', this.value)"
               placeholder="https://..." class="w-full h-9 px-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
             <div id="editCoverSearchStatus" class="hidden text-xs text-[var(--muted-foreground)]"></div>
-            <div id="editCoverSearchResults" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1"></div>
+            <div id="editCoverSearchResults" class="hidden space-y-1.5 pt-1"></div>
           </div>
           <div class="flex flex-wrap items-center gap-4">
             <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
