@@ -3570,7 +3570,7 @@
           <div>
             <h3 class="text-lg font-extrabold">${en ? 'Game Pass Durations & Price Editor' : 'دەستکاری ماوەکان و نرخی Game Pass'}</h3>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              ${en ? 'Pick a duration below to edit all 3 plans (Core • Ultimate • Premium) with clear, spacious inputs.' : 'ماوەیەک هەڵبژێرە لە خوارەوە تا نرخی هەرسێ پاکێج (Core • Ultimate • Premium) بە ئاسانی و جوانی بگۆڕیت.'}
+              ${en ? 'Pick a duration below to edit all 3 plans (Essential • Ultimate • Premium) with clear, spacious inputs.' : 'ماوەیەک هەڵبژێرە لە خوارەوە تا نرخی هەرسێ پاکێج (Essential • Ultimate • Premium) بە ئاسانی و جوانی بگۆڕیت.'}
             </p>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -4184,6 +4184,59 @@
       gpCodePrice: '24,000'
     };
 
+    function switchPostMakerMode(mode) {
+      if (mode === 'gp') {
+        const plan = getGpPlans()[0];
+        const dur = getGpDurations().find(d => String(d.id) === '1') || getGpDurations()[0];
+        if (plan && dur) {
+          const pr = plan.prices[dur.id] || { home: 12000, private: 18000, code: 24000, old: 26000 };
+          postState.mode = 'gp';
+          postState.title = plan.name;
+          postState.gpLogoStyle = plan.logoStyle || 'neon';
+          postState.gpAccent = plan.accentColor || '#107C10';
+          postState.gpDurationLabel = getGpDurLabel(dur);
+          postState.priceText = Math.round(pr.home).toLocaleString('en-US');
+          postState.gpOwnPrice = Math.round(pr.private).toLocaleString('en-US');
+          postState.gpCodePrice = Math.round(pr.code).toLocaleString('en-US');
+          postState.oldPriceText = pr.old > pr.home ? Math.round(pr.old).toLocaleString('en-US') : '';
+          postState.discountPctText = pr.old > pr.home ? String(discountPct(pr.old, pr.home)) : '';
+          renderPostMakerTab();
+          return;
+        }
+      } else if (mode === 'hs') {
+        const g = (state.homeSwitchGames || [])[0];
+        if (g) {
+          postState.mode = 'hs';
+          postState.title = g.name;
+          postState.homePriceText = Math.round(g.homePrice).toLocaleString('en-US');
+          postState.switchPriceText = Math.round(g.switchPrice).toLocaleString('en-US');
+          postState.oldPriceText = g.fullPrice > 0 ? Math.round(g.fullPrice).toLocaleString('en-US') : '';
+          postState.covers = g.image ? [{ url: g.image, label: 'Cover' }] : [];
+          postState.selectedCoverIdx = 0;
+          renderPostMakerTab();
+          if (postState.covers.length < 4) searchPostCovers(g.name, true);
+          return;
+        }
+      } else if (mode === 'game') {
+        const p = state.products[0];
+        if (p && postState.mode !== 'game') {
+          postState.mode = 'game';
+          postState.title = p.name;
+          postState.priceText = Math.round(effectivePrice(p)).toLocaleString('en-US');
+          postState.oldPriceText = p.oldPrice > effectivePrice(p) ? Math.round(p.oldPrice).toLocaleString('en-US') : '';
+          postState.discountPctText = isSaleLive(p) ? String(discountPct(p.oldPrice, p.price)) : '';
+          const base = p.image ? [{ url: p.image, label: 'Current' }] : [];
+          postState.covers = base;
+          postState.selectedCoverIdx = 0;
+          renderPostMakerTab();
+          if (base.length < 4) searchPostCovers(p.name, true);
+          return;
+        }
+      }
+      postState.mode = mode;
+      renderPostMakerTab();
+    }
+
     function openProductInPostMaker(id) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
@@ -4332,9 +4385,9 @@
               <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Create Facebook, Instagram & WhatsApp posts with Xbox logos, custom prices, colors, and Game Pass art.' : 'وێنەی ئامادە بۆ فەیسبووک و ئینستاگرام و واتسئەپ دروست بکە — لۆگۆ، نرخ، ڕەنگ، ٤–٥ وێنە و دیزاینی گەیم پاس!'}</p>
             </div>
             <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1">
-              <button type="button" onclick="postState.mode='game'; renderPostMakerTab();" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='game' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game' : 'یاری'}</button>
-              <button type="button" onclick="postState.mode='gp'; renderPostMakerTab();" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='gp' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game Pass' : 'گەیم پاس'}</button>
-              <button type="button" onclick="postState.mode='hs'; renderPostMakerTab();" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='hs' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Home & Switch' : 'هۆم و سویچ'}</button>
+              <button type="button" onclick="switchPostMakerMode('game');" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='game' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game' : 'یاری'}</button>
+              <button type="button" onclick="switchPostMakerMode('gp');" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='gp' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game Pass' : 'گەیم پاس'}</button>
+              <button type="button" onclick="switchPostMakerMode('hs');" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='hs' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Home & Switch' : 'هۆم و سویچ'}</button>
             </div>
           </div>
 
@@ -4502,7 +4555,7 @@
             <!-- Live 1080x1080 Canvas Preview + Copy/Save/Caption -->
             <div class="lg:col-span-6 space-y-3">
               <div class="aspect-square w-full max-w-[440px] mx-auto rounded-2xl overflow-hidden border border-[var(--border)] shadow-lg bg-[#0b110d]">
-                <canvas id="postMakerCanvas" width="1080" height="1080" class="w-full h-full block"></canvas>
+                <canvas id="postMakerCanvas" dir="ltr" width="1080" height="1080" class="w-full h-full block"></canvas>
               </div>
               <div class="grid grid-cols-3 gap-2 max-w-[440px] mx-auto">
                 <button type="button" onclick="copyPostImage()" class="py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
@@ -4551,6 +4604,7 @@
       if (!canvas) return;
       const gen = ++_pmDrawGen;
       const ctx = canvas.getContext('2d');
+      ctx.direction = 'ltr';
       const W = 1080, H = 1080;
       ctx.clearRect(0, 0, W, H);
 
@@ -4698,7 +4752,10 @@
         ctx.fill();
         ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
         ctx.font = '800 34px system-ui, sans-serif';
-        ctx.fillText(postState.gpDurationLabel || '1 Month', W / 2, 550);
+        const durLbl = postState.gpDurationLabel || '1 Month';
+        ctx.direction = /[؀-ۿ]/.test(durLbl) ? 'rtl' : 'ltr';
+        ctx.fillText(durLbl, W / 2, 550);
+        ctx.direction = 'ltr';
 
         // 3 Clean Price Bars (Home / Own Account / Code)
         const rows = [
