@@ -2524,30 +2524,59 @@
                   : `سڵاو ${state.settings.storeName}، دەمەوێت یاری ${g.name} بە (سویچ / Switch) بکڕم — نرخ: ${fmtIQD(g.switchPrice)}`;
                 const capText = g.caption || (en ? 'Full warranty • 7 years experience' : 'گەرەنتی تەواو • ٧ ساڵ ئەزموون');
                 return `
-                  <article class="rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col">
-                    <div class="relative aspect-[16/10] w-full bg-[var(--background)] overflow-hidden">
+                  <article class="rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col shadow-sm hover:border-[#107C10]/60 transition">
+                    <!-- Post-Maker-Style Square Cover with Overlaid HOME & SWITCH Price Pills -->
+                    <div class="relative aspect-square w-full bg-[#090d16] overflow-hidden" dir="ltr">
                       ${g.image
                         ? `<img src="${esc(g.image)}" alt="${esc(g.name)}" class="w-full h-full object-cover" loading="lazy" />`
                         : makeCoverSVG({ id: g.id, name: g.name, tag: g.name.split(' ').slice(0,2).join(' ').toUpperCase(), theme: ['#064e3b','#107C10','#eab308'] })}
-                      <span class="absolute bottom-2 start-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#107C10]/95 text-white text-xs font-bold" dir="ltr">${XBOX_ORB_SVG}<span>${esc(g.console || 'Series X|S')}</span></span>
-                      ${saveAmt > 0 ? `<span class="absolute top-2 end-2 px-2 py-0.5 rounded-md bg-amber-500 text-black text-xs font-bold">${en ? 'Save' : 'پاشەکەوت'} ${fmtIQD(saveAmt)}</span>` : ''}
-                    </div>
-                    <div class="p-4 flex-1 flex flex-col gap-3">
-                      <div>
-                        <h3 class="font-extrabold text-base" dir="ltr">${esc(g.name)}</h3>
-                        <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">${esc(capText)}</p>
+                      <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.0) 42%, rgba(0,0,0,0.72) 72%, rgba(0,0,0,0.95) 100%);"></div>
+
+                      <!-- Top-left Xbox badge & top-right store watermark -->
+                      <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#107C10]/95 text-white text-[11px] font-extrabold tracking-wide shadow">
+                        ${XBOX_ORB_SVG}<span>XBOX</span>
+                      </span>
+                      <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white/90 text-[11px] font-bold">
+                        ${esc(state.settings.storeName || 'Muhamad Ahmad')}
+                      </span>
+
+                      <!-- Bottom overlay: Save pill + HOME/SWITCH dual pills + title -->
+                      <div class="absolute inset-x-3 bottom-3 space-y-2">
+                        ${saveAmt > 0 ? `
+                          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow">
+                            <span>${en ? 'SAVE' : 'پاشەکەوت'}</span>
+                            <span class="tabular-nums">${fmtIQD(saveAmt)}</span>
+                          </div>
+                        ` : ''}
+                        <div class="grid grid-cols-2 gap-2">
+                          <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(msgHome)}" target="_blank" rel="noopener noreferrer"
+                            class="rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white px-2.5 py-2 text-center shadow-lg transition block">
+                            <div class="text-[10px] font-extrabold tracking-wide opacity-95">HOME (PRIMARY)</div>
+                            <div class="text-sm sm:text-base font-black tabular-nums leading-tight">${fmtIQD(g.homePrice)}</div>
+                          </a>
+                          <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(msgSwitch)}" target="_blank" rel="noopener noreferrer"
+                            class="rounded-xl bg-white/95 hover:bg-white text-slate-950 px-2.5 py-2 text-center shadow-lg transition block">
+                            <div class="text-[10px] font-extrabold tracking-wide opacity-75">SWITCH (SECONDARY)</div>
+                            <div class="text-sm sm:text-base font-black tabular-nums leading-tight">${fmtIQD(g.switchPrice)}</div>
+                          </a>
+                        </div>
+                        <div class="flex items-end justify-between gap-2 pt-0.5">
+                          <h3 class="font-black text-white text-base sm:text-lg leading-tight uppercase truncate drop-shadow">${esc(g.name)}</h3>
+                          ${g.fullPrice > 0 ? `<span class="text-[11px] text-white/75 line-through tabular-nums shrink-0">${fmtIQD(g.fullPrice)}</span>` : ''}
+                        </div>
                       </div>
-                      ${g.fullPrice > 0 ? `<div class="text-xs text-[var(--muted-foreground)]">${en ? 'Full Store Price:' : 'نرخی تەواو:'} <span class="line-through text-rose-500 font-semibold tabular-nums">${fmtIQD(g.fullPrice)}</span></div>` : ''}
-                      <div class="grid grid-cols-2 gap-2 mt-auto">
+                    </div>
+
+                    <div class="p-3.5 flex-1 flex flex-col gap-2.5">
+                      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${esc(capText)}</p>
+                      <div class="grid grid-cols-2 gap-2 mt-auto pt-1">
                         <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(msgHome)}" target="_blank" rel="noopener noreferrer"
-                          class="p-2.5 rounded-xl border border-[#107C10]/40 xbox-soft-bg hover:border-[#107C10] text-center transition">
-                          <div class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'HOME' : 'هۆم (Home)'}</div>
-                          <div class="text-sm font-extrabold text-[#16a34a] tabular-nums">${fmtIQD(g.homePrice)}</div>
+                          class="py-2 rounded-xl xbox-btn text-xs font-bold text-center">
+                          ${en ? 'Order HOME' : 'داواکردنی هۆم'}
                         </a>
                         <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(msgSwitch)}" target="_blank" rel="noopener noreferrer"
-                          class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-center transition">
-                          <div class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'SWITCH' : 'سویچ (Switch)'}</div>
-                          <div class="text-sm font-extrabold text-[var(--foreground)] tabular-nums">${fmtIQD(g.switchPrice)}</div>
+                          class="py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold text-center transition">
+                          ${en ? 'Order SWITCH' : 'داواکردنی سویچ'}
                         </a>
                       </div>
                     </div>
@@ -2658,6 +2687,15 @@
     }
 
 
+    function getGpCardImage(plan) {
+      const id = String(plan?.id || '').toLowerCase();
+      const nm = String(plan?.name || '').toLowerCase();
+      if (id === 'gp-ultimate' || nm.includes('ultimate')) return './assets/gp-ultimate.jpg';
+      if (id === 'gp-standard' || nm.includes('premium') || nm.includes('standard')) return './assets/gp-premium.jpg';
+      if (id === 'gp-core' || nm.includes('essential') || nm.includes('core')) return './assets/gp-essential.jpg';
+      return '';
+    }
+
     function isLightHex(hex) {
       const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
       if (!m) return false;
@@ -2738,17 +2776,25 @@
         const features = enInfo.features || plan.features;
         const acc = plan.accentColor || '#107C10';
         const badgeFg = isLightHex(acc) ? '#0f172a' : '#ffffff';
+        const gpImg = getGpCardImage(plan);
         return `
-          <div class="rounded-2xl border ${plan.popular ? 'ring-1' : ''} bg-[var(--card)] p-5 flex flex-col gap-4" style="border-color: ${esc(acc)}${plan.popular ? '' : '66'};">
+          <div class="rounded-2xl border ${plan.popular ? 'ring-2 ring-[#107C10]/35' : ''} bg-[var(--card)] overflow-hidden flex flex-col" style="border-color: ${esc(acc)}${plan.popular ? '' : '80'};">
+            ${gpImg ? `
+              <div class="relative aspect-square w-full overflow-hidden bg-black">
+                <img src="${esc(gpImg)}" alt="${esc(plan.name)}" class="w-full h-full object-cover" loading="lazy" />
+                ${badge ? `<span class="absolute top-3 end-3 px-2.5 py-1 rounded-lg text-xs font-bold shadow-lg" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
+              </div>
+            ` : ''}
+            <div class="p-5 flex flex-col gap-4 flex-1">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                ${makeGpLogoSVG(plan, 'w-12 h-12')}
+                ${gpImg ? `<img src="${esc(gpImg)}" alt="" class="w-11 h-11 rounded-xl object-cover border border-[var(--border)] shrink-0" />` : makeGpLogoSVG(plan, 'w-12 h-12')}
                 <div class="min-w-0">
                   <h2 class="text-lg sm:text-xl font-extrabold leading-tight" dir="ltr">${esc(plan.name)}</h2>
                   <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(tagline)}</p>
                 </div>
               </div>
-              ${badge ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
+              ${(!gpImg && badge) ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
             </div>
 
             <div class="space-y-2">
@@ -2781,6 +2827,7 @@
             <ul class="space-y-2 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] mt-auto">
               ${features.map(f => `<li class="flex items-start gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${esc(f)}</span></li>`).join('')}
             </ul>
+            </div>
           </div>
         `;
       }).join('');
@@ -3625,7 +3672,7 @@
               return `
                 <div class="rounded-2xl border ${plan.popular ? 'border-[#107C10] ring-1 ring-[#107C10]/25' : 'border-[var(--border)]'} bg-[var(--background)] p-4 space-y-3.5">
                   <div class="flex items-start gap-3">
-                    ${makeGpLogoSVG(plan, 'w-12 h-12')}
+                    ${getGpCardImage(plan) ? `<img src="${esc(getGpCardImage(plan))}" alt="${esc(plan.name)}" class="w-14 h-14 rounded-xl object-cover border border-[var(--border)] shrink-0 shadow-sm" />` : makeGpLogoSVG(plan, 'w-12 h-12')}
                     <div class="flex-1 min-w-0 space-y-1.5">
                       <input value="${esc(plan.name)}" dir="ltr" onchange="updateGpPlanMeta('${esc(plan.id)}', 'name', this.value)"
                         title="${en ? 'Edit plan name' : 'گۆڕینی ناوی پاکێج'}"
@@ -4078,12 +4125,15 @@
                     </div>
                     <div class="flex-1 min-w-0 space-y-1">
                       <div class="font-extrabold text-sm truncate" dir="ltr">${esc(g.name)}</div>
-                      <div class="grid grid-cols-2 gap-2 text-xs">
+                      <div class="grid grid-cols-3 gap-1.5 text-xs">
                         <label class="block"><span class="text-[#16a34a] font-bold">Home</span>
-                          <input type="number" step="500" value="${g.homePrice}" onchange="updateHsPrice('${esc(g.id)}','homePrice',this.value)" class="w-full h-7 px-2 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums" dir="ltr" />
+                          <input type="number" step="500" value="${g.homePrice}" onchange="updateHsPrice('${esc(g.id)}','homePrice',this.value)" class="w-full h-7 px-1.5 rounded bg-[var(--card)] border border-[#107C10]/50 text-xs font-bold tabular-nums" dir="ltr" />
                         </label>
                         <label class="block"><span class="font-bold">Switch</span>
-                          <input type="number" step="500" value="${g.switchPrice}" onchange="updateHsPrice('${esc(g.id)}','switchPrice',this.value)" class="w-full h-7 px-2 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums" dir="ltr" />
+                          <input type="number" step="500" value="${g.switchPrice}" onchange="updateHsPrice('${esc(g.id)}','switchPrice',this.value)" class="w-full h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums" dir="ltr" />
+                        </label>
+                        <label class="block"><span class="text-[var(--muted-foreground)] font-bold">${en ? 'Full' : 'ئاسایی'}</span>
+                          <input type="number" step="500" value="${g.fullPrice || ''}" onchange="updateHsPrice('${esc(g.id)}','fullPrice',this.value)" placeholder="95000" class="w-full h-7 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs tabular-nums" dir="ltr" />
                         </label>
                       </div>
                     </div>
@@ -4181,7 +4231,8 @@
       gpAccent: '#107C10',
       gpDurationLabel: '1 Month',
       gpOwnPrice: '18,000',
-      gpCodePrice: '24,000'
+      gpCodePrice: '24,000',
+      gpCardImage: './assets/gp-essential.jpg'
     };
 
     function switchPostMakerMode(mode) {
@@ -4200,6 +4251,7 @@
           postState.gpCodePrice = Math.round(pr.code).toLocaleString('en-US');
           postState.oldPriceText = pr.old > pr.home ? Math.round(pr.old).toLocaleString('en-US') : '';
           postState.discountPctText = pr.old > pr.home ? String(discountPct(pr.old, pr.home)) : '';
+          postState.gpCardImage = getGpCardImage(plan);
           renderPostMakerTab();
           return;
         }
@@ -4270,6 +4322,7 @@
       postState.gpCodePrice = Math.round(pr.code).toLocaleString('en-US');
       postState.oldPriceText = pr.old > pr.home ? Math.round(pr.old).toLocaleString('en-US') : '';
       postState.discountPctText = pr.old > pr.home ? String(discountPct(pr.old, pr.home)) : '';
+      postState.gpCardImage = getGpCardImage(plan);
       setAdminTab('postmaker');
     }
 
@@ -4629,6 +4682,83 @@
         ctx.lineWidth = 10;
         drawRoundRect(ctx, 36, 36, W - 72, H - 72, 48);
         ctx.stroke();
+
+        // Use matched official-style Game Pass collage card as rich background if available
+        const gpBgImg = postState.gpCardImage ? await loadCanvasImg(postState.gpCardImage) : null;
+        if (gen !== _pmDrawGen) return;
+        if (gpBgImg) {
+          ctx.drawImage(gpBgImg, 0, 0, W, H);
+          const sc = ctx.createLinearGradient(0, H * 0.40, 0, H);
+          sc.addColorStop(0, 'rgba(0,0,0,0)');
+          sc.addColorStop(0.45, 'rgba(0,0,0,0.72)');
+          sc.addColorStop(1, 'rgba(0,0,0,0.95)');
+          ctx.fillStyle = sc;
+          ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = accent + 'dd';
+          ctx.lineWidth = 10;
+          drawRoundRect(ctx, 18, 18, W - 36, H - 36, 40);
+          ctx.stroke();
+
+          if (postState.showDiscount) {
+            const pctTxt = postState.discountPctText ? `-${postState.discountPctText}%` : '%';
+            drawRoundRect(ctx, W - 196, 44, 142, 72, 20);
+            ctx.fillStyle = '#ef4444';
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.font = '900 36px system-ui, sans-serif';
+            ctx.fillText(pctTxt, W - 125, 92);
+          }
+          if (postState.showEndDate && postState.endDateText) {
+            drawRoundRect(ctx, 44, 44, 290, 58, 18);
+            ctx.fillStyle = 'rgba(245,158,11,0.95)';
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'center';
+            ctx.font = '800 24px system-ui, sans-serif';
+            ctx.fillText(`ENDS: ${postState.endDateText}`, 189, 81);
+          }
+
+          // Duration Pill + 3 Price Bars cleanly overlaid at bottom
+          const durLbl2 = postState.gpDurationLabel || '1 Month';
+          drawRoundRect(ctx, W / 2 - 140, 540, 280, 62, 31);
+          ctx.fillStyle = accent;
+          ctx.fill();
+          ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.font = '800 32px system-ui, sans-serif';
+          ctx.direction = /[؀-ۿ]/.test(durLbl2) ? 'rtl' : 'ltr';
+          ctx.fillText(durLbl2, W / 2, 582);
+          ctx.direction = 'ltr';
+
+          const rows2 = [
+            { lbl: 'HOME ACCOUNT', val: `${postState.priceText} ${postState.currency}`, hi: true },
+            { lbl: 'OWN ACCOUNT', val: `${postState.gpOwnPrice} ${postState.currency}`, hi: false },
+            { lbl: 'OFFICIAL CODE', val: `${postState.gpCodePrice} ${postState.currency}`, hi: false }
+          ];
+          rows2.forEach((r, i) => {
+            const y = 632 + i * 108;
+            drawRoundRect(ctx, 84, y, W - 168, 88, 22);
+            ctx.fillStyle = r.hi ? postState.colorHex : 'rgba(255,255,255,0.14)';
+            ctx.fill();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = r.hi ? postState.colorFg : '#e4e4e7';
+            ctx.font = '700 30px system-ui, sans-serif';
+            ctx.fillText(r.lbl, 128, y + 55);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = r.hi ? postState.colorFg : '#ffffff';
+            ctx.font = '900 40px system-ui, sans-serif';
+            ctx.fillText(r.val, W - 128, y + 58);
+          });
+
+          if (postState.showWatermark) {
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.font = '700 28px system-ui, sans-serif';
+            ctx.fillText(`${state.settings.storeName} • WhatsApp: 0770 474 1165`, W / 2, 1018);
+          }
+          return;
+        }
 
         // Draw matching Game Pass Emblem (4 distinct logo styles)
         ctx.save();
@@ -5519,7 +5649,7 @@
             const edKey = detectEditionKey(title);
             const nt = normGameText(title);
             const nq = normGameText(query);
-            const exactBoost = nt === nq ? 4 : (nt.includes('standard edition') ? 3 : 0);
+            const exactBoost = nt.includes('standard edition') ? 5 : (nt === nq ? 3 : 0);
             const pref = exactBoost - title.length * 0.01;
             if (!byEdition[edKey] || pref > byEdition[edKey].pref) {
               byEdition[edKey] = { pid, title, edKey, pref };
@@ -5590,6 +5720,170 @@
     let lastCoverHits = { new: [], edit: [] };
     const pickedXboxUrls = { new: '', edit: '' };
 
+    // ---------- XBOX-NOW STYLE MULTI-REGION PRICE COMPARISON ----------
+    const XN_REGIONS = [
+      { code: 'TR', flag: '🇹🇷', name: 'Turkey',    cur: 'TRY' },
+      { code: 'AR', flag: '🇦🇷', name: 'Argentina', cur: 'ARS' },
+      { code: 'EG', flag: '🇪🇬', name: 'Egypt',     cur: 'EGP' },
+      { code: 'NG', flag: '🇳🇬', name: 'Nigeria',   cur: 'NGN' },
+      { code: 'CO', flag: '🇨🇴', name: 'Colombia',  cur: 'COP' },
+      { code: 'IN', flag: '🇮🇳', name: 'India',     cur: 'INR' },
+      { code: 'BR', flag: '🇧🇷', name: 'Brazil',    cur: 'BRL' },
+      { code: 'US', flag: '🇺🇸', name: 'USA',       cur: 'USD' }
+    ];
+    let _xnFxRates = { USD: 1, TRY: 36, ARS: 1050, EGP: 50, NGN: 1550, COP: 4200, INR: 86, BRL: 5.9 };
+    let _xnFxLoaded = false;
+    let _xnState = { pid: '', title: '', slot: 'new', rows: [] };
+
+    async function ensureFxRates() {
+      if (_xnFxLoaded) return _xnFxRates;
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.rates) {
+            _xnFxRates = { ..._xnFxRates, ...data.rates };
+            _xnFxLoaded = true;
+          }
+        }
+      } catch {}
+      return _xnFxRates;
+    }
+
+    function closeXboxNowModal() {
+      document.getElementById('xboxNowModal')?.classList.add('hidden');
+    }
+
+    function applyXnPriceToGame(iqdPrice, slot) {
+      const rounded = Math.max(500, Math.round(iqdPrice / 500) * 500);
+      const inp = document.getElementById(slot === 'edit' ? 'editProdPrice' : 'newProdPrice');
+      if (inp) {
+        inp.value = rounded;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      closeXboxNowModal();
+      showToast(isEn() ? `Applied ${fmtIQD(rounded)} to game price!` : `نرخی ${fmtIQD(rounded)} دانرا!`);
+    }
+
+    function applyXnToHomeSwitch(fullIqd, title) {
+      const full = Math.max(1000, Math.round(fullIqd / 500) * 500);
+      const homeEst = Math.max(1000, Math.round((full * 0.55) / 500) * 500);
+      const switchEst = Math.max(1000, Math.round((full * 0.50) / 500) * 500);
+      closeXboxNowModal();
+      setAdminTab('homeswitch');
+      setTimeout(() => {
+        const nm = document.getElementById('hsNewName');
+        const hp = document.getElementById('hsNewHomePrice');
+        const sp = document.getElementById('hsNewSwitchPrice');
+        const fp = document.getElementById('hsNewFullPrice');
+        if (nm) nm.value = title;
+        if (hp) hp.value = homeEst;
+        if (sp) sp.value = switchEst;
+        if (fp) fp.value = full;
+        if (typeof searchHsCovers === 'function') searchHsCovers();
+      }, 80);
+      showToast(isEn() ? 'Pre-filled Home & Switch prices!' : 'نرخی هۆم و سویچ ئامادەکرا!');
+    }
+
+    function rerenderXboxNowRows() {
+      const body = document.getElementById('xnBody');
+      if (!body) return;
+      const en = isEn();
+      const iqdRate = Math.max(1000, Number(document.getElementById('xnIqdRate')?.value) || 1500);
+      if (!_xnState.rows.length) {
+        body.innerHTML = `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">${en ? 'No regional prices found for this edition.' : 'نرخی هەرێمەکان بۆ ئەم ڤێرژنە نەدۆزرایەوە.'}</div>`;
+        return;
+      }
+      const enriched = _xnState.rows.map(r => {
+        const fx = Number(_xnFxRates[r.cur]) || 1;
+        const usd = r.list / fx;
+        const msrpUsd = r.msrp > 0 ? r.msrp / fx : usd;
+        const iqd = Math.round((usd * iqdRate) / 500) * 500;
+        const pct = r.msrp > r.list ? Math.round((1 - r.list / r.msrp) * 100) : 0;
+        return { ...r, usd, msrpUsd, iqd, pct };
+      }).sort((a, b) => a.usd - b.usd);
+
+      const usUsd = (enriched.find(r => r.code === 'US') || enriched[enriched.length - 1]).usd;
+      body.innerHTML = enriched.map((r, idx) => {
+        const diffPct = usUsd > 0 && r.code !== 'US' ? Math.round((1 - r.usd / usUsd) * 100) : 0;
+        return `
+          <div class="p-3 rounded-xl border ${idx === 0 ? 'border-[#107C10] xbox-soft-bg' : 'border-[var(--border)] bg-[var(--background)]'} flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl leading-none">${r.flag}</span>
+              <div>
+                <div class="flex items-center gap-1.5 font-extrabold text-xs sm:text-sm">
+                  <span>${r.name}</span>
+                  <span class="text-[10px] font-mono text-[var(--muted-foreground)]">${r.code}</span>
+                  ${idx === 0 ? `<span class="px-1.5 py-0.5 rounded bg-[#107C10] text-white text-[10px] font-extrabold">${en ? 'Cheapest' : 'هەرزانترین'}</span>` : ''}
+                  ${r.pct > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[10px] font-extrabold">-${r.pct}%</span>` : ''}
+                </div>
+                <div class="text-[11px] text-[var(--muted-foreground)] tabular-nums" dir="ltr">
+                  ${r.list.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${r.cur}
+                  ${diffPct > 0 ? `<span class="text-[#16a34a] font-bold ms-1">(${diffPct}% cheaper vs US)</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 ms-auto">
+              <div class="text-end" dir="ltr">
+                <div class="text-xs sm:text-sm font-black tabular-nums text-[#16a34a]">$${r.usd.toFixed(2)}</div>
+                <div class="text-[11px] font-bold tabular-nums">${fmtIQD(r.iqd)}</div>
+              </div>
+              <button type="button" onclick="applyXnPriceToGame(${r.iqd}, '${esc(_xnState.slot)}')" class="px-2 py-1.5 rounded-lg xbox-btn text-[10px] font-bold cursor-pointer">${en ? 'Use' : 'بەکارهێنان'}</button>
+              <button type="button" onclick="applyXnToHomeSwitch(${r.iqd}, '${esc(_xnState.title.replace(/'/g, ''))}')" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-[10px] font-bold cursor-pointer">H&amp;S</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function openXboxNowComparison(pid, title, slot = 'new') {
+      const modal = document.getElementById('xboxNowModal');
+      const titleEl = document.getElementById('xnTitle');
+      const subEl = document.getElementById('xnSubtitle');
+      const body = document.getElementById('xnBody');
+      const ext = document.getElementById('xnExternalLink');
+      if (!modal) return;
+      _xnState = { pid, title, slot, rows: [] };
+      if (titleEl) titleEl.textContent = title || 'Xbox Game Comparison';
+      if (subEl) subEl.textContent = isEn() ? 'Fetching live official prices from 8 Xbox regions...' : 'هێنانی نرخی فەرمی لە ٨ وڵاتی Xbox Store...';
+      if (ext) ext.href = `https://www.xbox-now.com/en/search?search=${encodeURIComponent(title || '')}`;
+      if (body) body.innerHTML = `<div class="p-8 text-center text-xs text-[var(--muted-foreground)] animate-pulse">⏳ ${isEn() ? 'Comparing Turkey, Argentina, Egypt, Nigeria, Colombia, India, Brazil & USA...' : 'بەراوردکردنی تورکیا، ئەرجەنتین، میسر، نەیجیریا، کۆڵۆمبیا، هیندستان، بەرازیل و ئەمریکا...'}</div>`;
+      modal.classList.remove('hidden');
+
+      await ensureFxRates();
+      const rows = await Promise.all(XN_REGIONS.map(async (rg) => {
+        try {
+          const url = `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${encodeURIComponent(pid)}&market=${rg.code}&languages=en-us`;
+          const res = await fetch(url);
+          if (!res.ok) return null;
+          const d = await res.json();
+          const p = (d.Products || [])[0];
+          const skus = p?.DisplaySkuAvailabilities || [];
+          let found = null;
+          for (const sa of skus) {
+            for (const av of (sa?.Availabilities || [])) {
+              const op = av?.OrderManagementData?.Price;
+              if (op && Number(op.ListPrice) > 0) {
+                found = { ...rg, cur: op.CurrencyCode || rg.cur, list: Number(op.ListPrice), msrp: Number(op.MSRP) || Number(op.ListPrice) };
+                break;
+              }
+            }
+            if (found) break;
+          }
+          return found;
+        } catch {
+          return null;
+        }
+      }));
+      _xnState.rows = rows.filter(Boolean);
+      if (subEl) {
+        subEl.textContent = isEn()
+          ? `Live official Microsoft Store comparison • ${_xnState.rows.length} regions • sorted cheapest first`
+          : `بەراوردی ڕاستەوخۆی ستۆری فەرمی • ${_xnState.rows.length} وڵات • لە هەرزانترینەوە ڕیزکراوە`;
+      }
+      rerenderXboxNowRows();
+    }
+
     function renderCoverHitsGrid(slot) {
       const resultsEl = document.getElementById(slot === 'new' ? 'newCoverSearchResults' : 'editCoverSearchResults');
       if (!resultsEl) return;
@@ -5609,6 +5903,7 @@
                 <div class="px-1.5 py-1 text-[10px] font-semibold truncate text-[var(--foreground)]" dir="ltr">${esc(h.editionLabel || h.title)}</div>
               </button>
               ${h.xboxUrl ? `<a href="${esc(h.xboxUrl)}" target="_blank" rel="noopener noreferrer" class="block text-center text-[10px] font-bold text-[#16a34a] hover:underline truncate" dir="ltr">${h.usdLabel ? esc(h.usdLabel) + ' • ' : ''}Xbox.com ↗</a>` : ''}
+              ${h.pid ? `<button type="button" onclick="openXboxNowComparison('${esc(h.pid)}', '${esc(h.title.replace(/'/g, ''))}', '${slot}')" class="w-full py-1 px-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 text-[10px] font-extrabold cursor-pointer truncate">📊 Xbox-Now</button>` : ''}
             </div>
           `).join('')}
         </div>
@@ -5662,7 +5957,7 @@
           const searchUrl = `https://www.xbox.com/en-US/search/results?q=${encodeURIComponent(directPid ? hits[0].title : q)}`;
           statusEl.innerHTML = `${en
             ? `Found ${hits.length} edition(s) on Xbox Store (${esc(edList)}) — `
-            : `${hits.length} ڤێرژن لە Xbox.com دۆزرایەوە (${esc(edList)}) — `} <a href="${esc(searchUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-bold underline" dir="ltr">Xbox.com ↗</a>`;
+            : `${hits.length} ڤێرژن لە Xbox.com دۆزرایەوە (${esc(edList)}) — `} <a href="${esc(searchUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-bold underline" dir="ltr">Xbox.com ↗</a> • <a href="https://www.xbox-now.com/en/search?search=${encodeURIComponent(directPid ? hits[0].title : q)}" target="_blank" rel="noopener noreferrer" class="text-amber-600 font-bold underline" dir="ltr">Xbox-Now ↗</a>`;
         }
         renderCoverHitsGrid(slot);
       } catch {
@@ -6445,5 +6740,33 @@
       if (currentView === 'admin' && adminTab === 'products') renderAdmin();
     }, 30000);
   </script>
+  <!-- Xbox-Now Style Regional Price Comparison Modal -->
+  <div id="xboxNowModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeXboxNowModal()"></div>
+    <div class="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-2xl overflow-hidden">
+      <div class="flex items-start justify-between gap-3 p-4 border-b border-[var(--border)]">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-[#107C10] text-white text-[10px] font-extrabold uppercase">Xbox-Now</span>
+            <h3 id="xnTitle" class="font-extrabold text-sm sm:text-base truncate" dir="ltr">Game Price Comparison</h3>
+          </div>
+          <p id="xnSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">Loading live official Xbox Store prices across 8 regions...</p>
+        </div>
+        <button type="button" onclick="closeXboxNowModal()" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-rose-500 text-sm font-bold cursor-pointer shrink-0">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[var(--background)] border-b border-[var(--border)] text-xs">
+        <label class="inline-flex items-center gap-1.5 font-semibold">
+          <span>1 USD =</span>
+          <input id="xnIqdRate" type="number" step="10" min="1000" value="1500" onchange="rerenderXboxNowRows()" class="w-20 h-7 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold tabular-nums text-center" dir="ltr" />
+          <span>IQD</span>
+        </label>
+        <a id="xnExternalLink" href="https://www.xbox-now.com/en/game-comparison" target="_blank" rel="noopener noreferrer"
+          class="px-3 py-1 rounded-lg xbox-soft-bg text-[#16a34a] font-bold hover:underline" dir="ltr">
+          xbox-now.com ↗
+        </a>
+      </div>
+      <div id="xnBody" class="p-4 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
 </body>
 </html>
