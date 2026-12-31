@@ -122,6 +122,7 @@
         <button data-nav="homeswitch" onclick="navigate('homeswitch')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navHomeSwitch">هۆم و سویچ</button>
         <button data-nav="gamepass" onclick="navigate('gamepass')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navGamePass">گەیم پاس</button>
         <button data-nav="giftcards" onclick="navigate('giftcards')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navGiftCards">گیفت کارت</button>
+        <button type="button" onclick="openStoreDlcCategory()" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navDlc">DLC</button>
         <button data-nav="orders" onclick="navigate('orders')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer" data-i18n="navOrders">داواکارییەکانم</button>
         <button data-nav="admin" onclick="navigate('admin')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium transition cursor-pointer flex items-center gap-1.5">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/></svg>
@@ -1327,7 +1328,8 @@
       action: 'ئاکشن و سەرکێشی',
       shooter: 'شووتەر',
       racing: 'پێشبڕکێ',
-      giftcard: 'گیفت کارت'
+      giftcard: 'گیفت کارت',
+      dlc: 'DLC و پارەی ناو یاری'
     };
 
     const KURDISTAN_CITIES = ['هەولێر', 'سلێمانی', 'دهۆک', 'هەڵەبجە', 'کەرکوک', 'زاخۆ', 'سۆران', 'ڕانیە', 'کۆیە', 'کەلار', 'دەربەندیخان', 'شەقڵاوە'];
@@ -1429,7 +1431,8 @@
       action: 'Action & Adventure',
       shooter: 'Shooter',
       racing: 'Racing',
-      giftcard: 'Gift Cards'
+      giftcard: 'Gift Cards',
+      dlc: 'DLC & Currencies'
     };
 
     const FAQ_ITEMS_EN = [
@@ -2112,6 +2115,17 @@
     }
 
     // ---------- NAVIGATION ----------
+    function openStoreDlcCategory() {
+      wishlistOnly = false;
+      selectedCategory = 'dlc';
+      navigate('store');
+      renderCategoryChips();
+      renderCatalog();
+      setTimeout(() => {
+        document.getElementById('catalogAnchor')?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+
     function navigate(view) {
       currentView = view;
       ['store', 'homeswitch', 'gamepass', 'giftcards', 'orders', 'admin'].forEach(v => {
@@ -4285,6 +4299,17 @@
       gpCardImage: './assets/gp-essential.jpg'
     };
 
+    let _postMakerReturnTab = 'products';
+    let _postMakerReturnGpMode = '';
+
+    function goBackFromPostMaker() {
+      const target = _postMakerReturnTab || 'products';
+      if (target === 'gameprices' && _postMakerReturnGpMode) {
+        _gpBrowserState.mode = _postMakerReturnGpMode;
+      }
+      setAdminTab(target);
+    }
+
     function switchPostMakerMode(mode) {
       if (mode === 'gp') {
         const plan = getGpPlans()[0];
@@ -4342,6 +4367,9 @@
     function openProductInPostMaker(id) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
+      _postMakerReturnTab = 'products';
+      _postMakerReturnGpMode = '';
+      postState.targetCategory = p.category || 'action';
       postState.mode = 'game';
       postState.title = p.name;
       postState.priceText = Math.round(effectivePrice(p)).toLocaleString('en-US');
@@ -4361,6 +4389,8 @@
     }
 
     function openGpInPostMaker(planId, durId) {
+      _postMakerReturnTab = 'gp';
+      _postMakerReturnGpMode = '';
       const plan = getGpPlans().find(p => p.id === planId) || getGpPlans()[0];
       const dur = getGpDurations().find(d => String(d.id) === String(durId)) || getGpDurations()[0];
       const pr = plan.prices[dur.id] || { home: 12000, private: 18000, code: 24000, old: 26000 };
@@ -4381,6 +4411,8 @@
     function openHsInPostMaker(hsId) {
       const g = (state.homeSwitchGames || []).find(x => x.id === hsId);
       if (!g) return;
+      _postMakerReturnTab = 'homeswitch';
+      _postMakerReturnGpMode = '';
       postState.mode = 'hs';
       postState.title = g.name;
       postState.homePriceText = Math.round(g.homePrice).toLocaleString('en-US');
@@ -4485,9 +4517,14 @@
       wrap.innerHTML = `
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-            <div>
+            <div class="flex items-start gap-2.5">
+              <button type="button" onclick="goBackFromPostMaker()" class="h-9 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-extrabold cursor-pointer shrink-0">
+                ${en ? '← Back' : '→ گەڕانەوە'}
+              </button>
+              <div>
               <h2 class="text-lg font-extrabold">${en ? 'Post Image Studio (1080×1080 Square)' : 'دروستکەری وێنەی پۆست (چوارگۆشە 1080×1080)'}</h2>
               <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Create Facebook, Instagram & WhatsApp posts with Xbox logos, custom prices, colors, and Game Pass art.' : 'وێنەی ئامادە بۆ فەیسبووک و ئینستاگرام و واتسئەپ دروست بکە — لۆگۆ، نرخ، ڕەنگ، ٤–٥ وێنە و دیزاینی گەیم پاس!'}</p>
+              </div>
             </div>
             <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1">
               <button type="button" onclick="switchPostMakerMode('game');" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='game' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game' : 'یاری'}</button>
@@ -5188,7 +5225,7 @@
         const newProd = {
           id: 'g-' + Date.now().toString(36),
           name,
-          category: 'action',
+          category: postState.targetCategory || 'action',
           console: 'Series X|S',
           price: salePrice,
           oldPrice: regPrice,
@@ -6205,6 +6242,9 @@
     }
 
     function openXnInPostMaker(iqdPrice, pct, endDate, msrpIqd = 0) {
+      _postMakerReturnTab = 'gameprices';
+      _postMakerReturnGpMode = _gpBrowserState.mode || 'search';
+      postState.targetCategory = _gpBrowserState.mode === 'dlc' ? 'dlc' : 'action';
       const rounded = Math.max(500, Math.round(iqdPrice / 500) * 500);
       const oldRounded = msrpIqd > rounded ? Math.max(500, Math.round(msrpIqd / 500) * 500) : (pct > 0 && pct < 99 ? Math.round((rounded / (1 - pct / 100)) / 500) * 500 : 0);
       postState.mode = 'game';
@@ -6706,10 +6746,10 @@
 
     // ---------- DLC & IN-GAME CURRENCY COMPARISON (ALL 30 REGIONS + POST IMAGE) ----------
     const DLC_CATEGORIES = [
-      { id: 'all',          label: 'All DLC',            queries: ['Fortnite', 'Apex Legends', 'Rocket League', '2,400 Call', '1,100 Call', '2,670', 'Overwatch', 'PUBG', 'Roblox', 'Marvel Rivals', 'Dead by Daylight', 'Warframe', 'Genshin'] },
+      { id: 'all',          label: 'All DLC',            queries: ['Fortnite', 'Apex Legends', 'Rocket League', '2,400 Call', '1,100 Call', '2,670', 'Overwatch', 'PUBG', 'Roblox', 'Marvel Rivals', 'Dead by Daylight', 'Warframe', 'Genshin'], extraPids: ['9NGDHRZSJHB1', '9NP3787QTSC1', '9NZQW75F1CSD', '9PC4LG7M89H1'] },
       { id: 'r6',           label: 'Rainbow Six (R6)',   queries: ['2,670', '1,200 R6C', 'R6C', 'Rainbow Six', '4,920', '7,560', '16,000'] },
       { id: 'cod',          label: 'Call of Duty (CP)',  queries: ['1,100 Call', '2,400 Call', '5,000 Call', '9,500'] },
-      { id: 'fortnite',     label: 'Fortnite (V-Bucks)', queries: ['Fortnite'] },
+      { id: 'fortnite',     label: 'Fortnite (V-Bucks)', queries: ['Fortnite'], extraPids: ['9NGDHRZSJHB1', '9NP3787QTSC1', '9NZQW75F1CSD', '9PC4LG7M89H1'] },
       { id: 'rocketleague', label: 'Rocket League',      queries: ['Rocket League'] },
       { id: 'apex',         label: 'Apex Legends',       queries: ['Apex Legends'] },
       { id: 'overwatch',    label: 'Overwatch',          queries: ['Overwatch'] },
@@ -6747,6 +6787,9 @@
       const uniqueQ = [...new Set(queries)];
       const seen = new Set();
       const pids = [];
+      if (!customQuery.trim() && Array.isArray(cat.extraPids)) {
+        cat.extraPids.forEach(ep => { if (ep && !seen.has(ep)) { seen.add(ep); pids.push(ep); } });
+      }
       try {
         await Promise.all(uniqueQ.map(async (q) => {
           try {
@@ -6775,12 +6818,32 @@
             const pRes = await fetchWithTimeout(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${chunk.join(',')}&market=US&languages=en-us`, 6000);
             if (!pRes.ok) continue;
             const pData = await pRes.json();
+            const missingForTr = [];
             for (const prod of (pData.Products || [])) {
               const usPrice = extractProdPriceRow(prod, { code: 'US', flag: '🇺🇸', name: 'United States', cur: 'USD' });
-              if (!usPrice) continue;
+              if (!usPrice) {
+                missingForTr.push(prod.ProductId);
+                continue;
+              }
               const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || '');
               if (!hit) continue;
               found.push({ ...hit, cheapest: usPrice, checking: true, isDlc: true });
+            }
+            // Fallback lookup in Turkey market for cheaper TR-specific SKUs (e.g. Fortnite V-Bucks TRY 2,298)
+            if (missingForTr.length) {
+              try {
+                const trRes = await fetchWithTimeout(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${missingForTr.join(',')}&market=TR&languages=en-us`, 6000);
+                if (trRes.ok) {
+                  const trData = await trRes.json();
+                  for (const prod of (trData.Products || [])) {
+                    const trPrice = extractProdPriceRow(prod, { code: 'TR', flag: '🇹🇷', name: 'Turkey', cur: 'TRY' });
+                    if (!trPrice) continue;
+                    const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || '');
+                    if (!hit) continue;
+                    found.push({ ...hit, title: hit.title + ' (TR)', cheapest: trPrice, checking: true, isDlc: true });
+                  }
+                }
+              } catch {}
             }
             _gpBrowserState.dlcCards = found.slice(0, 60);
             _gpBrowserState.dlcLoading = false;
@@ -6823,6 +6886,9 @@
       if (ev) ev.stopPropagation();
       const c = _gpBrowserState.dlcCards[idx];
       if (!c) return;
+      _postMakerReturnTab = 'gameprices';
+      _postMakerReturnGpMode = 'dlc';
+      postState.targetCategory = 'dlc';
       const iqdPerUsd = getXnIqdPerUsd();
       const feeMult = getXnFeeMult();
       const ch = c.cheapest ? computeRowPricing(c.cheapest, iqdPerUsd, feeMult) : null;
