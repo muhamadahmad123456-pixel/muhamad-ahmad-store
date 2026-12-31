@@ -6388,6 +6388,12 @@
 
     function setGpBrowseMode(mode) {
       _gpBrowserState.mode = (mode === 'hotsale' || mode === 'dlc') ? mode : 'search';
+      if (_gpBrowserState.mode === 'dlc') {
+        _gpBrowserState.loading = false;
+        _gpBrowserState.hotScanning = false;
+      } else {
+        _gpBrowserState.dlcLoading = false;
+      }
       renderGamePricesTab();
       if (_gpBrowserState.mode === 'hotsale' && !_gpBrowserState.hotLoadedOnce) {
         loadXboxHotSales();
@@ -6724,6 +6730,8 @@
       _gpBrowserState.mode = 'dlc';
       _gpBrowserState.dlcCat = cat.id;
       _gpBrowserState.dlcQuery = customQuery || '';
+      _gpBrowserState.loading = false;
+      _gpBrowserState.hotScanning = false;
       _gpBrowserState.dlcLoading = true;
       _gpBrowserState.dlcLoadedOnce = true;
       _gpBrowserState.dlcCards = [];
@@ -6844,7 +6852,8 @@
 
       const isDlc = _gpBrowserState.mode === 'dlc';
       const isHot = _gpBrowserState.mode === 'hotsale';
-      if (_gpBrowserState.loading || (isDlc && _gpBrowserState.dlcLoading)) {
+      const showSpinner = isDlc ? _gpBrowserState.dlcLoading : _gpBrowserState.loading;
+      if (showSpinner) {
         grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)] animate-pulse">⏳ ${isDlc ? (en ? 'Loading DLC & in-game currencies...' : 'هێنانی DLC و پارەی ناو یارییەکان...') : (en ? 'Searching official Xbox Store...' : 'گەڕان لە ستۆری فەرمی Xbox...')}</div>`;
         return;
       }
