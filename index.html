@@ -6018,6 +6018,12 @@
       hotSort: 'discount',
       hotScanning: false,
       hotStatus: '',
+      dlcCards: [],
+      dlcCat: 'all',
+      dlcQuery: '',
+      dlcLoading: false,
+      dlcLoadedOnce: false,
+      dlcStatus: '',
       loading: false,
       loadedOnce: false,
       hotLoadedOnce: false,
@@ -6371,10 +6377,12 @@
     ];
 
     function setGpBrowseMode(mode) {
-      _gpBrowserState.mode = mode === 'hotsale' ? 'hotsale' : 'search';
+      _gpBrowserState.mode = (mode === 'hotsale' || mode === 'dlc') ? mode : 'search';
       renderGamePricesTab();
       if (_gpBrowserState.mode === 'hotsale' && !_gpBrowserState.hotLoadedOnce) {
         loadXboxHotSales();
+      } else if (_gpBrowserState.mode === 'dlc' && !_gpBrowserState.dlcLoadedOnce) {
+        loadDlcComparison('all');
       }
     }
 
@@ -6680,6 +6688,138 @@
       await enrichVisibleHotCards();
     }
 
+    // ---------- DLC & IN-GAME CURRENCY COMPARISON (ALL 30 REGIONS + POST IMAGE) ----------
+    const DLC_CATEGORIES = [
+      { id: 'all',          label: 'All DLC',            queries: ['Fortnite', 'Apex Legends', 'Rocket League', '2,400 Call', '1,100 Call', '2,670', 'Overwatch', 'PUBG', 'Roblox', 'Marvel Rivals', 'Dead by Daylight', 'Warframe', 'Genshin'] },
+      { id: 'r6',           label: 'Rainbow Six (R6)',   queries: ['2,670', '1,200 R6', '600 R6', '4,920', '7,560', '16,000', 'Rainbow Six Extraction'] },
+      { id: 'cod',          label: 'Call of Duty (CP)',  queries: ['1,100 Call', '2,400 Call', '5,000 Call', '9,500'] },
+      { id: 'fortnite',     label: 'Fortnite (V-Bucks)', queries: ['Fortnite'] },
+      { id: 'rocketleague', label: 'Rocket League',      queries: ['Rocket League'] },
+      { id: 'apex',         label: 'Apex Legends',       queries: ['Apex Legends'] },
+      { id: 'overwatch',    label: 'Overwatch',          queries: ['Overwatch'] },
+      { id: 'pubg',         label: 'PUBG (G-Coin)',      queries: ['PUBG'] },
+      { id: 'roblox',       label: 'Roblox (Robux)',     queries: ['Roblox'] },
+      { id: 'rivals',       label: 'Marvel Rivals',      queries: ['Marvel Rivals'] },
+      { id: 'dbd',          label: 'Dead by Daylight',   queries: ['Dead by Daylight'] },
+      { id: 'warframe',     label: 'Warframe',           queries: ['Warframe'] },
+      { id: 'genshin',      label: 'Genshin Impact',     queries: ['Genshin'] },
+      { id: 'fc',           label: 'EA SPORTS FC',       queries: ['EA SPORTS FC', 'FIFA'] },
+      { id: 'destiny',      label: 'Destiny 2',          queries: ['Destiny 2'] }
+    ];
+
+    const DLC_MATCH_RE = /\b(credit|credits|coin|coins|point|points|v-buck|v-bucks|vbuck|vbucks|silver|robux|g-coin|lattice|auric|platinum|crystal|crystals|pack|bundle|currency|pass|token|shard|shark|starter|expansion|dlc|crew|bonus|prem|tier)\b/i;
+
+    async function loadDlcComparison(catId, customQuery = '') {
+      const cat = DLC_CATEGORIES.find(c => c.id === catId) || DLC_CATEGORIES[0];
+      _gpBrowserState.mode = 'dlc';
+      _gpBrowserState.dlcCat = cat.id;
+      _gpBrowserState.dlcQuery = customQuery || '';
+      _gpBrowserState.dlcLoading = true;
+      _gpBrowserState.dlcLoadedOnce = true;
+      _gpBrowserState.dlcCards = [];
+      _gpBrowserState.dlcStatus = isEn() ? `Loading ${cat.label} DLC & currencies...` : `هێنانی DLC و پارەی ناو یاری (${cat.label})...`;
+      const seq = ++_gpBrowserState.seq;
+      renderGamePricesTab();
+
+      await ensureFxRates();
+      const queries = customQuery.trim()
+        ? [customQuery.trim(), ...expandXboxSearchQueries(customQuery.trim()).uniqueQueries]
+        : cat.queries;
+      const uniqueQ = [...new Set(queries)];
+      const seen = new Set();
+      const pids = [];
+      try {
+        await Promise.all(uniqueQ.map(async (q) => {
+          try {
+            const url = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&top=15&productFamilyNames=Games&query=${encodeURIComponent(q)}`;
+            const res = await fetch(url);
+            if (!res.ok) return;
+            const data = await res.json();
+            for (const grp of (data.Results || [])) {
+              for (const p of (grp.Products || [])) {
+                const pid = p.ProductId;
+                const title = (p.Title || '').trim();
+                if (!pid || seen.has(pid)) continue;
+                // In curated categories, keep DLC/currency/packs and skip bare base games
+                if (!customQuery.trim() && !DLC_MATCH_RE.test(title)) continue;
+                seen.add(pid);
+                pids.push(pid);
+              }
+            }
+          } catch {}
+        }));
+
+        const found = [];
+        for (let i = 0; i < pids.length; i += 20) {
+          if (seq !== _gpBrowserState.seq) return;
+          const chunk = pids.slice(i, i + 20);
+          const pRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${chunk.join(',')}&market=US&languages=en-us`);
+          if (!pRes.ok) continue;
+          const pData = await pRes.json();
+          for (const prod of (pData.Products || [])) {
+            const usPrice = extractProdPriceRow(prod, { code: 'US', flag: '🇺🇸', name: 'United States', cur: 'USD' });
+            if (!usPrice) continue;
+            const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || '');
+            if (!hit) continue;
+            found.push({ ...hit, cheapest: usPrice, checking: true, isDlc: true });
+          }
+        }
+        if (seq !== _gpBrowserState.seq) return;
+        _gpBrowserState.dlcCards = found.slice(0, 60);
+      } catch {}
+
+      if (seq !== _gpBrowserState.seq) return;
+      _gpBrowserState.dlcLoading = false;
+      _gpBrowserState.dlcStatus = isEn()
+        ? `${_gpBrowserState.dlcCards.length} DLC & currency packs found • tap 🎨 for post image or card for all 30 regions`
+        : `${_gpBrowserState.dlcCards.length} پاکێجی DLC و پارەی ناو یاری دۆزرایەوە • کرتە لە 🎨 بکە بۆ وێنەی پۆست`;
+      renderGamePricesTab();
+
+      // Compare cheapest region in parallel batches of 6
+      const batch = 6;
+      for (let i = 0; i < _gpBrowserState.dlcCards.length; i += batch) {
+        if (seq !== _gpBrowserState.seq) return;
+        const slice = _gpBrowserState.dlcCards.slice(i, i + batch);
+        await Promise.all(slice.map(async (card) => {
+          const res = await Promise.all(XN_FAST_REGIONS.map(rg => fetchXboxPriceForRegion(card.pid, rg)));
+          if (seq !== _gpBrowserState.seq) return;
+          const priced = res.filter(Boolean);
+          card.checking = false;
+          if (priced.length) {
+            const iqdPerUsd = getXnIqdPerUsd();
+            const feeMult = getXnFeeMult();
+            priced.sort((a, b) => computeRowPricing(a, iqdPerUsd, feeMult).usd - computeRowPricing(b, iqdPerUsd, feeMult).usd);
+            card.cheapest = priced[0];
+          }
+        }));
+        renderGamePricesGridOnly();
+      }
+    }
+
+    function openDlcInPostMaker(idx, ev) {
+      if (ev) ev.stopPropagation();
+      const c = _gpBrowserState.dlcCards[idx];
+      if (!c) return;
+      const iqdPerUsd = getXnIqdPerUsd();
+      const feeMult = getXnFeeMult();
+      const ch = c.cheapest ? computeRowPricing(c.cheapest, iqdPerUsd, feeMult) : null;
+      const rounded = ch ? Math.max(500, Math.round(ch.iqd / 500) * 500) : 10000;
+      const oldRounded = ch && ch.msrpUsd > ch.baseUsd ? Math.max(500, Math.round((ch.msrpUsd * iqdPerUsd) / 500) * 500) : 0;
+      postState.mode = 'game';
+      postState.title = c.title;
+      postState.priceText = rounded.toLocaleString('en-US');
+      postState.oldPriceText = oldRounded > rounded ? oldRounded.toLocaleString('en-US') : '';
+      postState.discountPctText = ch && ch.pct > 0 ? String(ch.pct) : '';
+      postState.showDiscount = Boolean(ch && ch.pct > 0);
+      postState.endDateText = ch?.endDate ? ch.endDate.slice(0, 10) : new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+      postState.showEndDate = Boolean(ch?.endDate);
+      postState.publishOnSave = false;
+      postState.covers = c.hd ? [{ url: c.hd, label: 'DLC' }] : [];
+      postState.selectedCoverIdx = 0;
+      setAdminTab('postmaker');
+      showToast(isEn() ? 'DLC loaded into Post Image Studio!' : 'ئامادەیە بۆ دروستکردنی وێنەی پۆست!');
+    }
+
     function renderGamePricesGridOnly() {
       const grid = document.getElementById('gpBrowseGrid');
       if (!grid) return;
@@ -6687,23 +6827,26 @@
       const iqdPerUsd = getXnIqdPerUsd();
       const feeMult = getXnFeeMult();
 
-      if (_gpBrowserState.loading) {
-        grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)] animate-pulse">⏳ ${en ? 'Searching official Xbox Store...' : 'گەڕان لە ستۆری فەرمی Xbox...'}</div>`;
+      const isDlc = _gpBrowserState.mode === 'dlc';
+      const isHot = _gpBrowserState.mode === 'hotsale';
+      if (_gpBrowserState.loading || (isDlc && _gpBrowserState.dlcLoading)) {
+        grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)] animate-pulse">⏳ ${isDlc ? (en ? 'Loading DLC & in-game currencies...' : 'هێنانی DLC و پارەی ناو یارییەکان...') : (en ? 'Searching official Xbox Store...' : 'گەڕان لە ستۆری فەرمی Xbox...')}</div>`;
         return;
       }
-      const isHot = _gpBrowserState.mode === 'hotsale';
-      let fullList = isHot ? getFilteredHotCards() : _gpBrowserState.cards;
-      if (!isHot && _gpBrowserState.onlyDiscounts) {
+      let fullList = isDlc ? _gpBrowserState.dlcCards : (isHot ? getFilteredHotCards() : _gpBrowserState.cards);
+      if (!isHot && !isDlc && _gpBrowserState.onlyDiscounts) {
         fullList = fullList.filter(c => c.cheapest && c.cheapest.msrp > c.cheapest.list);
       }
       if (!fullList.length) {
-        grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)]">${isHot
-          ? (_gpBrowserState.hotScanning
-            ? (en ? 'Scanning Xbox.com deals...' : 'گەڕان لە داشکاندنەکانی Xbox.com...')
-            : (en ? 'No discounted Xbox.com games matched your filter.' : 'هیچ یارییەکی داشکێنراو نەدۆزرایەوە.'))
-          : (_gpBrowserState.onlyDiscounts
-            ? (en ? 'No discounts found for this search — turn off "Discounts only".' : 'هیچ داشکاندنێک بۆ ئەم سێرچە نەبوو — فلتەری «تەنها داشکاندن» بکوژێنەرەوە.')
-            : (en ? 'No Xbox games found. Try another name or paste an xbox.com link.' : 'هیچ یارییەک نەدۆزرایەوە. ناوێکی تر بنووسە یان لینکی xbox.com دابنێ.'))}</div>`;
+        grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)]">${isDlc
+          ? (en ? 'No DLC/currency packs found — try another game category.' : 'هیچ DLC یان پارەی ناو یاری نەدۆزرایەوە — بەشێکی تر تاقی بکەرەوە.')
+          : isHot
+            ? (_gpBrowserState.hotScanning
+              ? (en ? 'Scanning Xbox.com deals...' : 'گەڕان لە داشکاندنەکانی Xbox.com...')
+              : (en ? 'No discounted Xbox.com games matched your filter.' : 'هیچ یارییەکی داشکێنراو نەدۆزرایەوە.'))
+            : (_gpBrowserState.onlyDiscounts
+              ? (en ? 'No discounts found for this search — turn off "Discounts only".' : 'هیچ داشکاندنێک بۆ ئەم سێرچە نەبوو — فلتەری «تەنها داشکاندن» بکوژێنەرەوە.')
+              : (en ? 'No Xbox games found. Try another name or paste an xbox.com link.' : 'هیچ یارییەک نەدۆزرایەوە. ناوێکی تر بنووسە یان لینکی xbox.com دابنێ.'))}</div>`;
         return;
       }
       const list = isHot ? fullList.slice(0, _gpBrowserState.hotLimit) : fullList;
@@ -6733,7 +6876,8 @@
             <div class="relative aspect-[3/4] sm:aspect-square w-full bg-[#060b14] overflow-hidden" dir="ltr">
               <img src="${esc(c.hd)}" ${c.fallback ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(c.fallback)}';}"` : ''} alt="${esc(c.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
               <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.85) 100%);"></div>
-              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#16a34a] text-white text-[11px] font-extrabold shadow">Xbox</span>
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full ${isDlc ? 'bg-purple-600' : 'bg-[#16a34a]'} text-white text-[11px] font-extrabold shadow">${isDlc ? 'DLC' : 'Xbox'}</span>
+              ${isDlc ? `<span role="button" onclick="openDlcInPostMaker(${idx}, event)" title="${en ? 'Create Post Image' : 'دروستکردنی وێنەی پۆست'}" class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/75 hover:bg-[#16a34a] border border-white/25 text-white text-[11px] font-bold shadow cursor-pointer">🎨</span>` : ''}
               ${ch && (ch.pct > 0 || cd) ? `
                 <div class="absolute inset-x-2 bottom-2 flex items-center justify-between gap-1">
                   ${ch.pct > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold shadow">-${ch.pct}%</span>` : '<span></span>'}
@@ -6797,9 +6941,12 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="inline-flex rounded-xl border border-slate-700 bg-slate-900 p-1 gap-1">
               <button type="button" onclick="setGpBrowseMode('search')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${_gpBrowserState.mode === 'search' ? 'bg-[#16a34a] text-white' : 'text-slate-300 hover:text-white'}">🔎 ${en ? 'Search All' : 'سێرچی هەموو'}</button>
-              <button type="button" onclick="setGpBrowseMode('hotsale')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${_gpBrowserState.mode === 'hotsale' ? 'bg-rose-600 text-white' : 'text-slate-300 hover:text-white'}">🔥 ${en ? 'Hot Sale (Xbox.com)' : 'داشکاندنی گەرم (Hot Sell)'}${_gpBrowserState.hotCards.length ? ` (${_gpBrowserState.hotCards.length})` : ''}</button>
+              <button type="button" onclick="setGpBrowseMode('hotsale')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${_gpBrowserState.mode === 'hotsale' ? 'bg-rose-600 text-white' : 'text-slate-300 hover:text-white'}">🔥 ${en ? 'Hot Sale' : 'Hot Sell'}${_gpBrowserState.hotCards.length ? ` (${_gpBrowserState.hotCards.length})` : ''}</button>
+              <button type="button" onclick="setGpBrowseMode('dlc')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${_gpBrowserState.mode === 'dlc' ? 'bg-purple-600 text-white' : 'text-slate-300 hover:text-white'}">💎 DLC Comparison${_gpBrowserState.dlcCards.length ? ` (${_gpBrowserState.dlcCards.length})` : ''}</button>
             </div>
-            ${_gpBrowserState.mode === 'hotsale'
+            ${_gpBrowserState.mode === 'dlc'
+              ? `<button type="button" onclick="loadDlcComparison(_gpBrowserState.dlcCat, _gpBrowserState.dlcQuery)" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-purple-500 text-xs font-bold text-purple-300 cursor-pointer">↺ ${en ? 'Refresh DLC' : 'نوێکردنەوە'}</button>`
+              : _gpBrowserState.mode === 'hotsale'
               ? `<button type="button" onclick="loadXboxHotSales(true)" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-rose-500 text-xs font-bold text-rose-400 cursor-pointer">↺ ${en ? 'Refresh Deals' : 'نوێکردنەوە'}</button>`
               : `<label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 cursor-pointer">
                   <input type="checkbox" ${_gpBrowserState.onlyDiscounts ? 'checked' : ''} onchange="toggleGpOnlyDiscounts()" class="accent-rose-500 w-4 h-4" />
@@ -6819,6 +6966,23 @@
                 <button type="button" onclick="searchGamePricesBrowser('${esc(q)}')" class="px-3 py-1 rounded-full border ${_gpBrowserState.query === q ? 'bg-[#16a34a] border-[#16a34a] text-white' : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-[#16a34a]'} font-semibold cursor-pointer">${esc(q)}</button>
               `).join('')}
               ${_xnFxDate ? `<span class="ms-auto text-[11px] text-slate-400 font-semibold" dir="ltr">FX: ${esc(_xnFxDate)}</span>` : ''}
+            </div>
+          ` : _gpBrowserState.mode === 'dlc' ? `
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-purple-500/10 border border-purple-500/30 rounded-xl px-3.5 py-2.5">
+                <span>💎 ${esc(_gpBrowserState.dlcStatus || (en ? 'Compare DLC & in-game currency packs across all 30 Xbox regions — tap 🎨 to make a post image!' : 'بەراوردکردنی DLC و پارەی ناو یاری لە هەموو ٣٠ وڵات — کرتە لە 🎨 بکە بۆ وێنەی پۆست!'))}</span>
+                ${_xnFxDate ? `<span class="text-[11px] text-slate-400 font-semibold" dir="ltr">FX: ${esc(_xnFxDate)}</span>` : ''}
+              </div>
+              <form onsubmit="event.preventDefault(); loadDlcComparison('all', document.getElementById('dlcSearchInput').value);" class="flex gap-2">
+                <input id="dlcSearchInput" dir="ltr" value="${esc(_gpBrowserState.dlcQuery || '')}" placeholder="R6 Credits, COD Points, V-Bucks, Rocket League, Apex Coins..."
+                  class="flex-1 min-w-0 h-10 px-3.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 focus:outline-none text-xs text-white placeholder-slate-400" />
+                <button type="submit" class="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold cursor-pointer shrink-0">🔎 ${en ? 'Search' : 'سێرچ'}</button>
+              </form>
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                ${DLC_CATEGORIES.map(cat => `
+                  <button type="button" onclick="loadDlcComparison('${cat.id}')" class="px-3 py-1 rounded-full border ${_gpBrowserState.dlcCat === cat.id && !_gpBrowserState.dlcQuery ? 'bg-purple-600 border-purple-600 text-white' : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-purple-500'} font-semibold cursor-pointer">${esc(cat.label)}</button>
+                `).join('')}
+              </div>
             </div>
           ` : `
             <div class="space-y-2.5">
