@@ -5728,7 +5728,7 @@
     // ---------- ALL-REGION XBOX STORE GAME PRICES & COMPARISON (30 REGIONS) ----------
     const XN_REGIONS = [
       { code: 'AR', flag: '🇦🇷', name: 'Argentina',      cur: 'ARS', tax: true },
-      { code: 'TR', flag: '🇹🇷', name: 'Turkey',         cur: 'TRY', tax: true },
+      { code: 'TR', flag: '🇹🇷', name: 'Turkey',         cur: 'TRY' },
       { code: 'EG', flag: '🇪🇬', name: 'Egypt',          cur: 'EGP' },
       { code: 'NG', flag: '🇳🇬', name: 'Nigeria',        cur: 'NGN' },
       { code: 'CO', flag: '🇨🇴', name: 'Colombia',       cur: 'COP' },
@@ -6016,7 +6016,7 @@
       if (feeBtn) {
         const on = Boolean(state.settings?.xnIncludeFee);
         feeBtn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${on ? 'bg-[#16a34a] border-[#16a34a] text-white' : 'border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]'}`;
-        feeBtn.textContent = on ? '×1.25 ON' : '×1.25 OFF';
+        feeBtn.textContent = on ? 'AR ×1.25 ON' : 'AR ×1.25 OFF';
       }
       if (rateBadge) {
         rateBadge.textContent = _xnFxDate
@@ -6243,8 +6243,8 @@
                 $100 = ${usdPer100.toLocaleString('en-US')} IQD ✎
               </button>
               ${isCustom ? `<button type="button" onclick="resetXnToOfficialRate()" class="px-2.5 py-1.5 rounded-full border border-slate-700 bg-slate-900 text-[11px] font-bold text-[#4ade80] cursor-pointer">↺ ${en ? 'Official' : 'نرخی ئەمڕۆ'}</button>` : ''}
-              <button type="button" onclick="toggleXnFeeMult()" class="px-2.5 py-1.5 rounded-full border text-[11px] font-bold cursor-pointer ${feeOn ? 'bg-[#16a34a] border-[#16a34a] text-white' : 'border-slate-700 bg-slate-900 text-slate-300'}">
-                incl. ×1.25 ${feeOn ? 'ON' : 'OFF'}
+              <button type="button" dir="ltr" onclick="toggleXnFeeMult()" class="px-2.5 py-1.5 rounded-full border text-[11px] font-bold cursor-pointer ${feeOn ? 'bg-[#16a34a] border-[#16a34a] text-white' : 'border-slate-700 bg-slate-900 text-slate-300'}">
+                AR ×1.25 ${feeOn ? 'ON' : 'OFF'}
               </button>
             </div>
           </div>
