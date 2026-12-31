@@ -7252,97 +7252,362 @@
       }
     }
 
-    // #5 Combo DLC Price List Poster (1080×1080)
-    window._dlcComboName = 'dlc-list';
+    // #5 Upgraded Interactive Combo DLC Price List Poster Studio (1080×1080)
+    window._dlcComboState = {
+      key: 'dlc-list',
+      title: 'FORTNITE',
+      subtitle: 'V-Bucks & Packs',
+      accent: '#2563eb',
+      covers: [],
+      selectedCoverIdx: 0,
+      rows: [],
+      showWatermark: true,
+      showBadge: true
+    };
     window._dlcComboCaption = '';
+    let _dlcComboGen = 0;
 
-    async function openDlcComboPoster(groupKey) {
+    function buildDlcComboCaption() {
+      const s = window._dlcComboState;
+      const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
+      const active = s.rows.filter(r => r.enabled && r.label.trim());
+      return `💎 ${s.title}${s.subtitle ? ' (' + s.subtitle + ')' : ''}\n\n` +
+        active.map(r => `✅ ${r.label}: ${r.price} IQD`).join('\n') +
+        `\n\n🛡️ گەرەنتی تەواو — ${state.settings.storeName || 'Muhamad Ahmad'}\n💳 FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 واتسئەپ: https://wa.me/${wa}`;
+    }
+
+    function openDlcComboPoster(groupKey) {
       const dlcProds = state.products.filter(p => p.category === 'dlc' && detectDlcGameGroup(p.name).key === groupKey)
         .sort((a, b) => effectivePrice(a) - effectivePrice(b));
       if (!dlcProds.length) return;
       const gInfo = detectDlcGameGroup(dlcProds[0].name);
-      window._dlcComboName = gInfo.key;
-      const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
-      window._dlcComboCaption = `💎 ${gInfo.label}\n\n` +
-        dlcProds.map(p => `✅ ${p.name}: ${fmtIQD(effectivePrice(p))}`).join('\n') +
-        `\n\n🛡️ گەرەنتی تەواو — ${state.settings.storeName}\n💳 FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 واتسئەپ: https://wa.me/${wa}`;
+      const baseTitle = gInfo.label.split(' (')[0];
+      const sub = (gInfo.label.match(/\((.*)\)/) || [])[1] || 'DLC & Currencies';
 
-      document.getElementById('dlcComboTitle').textContent = gInfo.label;
+      const covers = [];
+      const seen = new Set();
+      dlcProds.forEach((p, idx) => {
+        if (p.image && !seen.has(p.image)) {
+          seen.add(p.image);
+          covers.push({ url: p.image, label: `Cover ${covers.length + 1}` });
+        }
+        if (Array.isArray(p.altImages)) {
+          p.altImages.forEach(u => {
+            if (u && !seen.has(u) && covers.length < 8) {
+              seen.add(u);
+              covers.push({ url: u, label: `Cover ${covers.length + 1}` });
+            }
+          });
+        }
+      });
+
+      window._dlcComboState = {
+        key: gInfo.key,
+        title: baseTitle,
+        subtitle: sub,
+        accent: gInfo.accent || '#2563eb',
+        covers,
+        selectedCoverIdx: covers.length ? 0 : -1,
+        rows: dlcProds.slice(0, 8).map(p => ({
+          enabled: true,
+          label: p.name.replace(/^[^-–:]+[-–:]\s*/, '').trim() || p.name,
+          price: Math.round(effectivePrice(p)).toLocaleString('en-US')
+        })),
+        showWatermark: true,
+        showBadge: true
+      };
+      document.getElementById('dlcComboTitle').textContent = (isEn() ? 'Edit Poster: ' : 'دەستکاریکردنی پۆستەر: ') + baseTitle;
       document.getElementById('dlcComboModal').classList.remove('hidden');
+      renderDlcComboEditor();
+    }
 
+    function handleDlcComboCoverUpload(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        window._dlcComboState.covers.unshift({ url: reader.result, label: 'Upload' });
+        window._dlcComboState.selectedCoverIdx = 0;
+        renderDlcComboEditor();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderDlcComboEditor() {
+      const body = document.getElementById('dlcComboBody');
+      if (!body) return;
+      const s = window._dlcComboState;
+      const en = isEn();
+      window._dlcComboCaption = buildDlcComboCaption();
+
+      body.innerHTML = `
+        <!-- Live 1080x1080 Canvas Preview -->
+        <div class="lg:col-span-6 space-y-3">
+          <div class="aspect-square w-full max-w-[440px] mx-auto rounded-2xl overflow-hidden border border-slate-700 shadow-xl bg-black">
+            <canvas id="dlcComboCanvas" dir="ltr" width="1080" height="1080" class="w-full h-full block"></canvas>
+          </div>
+          <div class="grid grid-cols-3 gap-2 max-w-[440px] mx-auto">
+            <button type="button" onclick="copyDlcComboPoster()" class="py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-600 hover:border-[#16a34a] text-white text-xs font-extrabold cursor-pointer">📋 ${en ? 'Copy Img' : 'کۆپی وێنە'}</button>
+            <button type="button" onclick="saveDlcComboPoster()" class="py-2.5 px-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold cursor-pointer">⬇ ${en ? 'Save PNG' : 'داگرتن'}</button>
+            <button type="button" onclick="window._dlcComboCaption=buildDlcComboCaption(); copyText(window._dlcComboCaption, isEn() ? 'Caption copied!' : 'کاپشن کۆپیکرا!');" class="py-2.5 px-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold cursor-pointer">📝 ${en ? 'Caption' : 'کاپشن'}</button>
+          </div>
+        </div>
+
+        <!-- Editor Controls -->
+        <div class="lg:col-span-6 space-y-3.5 text-xs">
+          <!-- Choose Game Cover Background -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-300 uppercase">${en ? 'Choose Background Cover' : 'هەڵبژاردنی وێنەی باکگراوند'}</span>
+              <label class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 hover:border-[#16a34a] text-[11px] font-bold cursor-pointer">
+                ↑ ${en ? 'Upload' : 'وێنەی خۆت'}
+                <input type="file" accept="image/*" class="hidden" onchange="handleDlcComboCoverUpload(this)" />
+              </label>
+            </div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              <button type="button" onclick="window._dlcComboState.selectedCoverIdx=-1; renderDlcComboEditor();"
+                class="w-14 h-14 shrink-0 rounded-xl border-2 ${s.selectedCoverIdx === -1 ? 'border-[#16a34a] ring-2 ring-[#16a34a]/40' : 'border-slate-700'} bg-gradient-to-br from-slate-800 to-slate-950 text-[10px] font-bold text-slate-300 cursor-pointer">
+                ${en ? 'No BG' : 'سادە'}
+              </button>
+              ${s.covers.map((c, i) => `
+                <button type="button" onclick="window._dlcComboState.selectedCoverIdx=${i}; renderDlcComboEditor();"
+                  class="w-14 h-14 shrink-0 rounded-xl overflow-hidden border-2 ${s.selectedCoverIdx === i ? 'border-[#16a34a] ring-2 ring-[#16a34a]/40' : 'border-slate-700'} cursor-pointer">
+                  <img src="${esc(c.url)}" class="w-full h-full object-cover" />
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Title & Subtitle -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="block space-y-1">
+              <span class="font-bold text-slate-400">${en ? 'Title' : 'ناونیشان'}</span>
+              <input value="${esc(s.title)}" dir="ltr" oninput="window._dlcComboState.title=this.value; drawDlcComboCanvas();"
+                class="w-full h-9 px-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-[#16a34a] text-white font-bold" />
+            </label>
+            <label class="block space-y-1">
+              <span class="font-bold text-slate-400">${en ? 'Subtitle' : 'ژێرناونیشان'}</span>
+              <input value="${esc(s.subtitle)}" dir="ltr" oninput="window._dlcComboState.subtitle=this.value; drawDlcComboCanvas();"
+                class="w-full h-9 px-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-[#16a34a] text-white font-semibold" />
+            </label>
+          </div>
+
+          <!-- Accent Color -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-slate-400">${en ? 'Color:' : 'ڕەنگ:'}</span>
+            ${['#16a34a', '#2563eb', '#eab308', '#ef4444', '#a855f7', '#06b6d4'].map(hex => `
+              <button type="button" onclick="window._dlcComboState.accent='${hex}'; renderDlcComboEditor();"
+                class="w-7 h-7 rounded-full border-2 cursor-pointer ${s.accent.toLowerCase() === hex ? 'border-white scale-110' : 'border-transparent'}"
+                style="background:${hex}"></button>
+            `).join('')}
+            <input type="color" value="${esc(s.accent)}" onchange="window._dlcComboState.accent=this.value; drawDlcComboCanvas();" class="w-7 h-7 rounded border-0 bg-transparent cursor-pointer" />
+          </div>
+
+          <!-- Editable Rows (Name & Price) -->
+          <div class="space-y-1.5">
+            <span class="font-extrabold text-slate-300 uppercase">${en ? 'Edit Packs & Prices' : 'دەستکاریکردنی ناو و نرخی پاکێجەکان'}</span>
+            <div class="space-y-1.5 max-h-48 overflow-y-auto pe-1">
+              ${s.rows.map((r, i) => `
+                <div class="flex items-center gap-1.5">
+                  <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="window._dlcComboState.rows[${i}].enabled=this.checked; drawDlcComboCanvas();" class="accent-[#16a34a] w-4 h-4 shrink-0" />
+                  <input value="${esc(r.label)}" dir="ltr" oninput="window._dlcComboState.rows[${i}].label=this.value; drawDlcComboCanvas();"
+                    class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-semibold" />
+                  <input value="${esc(r.price)}" dir="ltr" oninput="window._dlcComboState.rows[${i}].price=this.value; drawDlcComboCanvas();"
+                    class="w-24 h-8 px-2 rounded-lg bg-slate-900 border border-slate-700 text-[#4ade80] font-extrabold tabular-nums text-end" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Display Toggles -->
+          <div class="flex flex-wrap gap-4 pt-1 font-bold text-slate-300">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" ${s.showBadge ? 'checked' : ''} onchange="window._dlcComboState.showBadge=this.checked; drawDlcComboCanvas();" class="accent-[#16a34a] w-4 h-4" />
+              <span>${en ? 'Xbox Badge' : 'لۆگۆی Xbox'}</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" ${s.showWatermark ? 'checked' : ''} onchange="window._dlcComboState.showWatermark=this.checked; drawDlcComboCanvas();" class="accent-[#16a34a] w-4 h-4" />
+              <span>${en ? 'Store Footer' : 'ناوی فرۆشگا و واتسئەپ'}</span>
+            </label>
+          </div>
+        </div>
+      `;
+      drawDlcComboCanvas();
+    }
+
+    async function drawDlcComboCanvas() {
       const canvas = document.getElementById('dlcComboCanvas');
+      if (!canvas) return;
+      const gen = ++_dlcComboGen;
       const ctx = canvas.getContext('2d');
       ctx.direction = 'ltr';
+      const s = window._dlcComboState;
       const W = 1080, H = 1080;
-      const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, '#091224');
-      grad.addColorStop(1, '#04070f');
-      ctx.fillStyle = grad;
+      const accent = s.accent || '#2563eb';
+      window._dlcComboCaption = buildDlcComboCaption();
+
+      // Base dark gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, '#0a1222');
+      bgGrad.addColorStop(1, '#04070e');
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
-      const rg = ctx.createRadialGradient(W * 0.5, 180, 40, W * 0.5, 180, 520);
-      rg.addColorStop(0, gInfo.accent + '66');
-      rg.addColorStop(1, gInfo.accent + '00');
+      // Selected game cover art full-bleed background
+      const covUrl = s.selectedCoverIdx >= 0 ? s.covers[s.selectedCoverIdx]?.url : '';
+      if (covUrl) {
+        const img = await loadCanvasImg(covUrl);
+        if (gen !== _dlcComboGen) return;
+        if (img) {
+          const iw = img.naturalWidth || img.width;
+          const ih = img.naturalHeight || img.height;
+          const sc = Math.max(W / iw, H / ih);
+          const dw = iw * sc, dh = ih * sc;
+          ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        }
+      }
+
+      // Rich cinematic dark overlay so price rows stay ultra-readable
+      const ov = ctx.createLinearGradient(0, 0, 0, H);
+      ov.addColorStop(0, 'rgba(4, 7, 15, 0.58)');
+      ov.addColorStop(0.35, 'rgba(4, 7, 15, 0.72)');
+      ov.addColorStop(1, 'rgba(4, 7, 15, 0.94)');
+      ctx.fillStyle = ov;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle accent glow at top
+      const rg = ctx.createRadialGradient(W * 0.5, 160, 40, W * 0.5, 160, 480);
+      rg.addColorStop(0, accent + '55');
+      rg.addColorStop(1, accent + '00');
       ctx.fillStyle = rg;
       ctx.fillRect(0, 0, W, H);
 
-      ctx.strokeStyle = gInfo.accent;
+      // Sleek outer border
+      ctx.strokeStyle = accent + 'cc';
       ctx.lineWidth = 10;
-      drawRoundRect(ctx, 30, 30, W - 60, H - 60, 44);
+      drawRoundRect(ctx, 26, 26, W - 52, H - 52, 42);
       ctx.stroke();
 
-      // Header
-      ctx.textAlign = 'center';
-      ctx.fillStyle = gInfo.accent;
-      ctx.font = '800 32px system-ui, sans-serif';
-      ctx.fillText('PRICE LIST • XBOX STORE', W / 2, 118);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 56px system-ui, sans-serif';
-      ctx.fillText(gInfo.label.split(' (')[0].toUpperCase(), W / 2, 188);
-
-      // Subtitle
-      const sub = (gInfo.label.match(/\((.*)\)/) || [])[1] || 'DLC & Currencies';
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 30px system-ui, sans-serif';
-      ctx.fillText(sub, W / 2, 236);
-
-      // Rows (up to 7 packs cleanly)
-      const shown = dlcProds.slice(0, 7);
-      const rowH = Math.min(92, Math.floor(640 / Math.max(1, shown.length)) - 14);
-      shown.forEach((p, i) => {
-        const y = 290 + i * (rowH + 16);
-        drawRoundRect(ctx, 84, y, W - 168, rowH, 22);
-        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      // Top pills
+      if (s.showBadge) {
+        drawRoundRect(ctx, 56, 54, 174, 58, 29);
+        ctx.fillStyle = '#16a34a';
         ctx.fill();
-        ctx.strokeStyle = gInfo.accent + '66';
-        ctx.lineWidth = 2;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = '900 28px system-ui, sans-serif';
+        ctx.fillText('XBOX', 143, 93);
+      }
+      if (s.showWatermark) {
+        drawRoundRect(ctx, W - 326, 54, 270, 56, 28);
+        ctx.fillStyle = 'rgba(0,0,0,0.58)';
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = '700 24px system-ui, sans-serif';
+        ctx.fillText(state.settings.storeName || 'Muhamad Ahmad', W - 191, 90);
+      }
+
+      // Header title & subtitle
+      ctx.textAlign = 'center';
+      ctx.fillStyle = accent;
+      ctx.font = '800 30px system-ui, sans-serif';
+      ctx.fillText('OFFICIAL PRICE LIST', W / 2, 166);
+      ctx.fillStyle = '#ffffff';
+      let tSize = 68;
+      const tStr = (s.title || 'DLC PACKS').toUpperCase();
+      ctx.font = `900 ${tSize}px system-ui, sans-serif`;
+      while (tSize > 38 && ctx.measureText(tStr).width > W - 130) {
+        tSize -= 2;
+        ctx.font = `900 ${tSize}px system-ui, sans-serif`;
+      }
+      ctx.fillText(tStr, W / 2, 238);
+      if (s.subtitle) {
+        drawRoundRect(ctx, W / 2 - 190, 260, 380, 48, 24);
+        ctx.fillStyle = accent;
+        ctx.fill();
+        ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
+        ctx.font = '800 26px system-ui, sans-serif';
+        ctx.fillText(s.subtitle.slice(0, 28), W / 2, 293);
+      }
+
+      // Glassmorphic Price Rows
+      const active = s.rows.filter(r => r.enabled && r.label.trim()).slice(0, 8);
+      const areaTop = 342;
+      const areaBot = s.showWatermark ? 952 : 1012;
+      const gap = 16;
+      const rowH = active.length ? Math.min(96, Math.floor((areaBot - areaTop - gap * (active.length - 1)) / active.length)) : 80;
+      active.forEach((r, i) => {
+        const y = areaTop + i * (rowH + gap);
+        drawRoundRect(ctx, 76, y, W - 152, rowH, 22);
+        ctx.fillStyle = 'rgba(10, 18, 34, 0.82)';
+        ctx.fill();
+        ctx.strokeStyle = accent + '88';
+        ctx.lineWidth = 2.5;
         ctx.stroke();
+
+        // Left colored indicator bar
+        drawRoundRect(ctx, 92, y + 16, 8, rowH - 32, 4);
+        ctx.fillStyle = accent;
+        ctx.fill();
+
         ctx.textAlign = 'left';
         ctx.fillStyle = '#f8fafc';
-        ctx.font = '800 30px system-ui, sans-serif';
-        const nm = p.name.length > 34 ? p.name.slice(0, 33) + '…' : p.name;
-        ctx.fillText(nm, 122, y + rowH / 2 + 11);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#4ade80';
-        ctx.font = '900 34px system-ui, sans-serif';
-        ctx.fillText(`${Math.round(effectivePrice(p)).toLocaleString('en-US')} IQD`, W - 122, y + rowH / 2 + 12);
+        ctx.font = `800 ${Math.min(34, Math.max(24, rowH * 0.36))}px system-ui, sans-serif`;
+        const lbl = r.label.length > 30 ? r.label.slice(0, 29) + '…' : r.label;
+        ctx.fillText(lbl, 122, y + rowH / 2 + 11);
+
+        // Bright green price pill
+        const pTxt = `${r.price} IQD`;
+        ctx.font = `900 ${Math.min(34, Math.max(24, rowH * 0.36))}px system-ui, sans-serif`;
+        const pw = Math.max(195, ctx.measureText(pTxt).width + 44);
+        drawRoundRect(ctx, W - 92 - pw, y + 12, pw, rowH - 24, 16);
+        ctx.fillStyle = '#16a34a';
+        ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(pTxt, W - 92 - pw / 2, y + rowH / 2 + 11);
       });
 
-      // Footer watermark
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '700 28px system-ui, sans-serif';
-      ctx.fillText(`${state.settings.storeName || 'Muhamad Ahmad'} • WhatsApp: 0770 474 1165`, W / 2, 1006);
+      // Footer
+      if (s.showWatermark) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.font = '700 28px system-ui, sans-serif';
+        ctx.fillText(`WhatsApp: 0770 474 1165  •  FastPay / FIB: 0751 322 5645`, W / 2, 1006);
+      }
     }
 
     function saveDlcComboPoster() {
       const canvas = document.getElementById('dlcComboCanvas');
       if (!canvas) return;
-      const a = document.createElement('a');
-      a.download = `${window._dlcComboName || 'dlc'}-price-list-1080x1080.png`;
-      a.href = canvas.toDataURL('image/png');
-      a.click();
-      showToast(isEn() ? 'Price list poster saved!' : 'پۆستەری لیستەکە داگیرا!');
+      try {
+        const a = document.createElement('a');
+        a.download = `${window._dlcComboState.key || 'dlc'}-price-list-1080x1080.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast(isEn() ? 'Price list poster saved!' : 'پۆستەری لیستەکە داگیرا!');
+      } catch {
+        showToast(isEn() ? 'Upload a local cover to export PNG.' : 'وێنەیەکی ناوخۆیی باربکە بۆ داگرتنی PNG.');
+      }
+    }
+
+    async function copyDlcComboPoster() {
+      const canvas = document.getElementById('dlcComboCanvas');
+      if (!canvas) return;
+      try {
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast(isEn() ? 'Poster copied!' : 'وێنەی پۆستەرەکە کۆپیکرا!');
+          } else {
+            saveDlcComboPoster();
+          }
+        }, 'image/png');
+      } catch {
+        saveDlcComboPoster();
+      }
     }
 
     // #1 Hot Sell Bulk Select & Publish
@@ -7437,8 +7702,7 @@
       const iqdPerUsd = getXnIqdPerUsd();
       const feeMult = getXnFeeMult();
       const ch = c.cheapest ? computeRowPricing(c.cheapest, iqdPerUsd, feeMult) : null;
-      const dlcMarkup = Math.max(0, Number(state.settings?.dlcProfitFlat ?? 2000));
-      const rounded = ch ? Math.max(500, Math.round((ch.iqd + dlcMarkup) / 500) * 500) : 10000;
+      const rounded = ch ? Math.max(500, Math.round(ch.iqd / 500) * 500) : 10000;
       const oldRounded = ch && ch.msrpUsd > ch.baseUsd ? Math.max(500, Math.round((ch.msrpUsd * iqdPerUsd) / 500) * 500) : 0;
       postState.mode = 'game';
       postState.title = c.title;
@@ -7609,15 +7873,6 @@
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-purple-500/10 border border-purple-500/30 rounded-xl px-3.5 py-2.5">
                 <span>💎 ${esc(_gpBrowserState.dlcStatus || (en ? 'Compare DLC & in-game currency packs across all 30 Xbox regions — tap 🎨 to make a post image!' : 'بەراوردکردنی DLC و پارەی ناو یاری لە هەموو ٣٠ وڵات — کرتە لە 🎨 بکە بۆ وێنەی پۆست!'))}</span>
                 ${_xnFxDate ? `<span class="text-[11px] text-slate-400 font-semibold" dir="ltr">FX: ${esc(_xnFxDate)}</span>` : ''}
-              </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <label class="inline-flex items-center gap-1.5 font-bold text-purple-200 bg-purple-900/30 border border-purple-500/40 rounded-lg px-2.5 py-1.5" dir="ltr">
-                  <span>DLC Profit:</span>
-                  <input type="number" step="500" min="0" value="${Number(state.settings?.dlcProfitFlat ?? 2000)}"
-                    onchange="state.settings.dlcProfitFlat=Math.max(0,Number(this.value)||0); saveState();"
-                    class="w-20 h-6 px-1.5 rounded bg-slate-900 border border-slate-600 text-center font-bold text-white tabular-nums" />
-                  <span>IQD</span>
-                </label>
               </div>
               <form onsubmit="event.preventDefault(); loadDlcComparison('all', document.getElementById('dlcSearchInput').value);" class="flex gap-2">
                 <input id="dlcSearchInput" dir="ltr" value="${esc(_gpBrowserState.dlcQuery || '')}" placeholder="R6 Credits, COD Points, V-Bucks, Rocket League, Apex Coins..."
@@ -8568,21 +8823,15 @@
       <div id="xnBody" class="p-3.5 sm:p-4 overflow-y-auto space-y-2.5"></div>
     </div>
   </div>
-  <!-- Combo DLC Price List Poster Modal (1080×1080) -->
-  <div id="dlcComboModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3">
-    <div class="absolute inset-0 bg-black/75 backdrop-blur-sm" onclick="document.getElementById('dlcComboModal').classList.add('hidden')"></div>
-    <div class="relative w-full max-w-md rounded-2xl border border-slate-700 bg-[#0b1320] text-white p-4 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 id="dlcComboTitle" class="font-extrabold text-sm">DLC Price List Poster</h3>
-        <button type="button" onclick="document.getElementById('dlcComboModal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-slate-800 text-sm font-bold cursor-pointer">✕</button>
+  <!-- Upgraded Combo DLC Price List Poster Studio Modal (1080×1080) -->
+  <div id="dlcComboModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5">
+    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="document.getElementById('dlcComboModal').classList.add('hidden')"></div>
+    <div class="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-700 bg-[#0b1320] text-white shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800">
+        <h3 id="dlcComboTitle" class="font-extrabold text-sm sm:text-base truncate">DLC Price List Poster</h3>
+        <button type="button" onclick="document.getElementById('dlcComboModal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-600 text-sm font-bold cursor-pointer shrink-0">✕</button>
       </div>
-      <div class="aspect-square w-full rounded-xl overflow-hidden border border-slate-700 bg-black">
-        <canvas id="dlcComboCanvas" dir="ltr" width="1080" height="1080" class="w-full h-full block"></canvas>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="saveDlcComboPoster()" class="py-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold cursor-pointer">⬇ Save PNG</button>
-        <button type="button" onclick="copyText(window._dlcComboCaption || '', 'Caption copied!')" class="py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-extrabold cursor-pointer">📝 Copy Caption</button>
-      </div>
+      <div id="dlcComboBody" class="p-4 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"></div>
     </div>
   </div>
 </body>
