@@ -6097,10 +6097,20 @@
       return `${Math.round(iqdVal).toLocaleString('en-US')} IQD`;
     }
 
+    async function fetchWithTimeout(url, ms = 5000) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
+      try {
+        return await fetch(url, { signal: ctrl.signal });
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
     async function ensureFxRates() {
       if (_xnFxLoaded) return _xnFxRates;
       try {
-        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        const res = await fetchWithTimeout('https://open.er-api.com/v6/latest/USD', 4000);
         if (res.ok) {
           const data = await res.json();
           if (data && data.rates) {
@@ -6135,7 +6145,7 @@
     async function fetchXboxPriceForRegion(pid, rg) {
       try {
         const url = `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${encodeURIComponent(pid)}&market=${rg.code}&languages=en-us`;
-        const res = await fetch(url);
+        const res = await fetchWithTimeout(url, 5000);
         if (!res.ok) return null;
         const d = await res.json();
         const prod = (d.Products || [])[0];
@@ -6691,7 +6701,7 @@
     // ---------- DLC & IN-GAME CURRENCY COMPARISON (ALL 30 REGIONS + POST IMAGE) ----------
     const DLC_CATEGORIES = [
       { id: 'all',          label: 'All DLC',            queries: ['Fortnite', 'Apex Legends', 'Rocket League', '2,400 Call', '1,100 Call', '2,670', 'Overwatch', 'PUBG', 'Roblox', 'Marvel Rivals', 'Dead by Daylight', 'Warframe', 'Genshin'] },
-      { id: 'r6',           label: 'Rainbow Six (R6)',   queries: ['2,670', '1,200 R6', '600 R6', '4,920', '7,560', '16,000', 'Rainbow Six Extraction'] },
+      { id: 'r6',           label: 'Rainbow Six (R6)',   queries: ['2,670', '1,200 R6C', 'R6C', 'Rainbow Six', '4,920', '7,560', '16,000'] },
       { id: 'cod',          label: 'Call of Duty (CP)',  queries: ['1,100 Call', '2,400 Call', '5,000 Call', '9,500'] },
       { id: 'fortnite',     label: 'Fortnite (V-Bucks)', queries: ['Fortnite'] },
       { id: 'rocketleague', label: 'Rocket League',      queries: ['Rocket League'] },
@@ -6721,7 +6731,8 @@
       const seq = ++_gpBrowserState.seq;
       renderGamePricesTab();
 
-      await ensureFxRates();
+      // Do not block on FX API — start in parallel with built-in fallback rates
+      ensureFxRates();
       const queries = customQuery.trim()
         ? [customQuery.trim(), ...expandXboxSearchQueries(customQuery.trim()).uniqueQueries]
         : cat.queries;
@@ -6732,7 +6743,7 @@
         await Promise.all(uniqueQ.map(async (q) => {
           try {
             const url = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&top=15&productFamilyNames=Games&query=${encodeURIComponent(q)}`;
-            const res = await fetch(url);
+            const res = await fetchWithTimeout(url, 5000);
             if (!res.ok) return;
             const data = await res.json();
             for (const grp of (data.Results || [])) {
@@ -6740,7 +6751,6 @@
                 const pid = p.ProductId;
                 const title = (p.Title || '').trim();
                 if (!pid || seen.has(pid)) continue;
-                // In curated categories, keep DLC/currency/packs and skip bare base games
                 if (!customQuery.trim() && !DLC_MATCH_RE.test(title)) continue;
                 seen.add(pid);
                 pids.push(pid);
@@ -6750,30 +6760,35 @@
         }));
 
         const found = [];
-        for (let i = 0; i < pids.length; i += 20) {
+        for (let i = 0; i < Math.min(pids.length, 60); i += 20) {
           if (seq !== _gpBrowserState.seq) return;
           const chunk = pids.slice(i, i + 20);
-          const pRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${chunk.join(',')}&market=US&languages=en-us`);
-          if (!pRes.ok) continue;
-          const pData = await pRes.json();
-          for (const prod of (pData.Products || [])) {
-            const usPrice = extractProdPriceRow(prod, { code: 'US', flag: '🇺🇸', name: 'United States', cur: 'USD' });
-            if (!usPrice) continue;
-            const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || '');
-            if (!hit) continue;
-            found.push({ ...hit, cheapest: usPrice, checking: true, isDlc: true });
-          }
+          try {
+            const pRes = await fetchWithTimeout(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${chunk.join(',')}&market=US&languages=en-us`, 6000);
+            if (!pRes.ok) continue;
+            const pData = await pRes.json();
+            for (const prod of (pData.Products || [])) {
+              const usPrice = extractProdPriceRow(prod, { code: 'US', flag: '🇺🇸', name: 'United States', cur: 'USD' });
+              if (!usPrice) continue;
+              const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || '');
+              if (!hit) continue;
+              found.push({ ...hit, cheapest: usPrice, checking: true, isDlc: true });
+            }
+            _gpBrowserState.dlcCards = found.slice(0, 60);
+            _gpBrowserState.dlcLoading = false;
+            renderGamePricesGridOnly();
+          } catch {}
         }
-        if (seq !== _gpBrowserState.seq) return;
-        _gpBrowserState.dlcCards = found.slice(0, 60);
-      } catch {}
-
-      if (seq !== _gpBrowserState.seq) return;
-      _gpBrowserState.dlcLoading = false;
-      _gpBrowserState.dlcStatus = isEn()
-        ? `${_gpBrowserState.dlcCards.length} DLC & currency packs found • tap 🎨 for post image or card for all 30 regions`
-        : `${_gpBrowserState.dlcCards.length} پاکێجی DLC و پارەی ناو یاری دۆزرایەوە • کرتە لە 🎨 بکە بۆ وێنەی پۆست`;
-      renderGamePricesTab();
+      } catch {} finally {
+        if (seq === _gpBrowserState.seq) {
+          _gpBrowserState.dlcLoading = false;
+          _gpBrowserState.dlcStatus = isEn()
+            ? `${_gpBrowserState.dlcCards.length} DLC & currency packs found • tap 🎨 for post image or card for all 30 regions`
+            : `${_gpBrowserState.dlcCards.length} پاکێجی DLC و پارەی ناو یاری دۆزرایەوە • کرتە لە 🎨 بکە بۆ وێنەی پۆست`;
+          renderGamePricesTab();
+        }
+      }
+      if (seq !== _gpBrowserState.seq || !_gpBrowserState.dlcCards.length) return;
 
       // Compare cheapest region in parallel batches of 6
       const batch = 6;
