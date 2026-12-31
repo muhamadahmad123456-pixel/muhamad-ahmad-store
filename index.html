@@ -506,6 +506,7 @@
                 <option value="sports" data-i18n="catSports">وەرزشی</option>
                 <option value="racing" data-i18n="catRacing">پێشبڕکێ</option>
                 <option value="giftcard" data-i18n="catGiftcard">گیفت کارت</option>
+                <option value="dlc">DLC و پارەی ناو یاری</option>
               </select>
             </label>
             <label class="block space-y-1 text-xs">
@@ -2264,6 +2265,10 @@
               ${p.hot && liveSale ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-black text-xs font-bold">${esc(t('hotDeal'))}</span>` : ''}
               ${out ? `<span class="px-2 py-0.5 rounded-lg bg-black/80 text-white text-xs font-bold">${esc(t('outOfStock'))}</span>` : ''}
             </div>
+            ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices')) ? `
+              <button type="button" onclick="event.stopPropagation(); openEditProductModal('${esc(p.id)}');" title="${isEn() ? 'Edit price / details' : 'دەستکاری نرخ / زانیاری'}"
+                class="absolute top-2.5 end-12 w-8 h-8 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">✎</button>
+            ` : ''}
             <button type="button" onclick="toggleWishlist('${esc(p.id)}', event)" aria-label="Wishlist"
               class="absolute top-2.5 end-2.5 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 flex items-center justify-center text-white cursor-pointer">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${wished ? '#f43f5e' : 'none'}" stroke="${wished ? '#f43f5e' : 'currentColor'}" stroke-width="2">
@@ -2378,13 +2383,108 @@
       return { key: safeKey || 'other', label: prefix || (isEn() ? 'Other DLC' : 'DLC ـی تر'), accent: '#107C10' };
     }
 
+    let _openDlcAccordions = new Set();
+
+    function getDlcLayout() {
+      const v = state.settings?.dlcLayout || 'cards';
+      return ['cards', 'compact', 'bento', 'accordion'].includes(v) ? v : 'cards';
+    }
+
+    function setDlcLayout(layout) {
+      if (!['cards', 'compact', 'bento', 'accordion'].includes(layout)) return;
+      state.settings.dlcLayout = layout;
+      saveState();
+      renderCatalog();
+    }
+
+    function toggleDlcAccordion(key) {
+      if (_openDlcAccordions.has(key)) _openDlcAccordions.delete(key);
+      else _openDlcAccordions.add(key);
+      renderCatalog();
+    }
+
     function setStoreDlcGroupFilter(key) {
       _storeDlcGroupFilter = key || 'all';
       renderCatalog();
     }
 
+    function dlcEditBtnHTML(p, compact = false) {
+      if (!(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices'))) return '';
+      return `<button type="button" onclick="event.stopPropagation(); openEditProductModal('${esc(p.id)}');" title="${isEn() ? 'Edit price' : 'دەستکاری نرخ'}"
+        class="${compact ? 'w-8 h-8 rounded-lg' : 'w-8 h-8 rounded-full'} bg-[#16a34a]/90 hover:bg-[#15803d] text-white text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer shadow">✎</button>`;
+    }
+
+    function dlcModernCardHTML(p, accent) {
+      const liveSale = isSaleLive(p);
+      const curPrice = effectivePrice(p);
+      const pct = liveSale ? discountPct(p.oldPrice, p.price) : 0;
+      const out = !p.inStock;
+      return `
+        <article onclick="openProductModal('${esc(p.id)}')" class="group rounded-2xl border border-slate-700/70 hover:border-[#16a34a] bg-[#0d1726] text-white overflow-hidden flex flex-col cursor-pointer transition shadow-md">
+          <div class="relative aspect-square w-full bg-[#060b14] overflow-hidden" dir="ltr">
+            ${makeCoverMedia(p)}
+            <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0) 48%, rgba(0,0,0,0.88) 100%);"></div>
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-white text-[10px] font-extrabold shadow" style="background:${accent};">DLC</span>
+            ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices')) ? `
+              <button type="button" onclick="event.stopPropagation(); openEditProductModal('${esc(p.id)}');" title="${isEn() ? 'Edit price' : 'دەستکاری نرخ'}"
+                class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">✎</button>
+            ` : ''}
+            ${pct > 0 ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold shadow">-${pct}%</span>` : ''}
+            ${liveSale && p.saleEndsAt ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/75 border border-amber-400/50 text-amber-300 text-[10px] font-bold">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}</span>` : ''}
+          </div>
+          <div class="p-3 flex-1 flex flex-col gap-2">
+            <h4 class="font-extrabold text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2.4em]" dir="ltr">${esc(p.name)}</h4>
+            <div class="mt-auto flex items-end justify-between gap-2 pt-1.5 border-t border-slate-800">
+              <div dir="ltr">
+                ${liveSale ? `<div class="text-[10px] text-slate-400 line-through tabular-nums">${fmtIQD(p.oldPrice)}</div>` : ''}
+                <div class="text-sm sm:text-base font-black text-[#4ade80] tabular-nums leading-tight">${fmtIQD(curPrice)}</div>
+              </div>
+              <button type="button" ${out ? 'disabled' : ''} onclick="quickAddProduct('${esc(p.id)}', event)"
+                class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 ${out ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-[#16a34a] hover:bg-[#15803d] text-white cursor-pointer'}">
+                ${out ? esc(t('soldOut')) : '+ ' + esc(t('addShort'))}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function dlcCompactRowHTML(p) {
+      const liveSale = isSaleLive(p);
+      const curPrice = effectivePrice(p);
+      const pct = liveSale ? discountPct(p.oldPrice, p.price) : 0;
+      const out = !p.inStock;
+      return `
+        <div onclick="openProductModal('${esc(p.id)}')" class="px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-800/60 transition cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-lg overflow-hidden border border-slate-700 bg-slate-900 shrink-0">${makeCoverMedia(p)}</div>
+            <div class="min-w-0">
+              <div class="font-bold text-xs sm:text-sm text-white truncate" dir="ltr">${esc(p.name)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                ${pct > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[10px] font-extrabold">-${pct}%</span>` : ''}
+                ${liveSale && p.saleEndsAt ? `<span class="text-[10px] font-bold text-amber-300">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}</span>` : ''}
+                ${out ? `<span class="text-[10px] font-bold text-rose-400">${esc(t('outOfStock'))}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="text-end" dir="ltr">
+              ${liveSale ? `<div class="text-[10px] text-slate-400 line-through tabular-nums">${fmtIQD(p.oldPrice)}</div>` : ''}
+              <div class="text-sm sm:text-base font-black text-[#4ade80] tabular-nums">${fmtIQD(curPrice)}</div>
+            </div>
+            ${dlcEditBtnHTML(p, true)}
+            <button type="button" ${out ? 'disabled' : ''} onclick="quickAddProduct('${esc(p.id)}', event)"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 ${out ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-[#16a34a] hover:bg-[#15803d] text-white cursor-pointer'}">
+              ${out ? esc(t('soldOut')) : esc(t('addShort'))}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderGroupedDlcListsHTML(list) {
       const en = isEn();
+      const layout = getDlcLayout();
       const groupsMap = new Map();
       for (const p of list) {
         const g = detectDlcGameGroup(p.name);
@@ -2401,82 +2501,133 @@
         ? allGroups
         : allGroups.filter(g => g.key === _storeDlcGroupFilter);
 
-      const pillsBar = allGroups.length > 1 ? `
-        <div class="col-span-full flex flex-wrap gap-1.5 pb-1">
-          <button type="button" onclick="setStoreDlcGroupFilter('all')"
-            class="px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer ${_storeDlcGroupFilter === 'all' ? 'xbox-btn border-[#107C10]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'}">
-            ${en ? `All Games (${allGroups.length})` : `هەموو یارییەکان (${allGroups.length})`}
-          </button>
-          ${allGroups.map(g => `
-            <button type="button" onclick="setStoreDlcGroupFilter('${esc(g.key)}')"
-              class="px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer ${_storeDlcGroupFilter === g.key ? 'xbox-btn border-[#107C10]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'}" dir="ltr">
-              ${esc(g.label.split(' (')[0])} <span class="opacity-70">(${g.items.length})</span>
-            </button>
-          `).join('')}
-        </div>
-      ` : '';
+      // 4 selectable DLC UI designs switcher + game filter pills
+      const layoutOpts = [
+        { id: 'cards',     label: en ? 'Cards' : 'کارتەکان',       icon: '▦' },
+        { id: 'compact',   label: en ? 'Price List' : 'لیستی نرخ', icon: '☰' },
+        { id: 'bento',     label: en ? 'Showcase' : 'مۆدێرن',      icon: '◫' },
+        { id: 'accordion', label: en ? 'Folders' : 'فۆڵدەر',       icon: '▤' }
+      ];
 
-      const groupCards = visibleGroups.map(g => {
-        // Sort each game's packs from cheapest -> highest so it reads like a clean price list!
+      const topBar = `
+        <div class="col-span-full space-y-2.5 pb-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-700/70 bg-[#0b1320] px-3.5 py-2.5 text-white">
+            <span class="text-xs font-bold text-slate-300">${en ? 'DLC Style:' : 'ستایلی بەشی DLC:'}</span>
+            <div class="inline-flex flex-wrap gap-1">
+              ${layoutOpts.map(opt => `
+                <button type="button" onclick="setDlcLayout('${opt.id}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${layout === opt.id ? 'bg-[#16a34a] text-white shadow' : 'bg-slate-800 text-slate-300 hover:text-white'}">
+                  ${opt.icon} ${esc(opt.label)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          ${allGroups.length > 1 ? `
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setStoreDlcGroupFilter('all')"
+                class="px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer ${_storeDlcGroupFilter === 'all' ? 'xbox-btn border-[#107C10]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'}">
+                ${en ? `All Games (${allGroups.length})` : `هەموو یارییەکان (${allGroups.length})`}
+              </button>
+              ${allGroups.map(g => `
+                <button type="button" onclick="setStoreDlcGroupFilter('${esc(g.key)}')"
+                  class="px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer ${_storeDlcGroupFilter === g.key ? 'xbox-btn border-[#107C10]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'}" dir="ltr">
+                  ${esc(g.label.split(' (')[0])} <span class="opacity-70">(${g.items.length})</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      const groupBlocks = visibleGroups.map((g, gi) => {
         const sortedItems = g.items.slice().sort((a, b) => effectivePrice(a) - effectivePrice(b));
         const thumb = sortedItems.find(x => x.image)?.image || '';
+        const minPrice = effectivePrice(sortedItems[0]);
+
+        // Option 4: Expandable Game Folders (Accordion)
+        if (layout === 'accordion') {
+          const isOpen = _openDlcAccordions.has(g.key) || (gi === 0 && _openDlcAccordions.size === 0);
+          return `
+            <section class="col-span-full rounded-2xl border border-slate-700/80 bg-[#0b1320] text-white overflow-hidden shadow-md">
+              <button type="button" onclick="toggleDlcAccordion('${esc(g.key)}')"
+                class="w-full px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer text-start hover:bg-slate-800/40 transition"
+                style="background: linear-gradient(90deg, ${g.accent}28 0%, transparent 70%);">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${thumb
+                    ? `<img src="${esc(thumb)}" alt="" class="w-12 h-12 rounded-xl object-cover border border-slate-700 shrink-0" loading="lazy" />`
+                    : `<span class="w-12 h-12 rounded-xl flex items-center justify-center text-white font-black text-sm shrink-0" style="background:${g.accent};">DLC</span>`}
+                  <div class="min-w-0">
+                    <h3 class="font-extrabold text-sm sm:text-base truncate" dir="ltr">${esc(g.label)}</h3>
+                    <div class="text-xs text-slate-300 font-semibold">${en ? `From ${fmtIQD(minPrice)} • ${sortedItems.length} packs` : `لە ${fmtIQD(minPrice)} دەست پێدەکات • ${sortedItems.length} پاکێج`}</div>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-extrabold shrink-0">${isOpen ? '▲' : '▼'}</span>
+              </button>
+              ${isOpen ? `<div class="p-3.5 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">${sortedItems.map(p => dlcModernCardHTML(p, g.accent)).join('')}</div>` : ''}
+            </section>
+          `;
+        }
+
+        // Option 3: Modern Showcase (Bento — hero card + clean grid)
+        if (layout === 'bento') {
+          const hero = sortedItems[0];
+          const rest = sortedItems.slice(1);
+          return `
+            <section class="col-span-full rounded-2xl border border-slate-700/80 bg-[#0b1320] text-white p-4 space-y-3 shadow-lg">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-2.5 h-6 rounded-full shrink-0" style="background:${g.accent};"></span>
+                  <h3 class="font-extrabold text-base sm:text-lg truncate" dir="ltr">${esc(g.label)}</h3>
+                </div>
+                <span class="text-xs font-bold text-slate-400 shrink-0">${sortedItems.length} ${en ? 'packs' : 'پاکێج'}</span>
+              </div>
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+                <div class="lg:col-span-5">${dlcModernCardHTML(hero, g.accent)}</div>
+                ${rest.length ? `<div class="lg:col-span-7 divide-y divide-slate-800 rounded-2xl border border-slate-800 bg-[#0f172a] overflow-hidden">${rest.map(dlcCompactRowHTML).join('')}</div>` : ''}
+              </div>
+            </section>
+          `;
+        }
+
+        // Option 2: Minimal Clean Price Menu
+        if (layout === 'compact') {
+          return `
+            <section class="col-span-full rounded-2xl border border-slate-700/80 bg-[#0b1320] text-white overflow-hidden shadow-lg">
+              <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3" style="background: linear-gradient(90deg, ${g.accent}33 0%, transparent 100%);">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${thumb ? `<img src="${esc(thumb)}" alt="" class="w-9 h-9 rounded-lg object-cover border border-slate-700 shrink-0" loading="lazy" />` : ''}
+                  <h3 class="font-extrabold text-sm sm:text-base truncate" dir="ltr">${esc(g.label)}</h3>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white shrink-0" style="background:${g.accent};">${en ? `From ${fmtIQD(minPrice)}` : `لە ${fmtIQD(minPrice)}`}</span>
+              </div>
+              <div class="divide-y divide-slate-800">${sortedItems.map(dlcCompactRowHTML).join('')}</div>
+            </section>
+          `;
+        }
+
+        // Option 1 (Default): Sleek Dark Modern Cards Grid
         return `
-          <section class="col-span-full rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden shadow-sm">
-            <!-- Group Header -->
-            <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-3" style="background: linear-gradient(90deg, ${g.accent}1f 0%, transparent 100%);">
+          <section class="col-span-full rounded-2xl border border-slate-700/80 bg-[#0b1320] text-white p-4 space-y-3 shadow-lg">
+            <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 ${thumb
-                  ? `<img src="${esc(thumb)}" alt="" class="w-10 h-10 rounded-xl object-cover border border-[var(--border)] shrink-0" loading="lazy" />`
+                  ? `<img src="${esc(thumb)}" alt="" class="w-10 h-10 rounded-xl object-cover border border-slate-700 shrink-0" loading="lazy" />`
                   : `<span class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-sm shrink-0" style="background:${g.accent};">DLC</span>`}
                 <div class="min-w-0">
                   <h3 class="font-extrabold text-sm sm:text-base truncate" dir="ltr">${esc(g.label)}</h3>
-                  <div class="text-[11px] text-[var(--muted-foreground)] font-semibold">${en ? `${sortedItems.length} pack(s) • sorted cheapest first` : `${sortedItems.length} پاکێج • لە هەرزانترینەوە ڕیزکراوە`}</div>
+                  <div class="text-[11px] text-slate-400 font-semibold">${en ? `${sortedItems.length} pack(s) • starting at ${fmtIQD(minPrice)}` : `${sortedItems.length} پاکێج • لە ${fmtIQD(minPrice)} دەست پێدەکات`}</div>
                 </div>
               </div>
               <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-white shrink-0" style="background:${g.accent};">${sortedItems.length}</span>
             </div>
-
-            <!-- Clean Price List Rows -->
-            <div class="divide-y divide-[var(--border)]">
-              ${sortedItems.map(p => {
-                const liveSale = isSaleLive(p);
-                const curPrice = effectivePrice(p);
-                const pct = liveSale ? discountPct(p.oldPrice, p.price) : 0;
-                const out = !p.inStock;
-                return `
-                  <div onclick="openProductModal('${esc(p.id)}')" class="px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[var(--background)]/70 transition cursor-pointer">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <div class="w-11 h-11 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)] shrink-0">
-                        ${makeCoverMedia(p)}
-                      </div>
-                      <div class="min-w-0">
-                        <div class="font-bold text-xs sm:text-sm leading-snug truncate" dir="ltr">${esc(p.name)}</div>
-                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                          ${pct > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold tabular-nums">-${pct}%</span>` : ''}
-                          ${liveSale && p.saleEndsAt ? `<span class="text-[10px] font-bold text-amber-600 tabular-nums">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}</span>` : ''}
-                          ${out ? `<span class="text-[10px] font-bold text-rose-500">${esc(t('outOfStock'))}</span>` : ''}
-                        </div>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-2.5 shrink-0">
-                      <div class="text-end">
-                        ${liveSale ? `<div class="text-[10px] text-[var(--muted-foreground)] line-through tabular-nums">${fmtIQD(p.oldPrice)}</div>` : ''}
-                        <div class="text-sm sm:text-base font-extrabold ${liveSale ? 'text-[#16a34a]' : 'text-[var(--foreground)]'} tabular-nums">${fmtIQD(curPrice)}</div>
-                      </div>
-                      <button type="button" ${out ? 'disabled' : ''} onclick="quickAddProduct('${esc(p.id)}', event)"
-                        class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${out ? 'bg-[var(--border)] text-[var(--muted-foreground)] cursor-not-allowed' : 'xbox-btn cursor-pointer'}">
-                        ${out ? esc(t('soldOut')) : esc(t('addShort'))}
-                      </button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              ${sortedItems.map(p => dlcModernCardHTML(p, g.accent)).join('')}
             </div>
           </section>
         `;
       }).join('');
 
-      return pillsBar + groupCards;
+      return topBar + groupBlocks;
     }
 
     function renderGiftCards() {
@@ -2603,7 +2754,13 @@
               <div class="text-xs text-[var(--muted-foreground)]">${esc(t('finalPrice'))}</div>
               <div class="text-2xl font-extrabold text-[#16a34a] tabular-nums">${fmtIQD(activePrice)}</div>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+              ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices')) ? `
+                <button type="button" onclick="closeProductModal(); openEditProductModal('${esc(p.id)}');"
+                  class="px-3.5 py-2.5 rounded-xl border border-[#16a34a]/60 xbox-soft-bg text-[#16a34a] text-sm font-bold cursor-pointer">
+                  ✎ ${isEn() ? 'Edit Price' : 'دەستکاری نرخ'}
+                </button>
+              ` : ''}
               <button type="button" ${!p.inStock ? 'disabled' : ''} onclick="addFromModal(false)"
                 class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-sm font-semibold cursor-pointer">
                 ${esc(t('addToCart'))}
@@ -7536,6 +7693,7 @@
       closeEditProductModal();
       renderAdmin();
       renderCatalog();
+      renderGiftCards();
       showToast(isEn() ? `${p.name} updated!` : `${p.name} نوێکرایەوە!`);
     }
 
