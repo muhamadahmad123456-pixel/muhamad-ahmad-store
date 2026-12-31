@@ -1821,7 +1821,9 @@
             ...p,
             image: p.image || DEFAULT_HD_COVERS[p.id] || '',
             saleActive: p.saleActive !== undefined ? p.saleActive : (p.oldPrice > p.price),
-            saleEndsAt: p.saleEndsAt !== undefined ? p.saleEndsAt : null
+            saleStartsAt: p.saleStartsAt !== undefined ? p.saleStartsAt : null,
+            saleEndsAt: p.saleEndsAt !== undefined ? p.saleEndsAt : null,
+            onSaleEnd: p.onSaleEnd === 'remove' ? 'remove' : 'regular'
           }));
           return {
             lang: parsed.lang === 'en' ? 'en' : 'ckb',
@@ -1913,11 +1915,45 @@
 
     // ---------- COVER SVG ARTWORK ----------
     // ---------- SALE TIMER & COVER HELPERS ----------
+    function isSaleUpcoming(p) {
+      if (!p || p.saleActive === false || !p.saleStartsAt) return false;
+      return Number(p.saleStartsAt) > Date.now() && (!p.saleEndsAt || Number(p.saleEndsAt) > Date.now());
+    }
+
     function isSaleLive(p) {
       if (!p || !p.oldPrice || p.oldPrice <= p.price) return false;
       if (p.saleActive === false) return false;
+      if (p.saleStartsAt && Number(p.saleStartsAt) > Date.now()) return false;
       if (p.saleEndsAt && Number(p.saleEndsAt) <= Date.now()) return false;
       return true;
+    }
+
+    function cleanupExpiredSales() {
+      const now = Date.now();
+      let changed = false;
+      const kept = [];
+      for (const p of state.products) {
+        if (p.saleActive !== false && p.saleEndsAt && Number(p.saleEndsAt) <= now) {
+          changed = true;
+          if (p.onSaleEnd === 'remove') {
+            // Auto-remove product from homepage once discount ends
+            continue;
+          } else {
+            // Auto-revert to regular price
+            p.price = p.oldPrice > 0 ? p.oldPrice : p.price;
+            p.saleActive = false;
+            p.saleStartsAt = null;
+            p.saleEndsAt = null;
+            p.onSaleEnd = 'regular';
+          }
+        }
+        kept.push(p);
+      }
+      if (changed) {
+        state.products = kept;
+        saveState();
+      }
+      return changed;
     }
 
     function effectivePrice(p) {
@@ -2202,7 +2238,9 @@
       const pct = liveSale ? discountPct(p.oldPrice, p.price) : 0;
       const wished = state.wishlist.includes(p.id);
       const out = !p.inStock;
+      const upcomingSale = isSaleUpcoming(p);
       const timerLabel = liveSale && p.saleEndsAt ? formatTimeLeft(p.saleEndsAt) : '';
+      const startLabel = upcomingSale && p.saleStartsAt ? new Date(Number(p.saleStartsAt)).toLocaleDateString('en-CA') : '';
       return `
         <article onclick="openProductModal('${esc(p.id)}')" class="card-lift group rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col cursor-pointer">
           <div class="relative aspect-[16/10] w-full overflow-hidden bg-[var(--background)]">
@@ -2222,7 +2260,7 @@
               ${p.showXboxBadge !== false
                 ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#107C10]/95 text-white text-xs font-bold shadow-sm" dir="ltr">${XBOX_ORB_SVG}<span>${esc(p.console)}</span></span>`
                 : `<span class="px-2 py-0.5 rounded-md bg-black/70 text-white text-xs font-medium" dir="ltr">${esc(p.console)}</span>`}
-              ${timerLabel ? `<span class="px-2 py-0.5 rounded-md bg-rose-600/95 text-white text-xs font-bold tabular-nums">⏱ ${esc(timerLabel)}</span>` : ''}
+              ${timerLabel ? `<span class="px-2 py-0.5 rounded-md bg-rose-600/95 text-white text-xs font-bold tabular-nums">⏱ ${esc(timerLabel)}</span>` : (startLabel ? `<span class="px-2 py-0.5 rounded-md bg-sky-600/95 text-white text-xs font-bold tabular-nums">📅 ${isEn() ? 'Starts' : 'دەستپێک:'} ${esc(startLabel)}</span>` : '')}
             </div>
           </div>
 
@@ -3493,13 +3531,17 @@
 
       tbody.innerHTML = list.map(p => {
         const live = isSaleLive(p);
+        const upcoming = isSaleUpcoming(p);
         const expired = p.saleActive !== false && p.saleEndsAt && Number(p.saleEndsAt) <= Date.now();
-        const badge = live
-          ? (p.saleEndsAt ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-600 text-xs font-bold tabular-nums">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}</span>`
-                          : `<span class="inline-block px-2 py-0.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold">${en ? 'Ongoing Sale' : 'داشکاندنی بەردەوام'}</span>`)
-          : expired
-            ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold">${en ? 'Ended → Regular' : 'تەواوبوو → نرخی ئاسایی'}</span>`
-            : `<span class="inline-block px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] text-xs font-semibold">${esc(t('regularPrice'))}</span>`;
+        const endHint = p.saleEndsAt ? (p.onSaleEnd === 'remove' ? (en ? ' → Auto-remove' : ' → سڕینەوە') : (en ? ' → Regular' : ' → نرخی ئاسایی')) : '';
+        const badge = upcoming
+          ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-600 text-xs font-bold tabular-nums">📅 ${en ? 'Starts' : 'دەستپێک'} ${esc(new Date(Number(p.saleStartsAt)).toLocaleDateString('en-CA'))}${esc(endHint)}</span>`
+          : live
+            ? (p.saleEndsAt ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-600 text-xs font-bold tabular-nums">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}${esc(endHint)}</span>`
+                            : `<span class="inline-block px-2 py-0.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold">${en ? 'Ongoing Sale' : 'داشکاندنی بەردەوام'}</span>`)
+            : expired
+              ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold">${p.onSaleEnd === 'remove' ? (en ? 'Ended → Removed' : 'تەواوبوو → سڕایەوە') : (en ? 'Ended → Regular' : 'تەواوبوو → نرخی ئاسایی')}</span>`
+              : `<span class="inline-block px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] text-xs font-semibold">${esc(t('regularPrice'))}</span>`;
         return `
         <tr class="hover:bg-[var(--background)]/40 align-middle">
           <td class="p-3">
@@ -4228,7 +4270,10 @@
       showDiscount: true,
       discountPctText: '',
       showEndDate: false,
+      startDateText: new Date().toISOString().slice(0, 10),
       endDateText: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
+      publishOnSave: true,
+      onSaleEnd: 'regular',
       showWatermark: true,
       covers: [],
       selectedCoverIdx: 0,
@@ -4302,7 +4347,9 @@
       postState.priceText = Math.round(effectivePrice(p)).toLocaleString('en-US');
       postState.oldPriceText = p.oldPrice > effectivePrice(p) ? Math.round(p.oldPrice).toLocaleString('en-US') : '';
       postState.discountPctText = isSaleLive(p) ? String(discountPct(p.oldPrice, p.price)) : '';
+      postState.startDateText = p.saleStartsAt ? new Date(p.saleStartsAt).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
       postState.endDateText = p.saleEndsAt ? new Date(p.saleEndsAt).toISOString().slice(0, 10) : new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+      postState.onSaleEnd = p.onSaleEnd === 'remove' ? 'remove' : 'regular';
       postState.showEndDate = Boolean(p.saleEndsAt);
       const baseCovers = [];
       if (p.image) baseCovers.push({ url: p.image, label: 'Current' });
@@ -4588,6 +4635,48 @@
                   `).join('')}
                 </div>
               </div>
+
+              ${postState.mode === 'game' ? `
+                <!-- Auto-publish to Homepage Xbox Games on Download -->
+                <div class="rounded-2xl border border-[#107C10]/40 xbox-soft-bg p-3.5 space-y-2.5 text-xs">
+                  <label class="flex items-center gap-2 font-extrabold text-[#16a34a] cursor-pointer">
+                    <input type="checkbox" ${postState.publishOnSave ? 'checked' : ''} onchange="postState.publishOnSave=this.checked;" class="accent-[#16a34a] w-4 h-4" />
+                    <span>${en ? 'Auto-add to Homepage Xbox Games on Save/Download' : 'لە کاتی داگرتندا ڕاستەوخۆ بیخە بەشی یارییەکانی Xbox لە پەڕەی سەرەتا'}</span>
+                  </label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="block space-y-1">
+                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Regular Price (after sale)' : 'نرخی ئاسایی (دوای داشکاندن)'}</span>
+                      <input value="${esc(postState.oldPriceText || '')}" dir="ltr" placeholder="55,000"
+                        oninput="postState.oldPriceText=this.value;"
+                        class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums" />
+                    </label>
+                    <label class="block space-y-1">
+                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'When discount ends' : 'کاتێک داشکاندن تەواو دەبێت'}</span>
+                      <select onchange="postState.onSaleEnd=this.value;" class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
+                        <option value="regular" ${postState.onSaleEnd !== 'remove' ? 'selected' : ''}>${en ? 'Change to regular price' : 'بگۆڕە بۆ نرخی ئاسایی'}</option>
+                        <option value="remove" ${postState.onSaleEnd === 'remove' ? 'selected' : ''}>${en ? 'Remove from homepage' : 'ڕەش ببێتەوە لە پەڕەی سەرەتا'}</option>
+                      </select>
+                    </label>
+                    <label class="block space-y-1">
+                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Discount Start Date' : 'بەرواری دەستپێکردنی داشکاندن'}</span>
+                      <input type="date" value="${esc(postState.startDateText || '')}" dir="ltr"
+                        onchange="postState.startDateText=this.value;"
+                        class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold" />
+                    </label>
+                    <label class="block space-y-1">
+                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Discount End Date' : 'بەرواری تەواوبوونی داشکاندن'}</span>
+                      <input type="date" value="${esc(postState.endDateText || '')}" dir="ltr"
+                        onchange="postState.endDateText=this.value; drawPostCanvas();"
+                        class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold" />
+                    </label>
+                  </div>
+                  <div class="flex justify-end">
+                    <button type="button" onclick="publishPostGameToCatalog(true)" class="px-3 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold cursor-pointer">
+                      ✓ ${en ? 'Publish to Store Now' : 'دانان لە فرۆشگا ئێستا'}
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
 
               <!-- Toggles -->
               <div class="space-y-2 text-xs font-bold">
@@ -5059,17 +5148,103 @@
       ctx.fillText(title, 50, H - 52);
     }
 
+    function parsePostNum(str) {
+      return Number(String(str || '').replace(/[^\d.]/g, '')) || 0;
+    }
+
+    function publishPostGameToCatalog(notify = false) {
+      if (postState.mode !== 'game') return false;
+      const name = (postState.title || '').trim();
+      const salePrice = Math.max(500, Math.round(parsePostNum(postState.priceText) || 0));
+      if (!name || salePrice < 500) return false;
+
+      let regPrice = Math.round(parsePostNum(postState.oldPriceText) || 0);
+      const pctNum = Number(postState.discountPctText) || 0;
+      if (regPrice <= salePrice && pctNum > 0 && pctNum < 99) {
+        regPrice = Math.round((salePrice / (1 - pctNum / 100)) / 500) * 500;
+      }
+      if (regPrice < salePrice) regPrice = salePrice;
+
+      const curCover = postState.covers[postState.selectedCoverIdx]?.url || '';
+      const altImages = postState.covers.map(c => c.url).filter(Boolean).slice(0, 5);
+      const saleStartsAt = postState.startDateText ? new Date(postState.startDateText + 'T00:00:00').getTime() : null;
+      const saleEndsAt = postState.endDateText ? new Date(postState.endDateText + 'T23:59:59').getTime() : null;
+      const onSaleEnd = postState.onSaleEnd === 'remove' ? 'remove' : 'regular';
+
+      const existing = state.products.find(p => (p.name || '').trim().toLowerCase() === name.toLowerCase());
+      if (existing) {
+        if (curCover) existing.image = curCover;
+        if (altImages.length) existing.altImages = altImages;
+        existing.price = salePrice;
+        existing.oldPrice = regPrice;
+        existing.saleActive = regPrice > salePrice;
+        existing.saleStartsAt = saleStartsAt;
+        existing.saleEndsAt = saleEndsAt;
+        existing.onSaleEnd = onSaleEnd;
+        existing.inStock = true;
+        existing.showXboxBadge = postState.platformBadge === 'xbox';
+        logAdminAction(`Updated game from Post Maker: ${name} (${fmtIQD(salePrice)})`);
+      } else {
+        const newProd = {
+          id: 'g-' + Date.now().toString(36),
+          name,
+          category: 'action',
+          console: 'Series X|S',
+          price: salePrice,
+          oldPrice: regPrice,
+          newAccPrice: 0,
+          image: curCover,
+          altImages,
+          showXboxBadge: postState.platformBadge === 'xbox',
+          saleActive: regPrice > salePrice,
+          saleStartsAt,
+          saleEndsAt,
+          onSaleEnd,
+          inStock: true,
+          popular: 99,
+          hot: regPrice > salePrice,
+          tag: name.split(' ').slice(0, 2).join(' ').toUpperCase(),
+          theme: ['#064e3b', '#107C10', '#eab308'],
+          desc: `داشکاندنی تایبەتی ${name} — بەردەستە بۆ ناو ئەکاونتی خۆت یان ئەکاونتی نوێ بە گەرەنتی تەواو.`,
+          descEn: `Special discount on ${name} — available on your own account or a new account with full warranty.`
+        };
+        state.products.unshift(newProd);
+        logAdminAction(`Added game from Post Maker: ${name} (${fmtIQD(salePrice)})`);
+      }
+      cleanupExpiredSales();
+      saveState();
+      renderCategoryChips();
+      renderCatalog();
+      renderGiftCards();
+      renderAdminProductsTable();
+      if (notify) {
+        const actTxt = onSaleEnd === 'remove'
+          ? (isEn() ? 'auto-remove on end' : 'لە کۆتایی داشکاندن دەسڕێتەوە')
+          : (isEn() ? 'reverts to regular price' : 'دەگەڕێتەوە نرخی ئاسایی');
+        showToast(isEn() ? `"${name}" published to Homepage (${actTxt})!` : `«${name}» خرایە بەشی یارییەکانی Xbox (${actTxt})!`);
+      }
+      return true;
+    }
+
     function savePostImage() {
       const canvas = document.getElementById('postMakerCanvas');
       if (!canvas) return;
+      let published = false;
+      if (postState.mode === 'game' && postState.publishOnSave) {
+        published = publishPostGameToCatalog(false);
+      }
       try {
         const a = document.createElement('a');
         a.download = `${xboxSlugify(postState.title || 'post')}-1080x1080.png`;
         a.href = canvas.toDataURL('image/png');
         a.click();
-        showToast(isEn() ? 'Post image saved (PNG)!' : 'وێنەی پۆستەکە داگیرا (PNG)!');
+        showToast(published
+          ? (isEn() ? 'PNG saved & game published to Homepage!' : 'وێنە داگیرا و یارییەکەش خرایە پەڕەی سەرەتا!')
+          : (isEn() ? 'Post image saved (PNG)!' : 'وێنەی پۆستەکە داگیرا (PNG)!'));
       } catch {
-        showToast(isEn() ? 'Could not export remote image — upload cover directly.' : 'نەتوانرا داگیرێت — وێنەکە خۆت باربکە.');
+        showToast(published
+          ? (isEn() ? 'Game added to Homepage (upload cover to export PNG).' : 'یارییەکە خرایە پەڕەی سەرەتا (بۆ داگرتنی PNG وێنە باربکە).')
+          : (isEn() ? 'Could not export remote image — upload cover directly.' : 'نەتوانرا داگیرێت — وێنەکە خۆت باربکە.'));
       }
     }
 
@@ -5944,15 +6119,19 @@
       showToast(isEn() ? 'Pre-filled Home & Switch prices!' : 'نرخی هۆم و سویچ ئامادەکرا!');
     }
 
-    function openXnInPostMaker(iqdPrice, pct, endDate) {
+    function openXnInPostMaker(iqdPrice, pct, endDate, msrpIqd = 0) {
       const rounded = Math.max(500, Math.round(iqdPrice / 500) * 500);
+      const oldRounded = msrpIqd > rounded ? Math.max(500, Math.round(msrpIqd / 500) * 500) : (pct > 0 && pct < 99 ? Math.round((rounded / (1 - pct / 100)) / 500) * 500 : 0);
       postState.mode = 'game';
       postState.title = _xnState.title || 'Xbox Game';
       postState.priceText = rounded.toLocaleString('en-US');
+      postState.oldPriceText = oldRounded > 0 ? oldRounded.toLocaleString('en-US') : '';
       postState.discountPctText = pct > 0 ? String(pct) : '';
       postState.showDiscount = pct > 0;
-      postState.endDateText = endDate ? endDate.slice(0, 10) : '';
+      postState.startDateText = new Date().toISOString().slice(0, 10);
+      postState.endDateText = endDate ? endDate.slice(0, 10) : new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
       postState.showEndDate = Boolean(endDate);
+      postState.publishOnSave = true;
       postState.covers = _xnState.cover ? [{ url: _xnState.cover, label: 'Cover' }] : [];
       postState.selectedCoverIdx = 0;
       closeXboxNowModal();
@@ -6000,7 +6179,7 @@
                 <div class="flex flex-wrap gap-1.5">
                   <button type="button" onclick="applyXnPriceToGame(${Math.round(r.iqd)}, '${esc(_xnState.slot)}')" class="px-2.5 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] font-bold cursor-pointer">${en ? 'Use' : 'بەکارهێنان'}</button>
                   <button type="button" onclick="applyXnToHomeSwitch(${Math.round(r.iqd)}, '${esc((_xnState.title || '').replace(/'/g, ''))}', '${esc(_xnState.cover || '')}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] font-bold cursor-pointer">H&amp;S</button>
-                  <button type="button" onclick="openXnInPostMaker(${Math.round(r.iqd)}, ${r.pct}, '${esc(r.endDate || '')}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] font-bold cursor-pointer">🎨</button>
+                  <button type="button" onclick="openXnInPostMaker(${Math.round(r.iqd)}, ${r.pct}, '${esc(r.endDate || '')}', ${Math.round(r.msrpUsd * getXnIqdPerUsd())})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] font-bold cursor-pointer">🎨</button>
                 </div>
               </div>
             </div>
@@ -7122,9 +7301,11 @@
     updatePricePreview('new');
     navigate('store');
     setAdminTab('products');
+    cleanupExpiredSales();
     setInterval(() => {
-      if (currentView === 'store') renderCatalog();
-      if (currentView === 'admin' && adminTab === 'products') renderAdmin();
+      const didClean = cleanupExpiredSales();
+      if (didClean || currentView === 'store') renderCatalog();
+      if (didClean || (currentView === 'admin' && adminTab === 'products')) renderAdminProductsTable();
     }, 30000);
   </script>
   <!-- All-Region Xbox Store Prices Modal (Prices by Region) -->
