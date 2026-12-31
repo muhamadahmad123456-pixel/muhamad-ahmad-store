@@ -6013,6 +6013,11 @@
       onlyDiscounts: false,
       cards: [],
       hotCards: [],
+      hotLimit: 48,
+      hotFilter: '',
+      hotSort: 'discount',
+      hotScanning: false,
+      hotStatus: '',
       loading: false,
       loadedOnce: false,
       hotLoadedOnce: false,
@@ -6338,11 +6343,31 @@
 
     // ---------- DEDICATED GAME PRICES SEARCH & LIVE HOT SALE TAB ----------
     const HOT_SALE_QUERIES = [
+      // Major franchises & AAA series
       'Battlefield', 'EA SPORTS', 'Grand Theft Auto', 'Red Dead',
       'Forza Horizon', 'Call of Duty', 'Dead Island', 'Mortal Kombat',
       'Resident Evil', "Assassin's Creed", 'Cyberpunk 2077', 'The Witcher',
       'Hogwarts Legacy', 'ELDEN RING', 'Need for Speed', 'Rainbow Six',
-      'NBA 2K', 'WWE 2K', 'Gears', 'Halo'
+      'NBA 2K', 'WWE 2K', 'Gears', 'Halo', 'Far Cry', 'Watch Dogs',
+      'Ghost Recon', 'The Division', 'Hitman', 'Dying Light', 'Batman',
+      'Star Wars', 'LEGO', 'DOOM', 'Fallout', 'Elder Scrolls', 'Diablo',
+      'Tomb Raider', 'Metro', 'BioShock', 'Borderlands', 'Mafia',
+      'Mass Effect', 'Dragon Age', 'Tekken', 'Street Fighter', 'Persona',
+      'Yakuza', 'Sonic', 'Final Fantasy', 'Kingdom Hearts', 'Monster Hunter',
+      'Devil May Cry', 'Dark Souls', 'Sekiro', 'NieR', 'Metal Gear',
+      'Silent Hill', 'Crash Bandicoot', 'Spyro', 'Control', 'Alan Wake',
+      'Subnautica', 'Terraria', 'ARK', 'Rust', 'DayZ', 'No Man',
+      'SnowRunner', 'Farming Simulator', 'F1', 'MotoGP', 'WRC', 'Assetto',
+      'Destiny', 'Sniper Elite', 'Payday', 'Wolfenstein', 'Dishonored',
+      'Prey', 'Quake', 'For Honor', 'South Park', 'Rayman', 'Just Dance',
+      'Madden', 'UFC', 'NHL', 'PGA', 'It Takes Two', 'A Way Out',
+      'Remnant', 'Lies of P', 'Armored Core', 'Starfield', 'Minecraft',
+      'Palworld', 'Valheim', 'Sea of Thieves', 'Grounded', 'Cuphead',
+      'Hades', 'Hollow Knight', 'Dead Cells', 'Ori', 'Little Nightmares',
+      // Editions & years to pull broad catalog deals
+      'Definitive Edition', 'Ultimate Edition', 'Gold Edition',
+      'Deluxe Edition', 'Complete Edition', 'Game of the Year',
+      'Remastered', 'Anniversary', 'Collection', '2024', '2025', '2026', '2027'
     ];
 
     function setGpBrowseMode(mode) {
@@ -6466,66 +6491,193 @@
       await enrichCardsCheapest(_gpBrowserState.cards, seq);
     }
 
+    function getFilteredHotCards() {
+      const f = (_gpBrowserState.hotFilter || '').trim().toLowerCase();
+      let list = _gpBrowserState.hotCards.slice();
+      if (f) {
+        list = list.filter(c => (c.title || '').toLowerCase().includes(f));
+      }
+      const sort = _gpBrowserState.hotSort || 'discount';
+      const iqdPerUsd = getXnIqdPerUsd();
+      const feeMult = getXnFeeMult();
+      if (sort === 'price') {
+        list.sort((a, b) => {
+          const pa = a.cheapest ? computeRowPricing(a.cheapest, iqdPerUsd, feeMult).usd : 9999;
+          const pb = b.cheapest ? computeRowPricing(b.cheapest, iqdPerUsd, feeMult).usd : 9999;
+          return pa - pb;
+        });
+      } else if (sort === 'ending') {
+        list.sort((a, b) => {
+          const ea = a.cheapest?.endDate ? new Date(a.cheapest.endDate).getTime() : 9e15;
+          const eb = b.cheapest?.endDate ? new Date(b.cheapest.endDate).getTime() : 9e15;
+          return ea - eb;
+        });
+      } else {
+        list.sort((a, b) => (b.usPct || 0) - (a.usPct || 0));
+      }
+      return list;
+    }
+
+    async function enrichVisibleHotCards() {
+      const seq = _gpBrowserState.seq;
+      const visible = getFilteredHotCards().slice(0, _gpBrowserState.hotLimit);
+      const todo = visible.filter(c => !c.regionChecked && !c.regionBusy);
+      if (!todo.length) return;
+      todo.forEach(c => { c.regionBusy = true; c.checking = true; });
+      const batch = 6;
+      for (let i = 0; i < todo.length; i += batch) {
+        if (seq !== _gpBrowserState.seq) return;
+        const chunk = todo.slice(i, i + batch);
+        await Promise.all(chunk.map(async (card) => {
+          const res = await Promise.all(XN_FAST_REGIONS.map(rg => fetchXboxPriceForRegion(card.pid, rg)));
+          if (seq !== _gpBrowserState.seq) return;
+          const priced = res.filter(Boolean);
+          card.regionChecked = true;
+          card.regionBusy = false;
+          card.checking = false;
+          if (priced.length) {
+            const iqdPerUsd = getXnIqdPerUsd();
+            const feeMult = getXnFeeMult();
+            priced.sort((a, b) => computeRowPricing(a, iqdPerUsd, feeMult).usd - computeRowPricing(b, iqdPerUsd, feeMult).usd);
+            card.cheapest = priced[0];
+          }
+        }));
+        renderGamePricesGridOnly();
+      }
+    }
+
+    function loadMoreHotSales(showAll = false) {
+      if (showAll) {
+        _gpBrowserState.hotLimit = Math.max(_gpBrowserState.hotCards.length, 600);
+      } else {
+        _gpBrowserState.hotLimit += 48;
+      }
+      renderGamePricesGridOnly();
+      enrichVisibleHotCards();
+    }
+
+    function setHotSaleFilter(val) {
+      _gpBrowserState.hotFilter = val || '';
+      _gpBrowserState.hotLimit = 48;
+      renderGamePricesGridOnly();
+      enrichVisibleHotCards();
+    }
+
+    function setHotSaleSort(val) {
+      _gpBrowserState.hotSort = val || 'discount';
+      renderGamePricesGridOnly();
+      enrichVisibleHotCards();
+    }
+
     async function loadXboxHotSales(forceRefresh = false) {
       if (_gpBrowserState.hotLoadedOnce && !forceRefresh) {
         renderGamePricesTab();
+        enrichVisibleHotCards();
         return;
       }
       _gpBrowserState.mode = 'hotsale';
       _gpBrowserState.loading = true;
+      _gpBrowserState.hotScanning = true;
       _gpBrowserState.hotLoadedOnce = true;
+      _gpBrowserState.hotCards = [];
+      _gpBrowserState.hotLimit = 48;
+      _gpBrowserState.hotStatus = isEn() ? 'Scanning Xbox Store catalog...' : 'گەڕان لە هەموو کەتەلۆگی Xbox Store...';
       const seq = ++_gpBrowserState.seq;
       renderGamePricesTab();
 
       await ensureFxRates();
-      const seen = new Set();
-      const pids = [];
-      try {
-        await Promise.all(HOT_SALE_QUERIES.map(async (q) => {
+      const seenPid = new Set();
+      const seenDiscount = new Set();
+      const pendingPids = [];
+
+      const flushPendingPids = async () => {
+        while (pendingPids.length >= 20) {
+          if (seq !== _gpBrowserState.seq) return;
+          const chunk = pendingPids.splice(0, 20);
           try {
-            const url = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&top=8&productFamilyNames=Games&query=${encodeURIComponent(q)}`;
-            const res = await fetch(url);
-            if (!res.ok) return;
-            const data = await res.json();
-            for (const grp of (data.Results || [])) {
-              for (const p of (grp.Products || [])) {
-                const pid = p.ProductId;
-                const title = (p.Title || '').trim();
-                if (!pid || seen.has(pid)) continue;
-                if (isAddonOrJunk(title, q)) continue;
-                if (/\b(lite|trial|demo|soundtrack|beta)\b/i.test(title)) continue;
-                seen.add(pid);
-                pids.push(pid);
-              }
+            const pRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${chunk.join(',')}&market=US&languages=en-us`);
+            if (!pRes.ok) continue;
+            const pData = await pRes.json();
+            for (const prod of (pData.Products || [])) {
+              const pid = prod.ProductId;
+              if (!pid || seenDiscount.has(pid)) continue;
+              const usPrice = extractProdPriceRow(prod, { code: 'US', flag: '🇺🇸', name: 'United States', cur: 'USD' });
+              if (!usPrice || !(usPrice.msrp > usPrice.list)) continue;
+              const pct = Math.round((1 - usPrice.list / usPrice.msrp) * 100);
+              if (pct < 5) continue;
+              const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || '');
+              if (!hit) continue;
+              seenDiscount.add(pid);
+              _gpBrowserState.hotCards.push({ ...hit, cheapest: usPrice, usPct: pct, checking: false, regionChecked: false });
             }
           } catch {}
-        }));
-
-        const discounted = [];
-        for (let i = 0; i < pids.length; i += 20) {
-          const chunk = pids.slice(i, i + 20);
-          const pRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${chunk.join(',')}&market=US&languages=en-us`);
-          if (!pRes.ok) continue;
-          const pData = await pRes.json();
-          for (const prod of (pData.Products || [])) {
-            const usPrice = extractProdPriceRow(prod, { code: 'US', flag: '🇺🇸', name: 'United States', cur: 'USD' });
-            if (!usPrice || !(usPrice.msrp > usPrice.list)) continue;
-            const pct = Math.round((1 - usPrice.list / usPrice.msrp) * 100);
-            if (pct < 10) continue;
-            const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || '');
-            if (!hit) continue;
-            discounted.push({ ...hit, cheapest: usPrice, usPct: pct, checking: true });
-          }
         }
-        discounted.sort((a, b) => b.usPct - a.usPct);
-        if (seq !== _gpBrowserState.seq) return;
-        _gpBrowserState.hotCards = discounted.slice(0, 24);
+        _gpBrowserState.hotCards.sort((a, b) => (b.usPct || 0) - (a.usPct || 0));
+      };
+
+      try {
+        const qBatch = 10;
+        for (let qi = 0; qi < HOT_SALE_QUERIES.length; qi += qBatch) {
+          if (seq !== _gpBrowserState.seq) return;
+          const group = HOT_SALE_QUERIES.slice(qi, qi + qBatch);
+          await Promise.all(group.map(async (q) => {
+            try {
+              const url = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&top=25&productFamilyNames=Games&query=${encodeURIComponent(q)}`;
+              const res = await fetch(url);
+              if (!res.ok) return;
+              const data = await res.json();
+              for (const grp of (data.Results || [])) {
+                for (const p of (grp.Products || [])) {
+                  const pid = p.ProductId;
+                  const title = (p.Title || '').trim();
+                  if (!pid || seenPid.has(pid)) continue;
+                  if (/(lite|trial|demo|soundtrack|beta|coin|points|vbucks|currency)/i.test(title)) continue;
+                  seenPid.add(pid);
+                  pendingPids.push(pid);
+                }
+              }
+            } catch {}
+          }));
+          await flushPendingPids();
+          if (seq !== _gpBrowserState.seq) return;
+          _gpBrowserState.loading = false;
+          _gpBrowserState.hotStatus = isEn()
+            ? `Scanning ${Math.min(qi + qBatch, HOT_SALE_QUERIES.length)}/${HOT_SALE_QUERIES.length} categories • ${_gpBrowserState.hotCards.length} live discounts found`
+            : `پشکنینی ${Math.min(qi + qBatch, HOT_SALE_QUERIES.length)}/${HOT_SALE_QUERIES.length} • ${_gpBrowserState.hotCards.length} یاری داشکێنراو دۆزرایەوە`;
+          const stEl = document.getElementById('hotSaleStatusText');
+          if (stEl) stEl.textContent = _gpBrowserState.hotStatus;
+          renderGamePricesGridOnly();
+        }
+        // Flush any remaining <20 pids
+        if (pendingPids.length && seq === _gpBrowserState.seq) {
+          const pRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${pendingPids.join(',')}&market=US&languages=en-us`);
+          if (pRes.ok) {
+            const pData = await pRes.json();
+            for (const prod of (pData.Products || [])) {
+              const pid = prod.ProductId;
+              if (!pid || seenDiscount.has(pid)) continue;
+              const usPrice = extractProdPriceRow(prod, { code: 'US', flag: '🇺🇸', name: 'United States', cur: 'USD' });
+              if (!usPrice || !(usPrice.msrp > usPrice.list)) continue;
+              const pct = Math.round((1 - usPrice.list / usPrice.msrp) * 100);
+              if (pct < 5) continue;
+              const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || '');
+              if (!hit) continue;
+              seenDiscount.add(pid);
+              _gpBrowserState.hotCards.push({ ...hit, cheapest: usPrice, usPct: pct, checking: false, regionChecked: false });
+            }
+          }
+          _gpBrowserState.hotCards.sort((a, b) => (b.usPct || 0) - (a.usPct || 0));
+        }
       } catch {}
 
       if (seq !== _gpBrowserState.seq) return;
       _gpBrowserState.loading = false;
+      _gpBrowserState.hotScanning = false;
+      _gpBrowserState.hotStatus = isEn()
+        ? `${_gpBrowserState.hotCards.length} live discounted Xbox.com games found (checked ${seenPid.size} titles)`
+        : `${_gpBrowserState.hotCards.length} یاری داشکێنراو دۆزرایەوە (لە ${seenPid.size} یاری پشکێنراو)`;
       renderGamePricesTab();
-      await enrichCardsCheapest(_gpBrowserState.hotCards, seq);
+      await enrichVisibleHotCards();
     }
 
     function renderGamePricesGridOnly() {
@@ -6540,17 +6692,36 @@
         return;
       }
       const isHot = _gpBrowserState.mode === 'hotsale';
-      let list = isHot ? _gpBrowserState.hotCards : _gpBrowserState.cards;
+      let fullList = isHot ? getFilteredHotCards() : _gpBrowserState.cards;
       if (!isHot && _gpBrowserState.onlyDiscounts) {
-        list = list.filter(c => c.cheapest && c.cheapest.msrp > c.cheapest.list);
+        fullList = fullList.filter(c => c.cheapest && c.cheapest.msrp > c.cheapest.list);
       }
-      if (!list.length) {
+      if (!fullList.length) {
         grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)]">${isHot
-          ? (en ? 'No discounted Xbox.com games loaded yet. Tap Refresh.' : 'هیچ یارییەکی داشکێنراو نەدۆزرایەوە. نوێکردنەوە بکە.')
+          ? (_gpBrowserState.hotScanning
+            ? (en ? 'Scanning Xbox.com deals...' : 'گەڕان لە داشکاندنەکانی Xbox.com...')
+            : (en ? 'No discounted Xbox.com games matched your filter.' : 'هیچ یارییەکی داشکێنراو نەدۆزرایەوە.'))
           : (_gpBrowserState.onlyDiscounts
             ? (en ? 'No discounts found for this search — turn off "Discounts only".' : 'هیچ داشکاندنێک بۆ ئەم سێرچە نەبوو — فلتەری «تەنها داشکاندن» بکوژێنەرەوە.')
             : (en ? 'No Xbox games found. Try another name or paste an xbox.com link.' : 'هیچ یارییەک نەدۆزرایەوە. ناوێکی تر بنووسە یان لینکی xbox.com دابنێ.'))}</div>`;
         return;
+      }
+      const list = isHot ? fullList.slice(0, _gpBrowserState.hotLimit) : fullList;
+      const moreBar = document.getElementById('gpBrowseMoreBar');
+      if (moreBar) {
+        if (isHot && fullList.length > list.length) {
+          moreBar.classList.remove('hidden');
+          moreBar.innerHTML = `
+            <span class="text-xs text-slate-400 font-semibold">${en ? `Showing ${list.length} of ${fullList.length} deals` : `پیشاندانی ${list.length} لە ${fullList.length} یاری داشکێنراو`}</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="loadMoreHotSales(false)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer">+48 ${en ? 'More Deals' : 'یاری تر'}</button>
+              <button type="button" onclick="loadMoreHotSales(true)" class="px-4 py-2 rounded-xl border border-slate-600 bg-slate-800 hover:border-[#16a34a] text-white text-xs font-bold cursor-pointer">${en ? 'Show All' : 'پیشاندانی هەمووی'} (${fullList.length})</button>
+            </div>
+          `;
+        } else {
+          moreBar.classList.add('hidden');
+          moreBar.innerHTML = '';
+        }
       }
 
       grid.innerHTML = list.map((c, idx) => {
@@ -6650,13 +6821,26 @@
               ${_xnFxDate ? `<span class="ms-auto text-[11px] text-slate-400 font-semibold" dir="ltr">FX: ${esc(_xnFxDate)}</span>` : ''}
             </div>
           ` : `
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2.5">
-              <span>🔥 ${en ? 'Live Xbox.com discounted games ONLY — sorted by biggest discount % first. Tap any game to see all 30 regions or post!' : 'تەنها ئەو یارییانەی کە ئێستا لە ستۆری فەرمی Xbox.com داشکاندنیان بۆ کراوە — لە زۆرترین داشکاندنەوە ڕیزکراون!'}</span>
-              ${_xnFxDate ? `<span class="text-[11px] text-slate-400 font-semibold" dir="ltr">FX: ${esc(_xnFxDate)}</span>` : ''}
+            <div class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2.5">
+                <span id="hotSaleStatusText">🔥 ${esc(_gpBrowserState.hotStatus || (en ? 'Live Xbox.com discounted games ONLY — tap any game to see all 30 regions!' : 'تەنها ئەو یارییانەی کە ئێستا لە ستۆری فەرمی Xbox.com داشکاندنیان بۆ کراوە!'))}</span>
+                ${_xnFxDate ? `<span class="text-[11px] text-slate-400 font-semibold" dir="ltr">FX: ${esc(_xnFxDate)}</span>` : ''}
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input value="${esc(_gpBrowserState.hotFilter || '')}" dir="ltr" oninput="setHotSaleFilter(this.value)"
+                  placeholder="${en ? 'Filter deals by game name...' : 'گەڕان لە ناو داشکێنراوەکان...'}"
+                  class="flex-1 min-w-[180px] h-10 px-3.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-rose-500 focus:outline-none text-xs text-white placeholder-slate-400" />
+                <select onchange="setHotSaleSort(this.value)" class="h-10 px-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+                  <option value="discount" ${_gpBrowserState.hotSort === 'discount' ? 'selected' : ''}>${en ? 'Biggest Discount %' : 'زۆرترین داشکاندن %'}</option>
+                  <option value="price" ${_gpBrowserState.hotSort === 'price' ? 'selected' : ''}>${en ? 'Cheapest Price' : 'هەرزانترین نرخ'}</option>
+                  <option value="ending" ${_gpBrowserState.hotSort === 'ending' ? 'selected' : ''}>${en ? 'Ending Soon' : 'زووتر تەواو دەبێت'}</option>
+                </select>
+              </div>
             </div>
           `}
 
           <div id="gpBrowseGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+          <div id="gpBrowseMoreBar" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800"></div>
         </div>
       `;
       renderGamePricesGridOnly();
