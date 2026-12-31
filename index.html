@@ -460,6 +460,7 @@
 
       <!-- Admin Sub-Tabs -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap">
+        <button type="button" onclick="setAdminTab('gameprices')" data-admintab="gameprices" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabGamePrices">$ نرخی یارییەکان</button>
         <button type="button" onclick="setAdminTab('products')" data-admintab="products" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabProducts">یارییەکان و نرخ</button>
         <button type="button" onclick="setAdminTab('gp')" data-admintab="gp" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabGp">گەیم پاس</button>
         <button type="button" onclick="setAdminTab('homeswitch')" data-admintab="homeswitch" class="admin-tab-btn px-4 py-2 rounded-xl border border-[var(--border)] text-sm font-semibold cursor-pointer" data-i18n="tabHomeSwitch">هۆم و سویچ</button>
@@ -648,6 +649,7 @@
       <div id="admin-tab-homeswitch" class="hidden space-y-5"></div>
 
       <!-- Admin: Square Post Image Generator (1080x1080) -->
+      <div id="admin-tab-gameprices" class="hidden space-y-4"></div>
       <div id="admin-tab-postmaker" class="hidden space-y-5"></div>
 
       <!-- Admin: Team / Admins Management -->
@@ -1537,6 +1539,7 @@
         tabProducts: 'یارییەکان و نرخ',
         tabGp: 'گەیم پاس',
         tabHomeSwitch: 'هۆم و سویچ',
+        tabGamePrices: '$ نرخی یارییەکان',
         tabPostMaker: '🎨 وێنەی پۆست',
         bulkAdjustLbl: 'گۆڕینی هەمووی:',
         tabOrders: 'داواکارییەکان',
@@ -1692,6 +1695,7 @@
         tabProducts: 'Games & Prices',
         tabGp: 'Game Pass',
         tabHomeSwitch: 'Home & Switch',
+        tabGamePrices: '$ Game Prices',
         tabPostMaker: '🎨 Post Image',
         bulkAdjustLbl: 'Bulk adjust:',
         tabOrders: 'Orders',
@@ -3349,7 +3353,7 @@
 
     function setAdminTab(tab) {
       adminTab = tab;
-      ['products', 'gp', 'homeswitch', 'postmaker', 'orders', 'admins', 'settings'].forEach(tName => {
+      ['gameprices', 'products', 'gp', 'homeswitch', 'postmaker', 'orders', 'admins', 'settings'].forEach(tName => {
         document.getElementById(`admin-tab-${tName}`)?.classList.toggle('hidden', tName !== tab);
       });
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
@@ -3384,14 +3388,14 @@
       const canProducts = hasPerm('editPrices') || hasPerm('addProducts');
       const canSettings = hasPerm('manageSettings');
       const allowedTabs = [];
-      if (canProducts) allowedTabs.push('products', 'gp', 'homeswitch', 'postmaker');
+      if (canProducts) allowedTabs.push('gameprices', 'products', 'gp', 'homeswitch', 'postmaker');
       if (canOrders) allowedTabs.push('orders');
       allowedTabs.push('admins');
       if (canSettings) allowedTabs.push('settings');
       if (!allowedTabs.includes(adminTab)) {
         adminTab = allowedTabs[0];
       }
-      ['products', 'gp', 'homeswitch', 'postmaker', 'orders', 'admins', 'settings'].forEach(tName => {
+      ['gameprices', 'products', 'gp', 'homeswitch', 'postmaker', 'orders', 'admins', 'settings'].forEach(tName => {
         document.getElementById(`admin-tab-${tName}`)?.classList.toggle('hidden', tName !== adminTab);
       });
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
@@ -3401,7 +3405,7 @@
           active ? 'xbox-chip-active' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'
         }`;
         if (tb === 'orders') btn.classList.toggle('hidden', !canOrders);
-        if (['products', 'gp', 'homeswitch', 'postmaker'].includes(tb)) btn.classList.toggle('hidden', !canProducts);
+        if (['gameprices', 'products', 'gp', 'homeswitch', 'postmaker'].includes(tb)) btn.classList.toggle('hidden', !canProducts);
         if (tb === 'settings') btn.classList.toggle('hidden', !canSettings);
       });
 
@@ -3465,6 +3469,7 @@
       renderAdminProductsTable();
       renderAdminGamePassEditor();
       renderAdminHomeSwitchTab();
+      renderGamePricesTab();
       renderPostMakerTab();
       renderAdminTeamTab();
 
@@ -5720,20 +5725,127 @@
     let lastCoverHits = { new: [], edit: [] };
     const pickedXboxUrls = { new: '', edit: '' };
 
-    // ---------- XBOX-NOW STYLE MULTI-REGION PRICE COMPARISON ----------
+    // ---------- ALL-REGION XBOX STORE GAME PRICES & COMPARISON (30 REGIONS) ----------
     const XN_REGIONS = [
-      { code: 'TR', flag: '🇹🇷', name: 'Turkey',    cur: 'TRY' },
-      { code: 'AR', flag: '🇦🇷', name: 'Argentina', cur: 'ARS' },
-      { code: 'EG', flag: '🇪🇬', name: 'Egypt',     cur: 'EGP' },
-      { code: 'NG', flag: '🇳🇬', name: 'Nigeria',   cur: 'NGN' },
-      { code: 'CO', flag: '🇨🇴', name: 'Colombia',  cur: 'COP' },
-      { code: 'IN', flag: '🇮🇳', name: 'India',     cur: 'INR' },
-      { code: 'BR', flag: '🇧🇷', name: 'Brazil',    cur: 'BRL' },
-      { code: 'US', flag: '🇺🇸', name: 'USA',       cur: 'USD' }
+      { code: 'AR', flag: '🇦🇷', name: 'Argentina',      cur: 'ARS', tax: true },
+      { code: 'TR', flag: '🇹🇷', name: 'Turkey',         cur: 'TRY', tax: true },
+      { code: 'EG', flag: '🇪🇬', name: 'Egypt',          cur: 'EGP' },
+      { code: 'NG', flag: '🇳🇬', name: 'Nigeria',        cur: 'NGN' },
+      { code: 'CO', flag: '🇨🇴', name: 'Colombia',       cur: 'COP' },
+      { code: 'IN', flag: '🇮🇳', name: 'India',          cur: 'INR' },
+      { code: 'BR', flag: '🇧🇷', name: 'Brazil',         cur: 'BRL' },
+      { code: 'ZA', flag: '🇿🇦', name: 'South Africa',   cur: 'ZAR' },
+      { code: 'MX', flag: '🇲🇽', name: 'Mexico',         cur: 'MXN' },
+      { code: 'CL', flag: '🇨🇱', name: 'Chile',          cur: 'CLP' },
+      { code: 'PE', flag: '🇵🇪', name: 'Peru',           cur: 'PEN' },
+      { code: 'UA', flag: '🇺🇦', name: 'Ukraine',        cur: 'UAH' },
+      { code: 'KZ', flag: '🇰🇿', name: 'Kazakhstan',     cur: 'KZT' },
+      { code: 'PL', flag: '🇵🇱', name: 'Poland',         cur: 'PLN' },
+      { code: 'HU', flag: '🇭🇺', name: 'Hungary',        cur: 'HUF' },
+      { code: 'CZ', flag: '🇨🇿', name: 'Czechia',        cur: 'CZK' },
+      { code: 'SA', flag: '🇸🇦', name: 'Saudi Arabia',   cur: 'SAR' },
+      { code: 'AE', flag: '🇦🇪', name: 'UAE',            cur: 'AED' },
+      { code: 'GB', flag: '🇬🇧', name: 'United Kingdom', cur: 'GBP' },
+      { code: 'DE', flag: '🇩🇪', name: 'Germany (EU)',   cur: 'EUR' },
+      { code: 'FR', flag: '🇫🇷', name: 'France (EU)',    cur: 'EUR' },
+      { code: 'CA', flag: '🇨🇦', name: 'Canada',         cur: 'CAD' },
+      { code: 'AU', flag: '🇦🇺', name: 'Australia',      cur: 'AUD' },
+      { code: 'NZ', flag: '🇳🇿', name: 'New Zealand',    cur: 'NZD' },
+      { code: 'JP', flag: '🇯🇵', name: 'Japan',          cur: 'JPY' },
+      { code: 'KR', flag: '🇰🇷', name: 'South Korea',    cur: 'KRW' },
+      { code: 'HK', flag: '🇭🇰', name: 'Hong Kong',      cur: 'HKD' },
+      { code: 'SG', flag: '🇸🇬', name: 'Singapore',      cur: 'SGD' },
+      { code: 'TW', flag: '🇹🇼', name: 'Taiwan',         cur: 'TWD' },
+      { code: 'US', flag: '🇺🇸', name: 'United States',  cur: 'USD' }
     ];
-    let _xnFxRates = { USD: 1, TRY: 36, ARS: 1050, EGP: 50, NGN: 1550, COP: 4200, INR: 86, BRL: 5.9 };
+    // Fast subset checked automatically for every card inside the Game Prices grid
+    const XN_FAST_CODES = ['AR', 'TR', 'EG', 'NG', 'CO', 'IN', 'BR', 'ZA', 'UA', 'CL', 'MX', 'US'];
+    const XN_FAST_REGIONS = XN_REGIONS.filter(r => XN_FAST_CODES.includes(r.code));
+
+    let _xnFxRates = {
+      USD: 1, IQD: 1513, ARS: 1628, TRY: 51.7, EGP: 53.4, NGN: 1388, COP: 3417,
+      INR: 93.8, BRL: 5.69, ZAR: 17.95, MXN: 19.99, CLP: 1027, PEN: 3.5,
+      UAH: 41.5, KZT: 500, PLN: 4.19, HUF: 380, CZK: 23.5, SAR: 3.75, AED: 3.67,
+      GBP: 0.787, EUR: 0.943, CAD: 1.4, AUD: 1.55, NZD: 1.7, JPY: 162, KRW: 1420,
+      HKD: 7.78, SGD: 1.33, TWD: 32.5
+    };
     let _xnFxLoaded = false;
-    let _xnState = { pid: '', title: '', slot: 'new', rows: [] };
+    let _xnFxDate = '';
+    let _xnState = { pid: '', title: '', cover: '', slot: 'new', rows: [], loading: false };
+    let _gpBrowserState = {
+      query: 'Battlefield',
+      cards: [],
+      loading: false,
+      loadedOnce: false,
+      seq: 0
+    };
+
+    function getXnIqdPerUsd() {
+      const custom = Number(state.settings?.customUsdPer100 || 0);
+      if (custom >= 100000) return custom / 100;
+      return Number(_xnFxRates.IQD) || 1513;
+    }
+
+    function getXnFeeMult() {
+      return state.settings?.xnIncludeFee ? 1.25 : 1.0;
+    }
+
+    function toggleXnFeeMult() {
+      state.settings.xnIncludeFee = !state.settings.xnIncludeFee;
+      saveState();
+      renderGamePricesTab();
+      rerenderXboxNowRows();
+    }
+
+    function promptEditUsdPer100() {
+      const cur = Math.round(getXnIqdPerUsd() * 100);
+      const raw = window.prompt(
+        isEn()
+          ? 'Enter how many IQD equal $100 (leave blank for official daily rate):'
+          : 'بنووسە $100 دەکاتە چەند دینار؟ (بەتاڵی بهێڵەوە بۆ نرخی فەرمی ئەمڕۆ):',
+        String(cur)
+      );
+      if (raw === null) return;
+      const num = Number(String(raw).replace(/[^\d.]/g, ''));
+      if (!raw.trim() || !num) {
+        state.settings.customUsdPer100 = 0;
+        showToast(isEn() ? 'Reset to official daily rate!' : 'گەڕایەوە سەر نرخی فەرمی ئەمڕۆ!');
+      } else {
+        state.settings.customUsdPer100 = Math.max(100000, Math.round(num));
+        showToast(isEn() ? `Saved $100 = ${state.settings.customUsdPer100.toLocaleString('en-US')} IQD` : `پاشەکەوتکرا: $100 = ${state.settings.customUsdPer100.toLocaleString('en-US')} د.ع`);
+      }
+      saveState();
+      renderGamePricesTab();
+      rerenderXboxNowRows();
+      const inp = document.getElementById('xnIqdRate');
+      if (inp) inp.value = Math.round(getXnIqdPerUsd());
+    }
+
+    function resetXnToOfficialRate() {
+      state.settings.customUsdPer100 = 0;
+      saveState();
+      const inp = document.getElementById('xnIqdRate');
+      if (inp) inp.value = Math.round(getXnIqdPerUsd());
+      renderGamePricesTab();
+      rerenderXboxNowRows();
+      showToast(isEn() ? 'Using official daily exchange rate!' : 'نرخی فەرمی ئەمڕۆ بەکاردێت!');
+    }
+
+    function formatSaleCountdown(endIso) {
+      if (!endIso) return '';
+      const diff = new Date(endIso).getTime() - Date.now();
+      if (!(diff > 0)) return '';
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      if (d > 365) return '';
+      if (d > 0) return `${d}d ${h}h`;
+      const m = Math.floor((diff % 3600000) / 60000);
+      return `${h}h ${m}m`;
+    }
+
+    function formatExactIqd(iqdVal) {
+      return `${Math.round(iqdVal).toLocaleString('en-US')} IQD`;
+    }
 
     async function ensureFxRates() {
       if (_xnFxLoaded) return _xnFxRates;
@@ -5744,10 +5856,54 @@
           if (data && data.rates) {
             _xnFxRates = { ..._xnFxRates, ...data.rates };
             _xnFxLoaded = true;
+            _xnFxDate = (data.time_last_update_utc || '').replace(/\s*\+0000$/, '').slice(5, 16);
           }
         }
       } catch {}
       return _xnFxRates;
+    }
+
+    function extractProdPriceRow(prod, rg) {
+      const skus = prod?.DisplaySkuAvailabilities || [];
+      for (const sa of skus) {
+        for (const av of (sa?.Availabilities || [])) {
+          const op = av?.OrderManagementData?.Price;
+          if (op && Number(op.ListPrice) > 0) {
+            return {
+              ...rg,
+              cur: op.CurrencyCode || rg.cur,
+              list: Number(op.ListPrice),
+              msrp: Number(op.MSRP) || Number(op.ListPrice),
+              endDate: av?.Conditions?.EndDate || ''
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    async function fetchXboxPriceForRegion(pid, rg) {
+      try {
+        const url = `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${encodeURIComponent(pid)}&market=${rg.code}&languages=en-us`;
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const d = await res.json();
+        const prod = (d.Products || [])[0];
+        return extractProdPriceRow(prod, rg);
+      } catch {
+        return null;
+      }
+    }
+
+    function computeRowPricing(r, iqdPerUsd, feeMult) {
+      const fx = Number(_xnFxRates[r.cur]) || 1;
+      const baseUsd = r.list / fx;
+      const mult = (r.tax && feeMult > 1) ? feeMult : 1;
+      const effUsd = baseUsd * mult;
+      const msrpUsd = r.msrp > 0 ? r.msrp / fx : baseUsd;
+      const iqd = effUsd * iqdPerUsd;
+      const pct = r.msrp > r.list ? Math.round((1 - r.list / r.msrp) * 100) : 0;
+      return { ...r, baseUsd, usd: effUsd, msrpUsd, iqd, mult, pct };
     }
 
     function closeXboxNowModal() {
@@ -5756,6 +5912,7 @@
 
     function applyXnPriceToGame(iqdPrice, slot) {
       const rounded = Math.max(500, Math.round(iqdPrice / 500) * 500);
+      if (adminTab !== 'products') setAdminTab('products');
       const inp = document.getElementById(slot === 'edit' ? 'editProdPrice' : 'newProdPrice');
       if (inp) {
         inp.value = rounded;
@@ -5765,7 +5922,7 @@
       showToast(isEn() ? `Applied ${fmtIQD(rounded)} to game price!` : `نرخی ${fmtIQD(rounded)} دانرا!`);
     }
 
-    function applyXnToHomeSwitch(fullIqd, title) {
+    function applyXnToHomeSwitch(fullIqd, title, coverUrl = '') {
       const full = Math.max(1000, Math.round(fullIqd / 500) * 500);
       const homeEst = Math.max(1000, Math.round((full * 0.55) / 500) * 500);
       const switchEst = Math.max(1000, Math.round((full * 0.50) / 500) * 500);
@@ -5776,112 +5933,342 @@
         const hp = document.getElementById('hsNewHomePrice');
         const sp = document.getElementById('hsNewSwitchPrice');
         const fp = document.getElementById('hsNewFullPrice');
+        const im = document.getElementById('hsNewImage');
         if (nm) nm.value = title;
         if (hp) hp.value = homeEst;
         if (sp) sp.value = switchEst;
         if (fp) fp.value = full;
-        if (typeof searchHsCovers === 'function') searchHsCovers();
+        if (im && coverUrl) im.value = coverUrl;
+        if (!coverUrl && typeof searchHsCovers === 'function') searchHsCovers();
       }, 80);
       showToast(isEn() ? 'Pre-filled Home & Switch prices!' : 'نرخی هۆم و سویچ ئامادەکرا!');
     }
 
+    function openXnInPostMaker(iqdPrice, pct, endDate) {
+      const rounded = Math.max(500, Math.round(iqdPrice / 500) * 500);
+      postState.mode = 'game';
+      postState.title = _xnState.title || 'Xbox Game';
+      postState.priceText = rounded.toLocaleString('en-US');
+      postState.discountPctText = pct > 0 ? String(pct) : '';
+      postState.showDiscount = pct > 0;
+      postState.endDateText = endDate ? endDate.slice(0, 10) : '';
+      postState.showEndDate = Boolean(endDate);
+      postState.covers = _xnState.cover ? [{ url: _xnState.cover, label: 'Cover' }] : [];
+      postState.selectedCoverIdx = 0;
+      closeXboxNowModal();
+      setAdminTab('postmaker');
+      if (postState.covers.length < 4 && _xnState.title) searchPostCovers(_xnState.title, true);
+    }
+
+    function renderXnSingleCard(r, opts = {}) {
+      const en = isEn();
+      const cd = formatSaleCountdown(r.endDate);
+      const isRef = opts.isRef;
+      const isBest = opts.isBest;
+      const borderCls = isBest
+        ? 'border-[#16a34a] ring-1 ring-[#16a34a]/40 bg-gradient-to-br from-[#0b1f15] via-[#0d1924] to-[#0b1320]'
+        : 'border-slate-700/80 bg-[#0d1726]';
+      return `
+        <div class="relative overflow-hidden rounded-2xl border ${borderCls} p-4 text-white shadow-sm">
+          ${isBest ? `<div class="absolute top-0 right-0 px-3 py-0.5 rounded-bl-xl bg-[#16a34a] text-[#052e16] text-[10px] font-black tracking-wider uppercase">CHEAPEST</div>` : ''}
+          <div class="flex items-start gap-3">
+            <span class="text-3xl leading-none shrink-0 mt-0.5">${r.flag}</span>
+            <div class="min-w-0 flex-1 space-y-2">
+              <div>
+                <div class="text-base font-extrabold leading-tight flex flex-wrap items-center gap-1.5" dir="ltr">
+                  <span>${esc(r.name)}</span>
+                  <span class="text-[11px] font-mono text-slate-400">${r.code}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5" dir="ltr">
+                  ${isRef ? `<span class="px-2 py-0.5 rounded-md bg-slate-700/90 text-slate-200 text-[10px] font-extrabold tracking-wide uppercase">REFERENCE</span>` : ''}
+                  ${isBest ? `<span class="px-2 py-0.5 rounded-md bg-[#16a34a] text-[#052e16] text-[10px] font-extrabold tracking-wide uppercase">CHEAPEST</span>` : ''}
+                  ${r.pct > 0 ? `<span class="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-extrabold">-${r.pct}%</span>` : ''}
+                  ${cd ? `<span class="px-2 py-0.5 rounded-md border border-amber-400/50 bg-amber-400/10 text-amber-300 text-[10px] font-bold">⏱ ${cd}</span>` : ''}
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-700/70 flex flex-wrap items-end justify-between gap-2">
+                <div dir="ltr">
+                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">COST • IQD</div>
+                  <div class="text-2xl sm:text-3xl font-black tabular-nums leading-tight ${isBest ? 'text-[#4ade80]' : 'text-white'}">${formatExactIqd(r.iqd)}</div>
+                  ${r.mult > 1 ? `<div class="text-[11px] font-bold text-[#4ade80] mt-0.5">incl. ×${r.mult.toFixed(2)}</div>` : ''}
+                  <div class="flex items-baseline gap-2 mt-1">
+                    <span class="text-base font-extrabold tabular-nums ${isBest ? 'text-[#4ade80]' : 'text-slate-100'}">$${r.usd.toFixed(2)}</span>
+                    <span class="text-xs font-semibold text-slate-400 tabular-nums">${r.cur} ${r.list.toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="applyXnPriceToGame(${Math.round(r.iqd)}, '${esc(_xnState.slot)}')" class="px-2.5 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] font-bold cursor-pointer">${en ? 'Use' : 'بەکارهێنان'}</button>
+                  <button type="button" onclick="applyXnToHomeSwitch(${Math.round(r.iqd)}, '${esc((_xnState.title || '').replace(/'/g, ''))}', '${esc(_xnState.cover || '')}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] font-bold cursor-pointer">H&amp;S</button>
+                  <button type="button" onclick="openXnInPostMaker(${Math.round(r.iqd)}, ${r.pct}, '${esc(r.endDate || '')}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[11px] font-bold cursor-pointer">🎨</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function rerenderXboxNowRows() {
       const body = document.getElementById('xnBody');
+      const feeBtn = document.getElementById('xnFeeToggleBtn');
+      const rateBadge = document.getElementById('xnFxDateBadge');
+      if (feeBtn) {
+        const on = Boolean(state.settings?.xnIncludeFee);
+        feeBtn.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${on ? 'bg-[#16a34a] border-[#16a34a] text-white' : 'border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]'}`;
+        feeBtn.textContent = on ? '×1.25 ON' : '×1.25 OFF';
+      }
+      if (rateBadge) {
+        rateBadge.textContent = _xnFxDate
+          ? (state.settings?.customUsdPer100 ? `Custom • FX ${_xnFxDate}` : `Official • ${_xnFxDate}`)
+          : (state.settings?.customUsdPer100 ? 'Custom Rate' : 'Live Daily Rate');
+      }
       if (!body) return;
       const en = isEn();
-      const iqdRate = Math.max(1000, Number(document.getElementById('xnIqdRate')?.value) || 1500);
+      const inp = document.getElementById('xnIqdRate');
+      const iqdPerUsd = Math.max(1000, Number(inp?.value) || getXnIqdPerUsd());
+      const feeMult = getXnFeeMult();
+
       if (!_xnState.rows.length) {
+        if (_xnState.loading) return;
         body.innerHTML = `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">${en ? 'No regional prices found for this edition.' : 'نرخی هەرێمەکان بۆ ئەم ڤێرژنە نەدۆزرایەوە.'}</div>`;
         return;
       }
-      const enriched = _xnState.rows.map(r => {
-        const fx = Number(_xnFxRates[r.cur]) || 1;
-        const usd = r.list / fx;
-        const msrpUsd = r.msrp > 0 ? r.msrp / fx : usd;
-        const iqd = Math.round((usd * iqdRate) / 500) * 500;
-        const pct = r.msrp > r.list ? Math.round((1 - r.list / r.msrp) * 100) : 0;
-        return { ...r, usd, msrpUsd, iqd, pct };
-      }).sort((a, b) => a.usd - b.usd);
 
-      const usUsd = (enriched.find(r => r.code === 'US') || enriched[enriched.length - 1]).usd;
-      body.innerHTML = enriched.map((r, idx) => {
-        const diffPct = usUsd > 0 && r.code !== 'US' ? Math.round((1 - r.usd / usUsd) * 100) : 0;
-        return `
-          <div class="p-3 rounded-xl border ${idx === 0 ? 'border-[#107C10] xbox-soft-bg' : 'border-[var(--border)] bg-[var(--background)]'} flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-xl leading-none">${r.flag}</span>
-              <div>
-                <div class="flex items-center gap-1.5 font-extrabold text-xs sm:text-sm">
-                  <span>${r.name}</span>
-                  <span class="text-[10px] font-mono text-[var(--muted-foreground)]">${r.code}</span>
-                  ${idx === 0 ? `<span class="px-1.5 py-0.5 rounded bg-[#107C10] text-white text-[10px] font-extrabold">${en ? 'Cheapest' : 'هەرزانترین'}</span>` : ''}
-                  ${r.pct > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[10px] font-extrabold">-${r.pct}%</span>` : ''}
-                </div>
-                <div class="text-[11px] text-[var(--muted-foreground)] tabular-nums" dir="ltr">
-                  ${r.list.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${r.cur}
-                  ${diffPct > 0 ? `<span class="text-[#16a34a] font-bold ms-1">(${diffPct}% cheaper vs US)</span>` : ''}
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 ms-auto">
-              <div class="text-end" dir="ltr">
-                <div class="text-xs sm:text-sm font-black tabular-nums text-[#16a34a]">$${r.usd.toFixed(2)}</div>
-                <div class="text-[11px] font-bold tabular-nums">${fmtIQD(r.iqd)}</div>
-              </div>
-              <button type="button" onclick="applyXnPriceToGame(${r.iqd}, '${esc(_xnState.slot)}')" class="px-2 py-1.5 rounded-lg xbox-btn text-[10px] font-bold cursor-pointer">${en ? 'Use' : 'بەکارهێنان'}</button>
-              <button type="button" onclick="applyXnToHomeSwitch(${r.iqd}, '${esc(_xnState.title.replace(/'/g, ''))}')" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-[10px] font-bold cursor-pointer">H&amp;S</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const enriched = _xnState.rows
+        .map(r => computeRowPricing(r, iqdPerUsd, feeMult))
+        .sort((a, b) => a.usd - b.usd);
+
+      const cheapest = enriched[0];
+      const usRow = enriched.find(r => r.code === 'US');
+      const rest = enriched.filter(r => r.code !== cheapest.code && r.code !== 'US');
+
+      const parts = [];
+      if (usRow) parts.push(renderXnSingleCard(usRow, { isRef: true, isBest: usRow.code === cheapest.code }));
+      if (!usRow || cheapest.code !== 'US') parts.push(renderXnSingleCard(cheapest, { isBest: true }));
+      rest.forEach(r => parts.push(renderXnSingleCard(r, {})));
+      body.innerHTML = parts.join('');
     }
 
-    async function openXboxNowComparison(pid, title, slot = 'new') {
+    async function openXboxNowComparison(pid, title, slot = 'new', coverUrl = '') {
       const modal = document.getElementById('xboxNowModal');
       const titleEl = document.getElementById('xnTitle');
       const subEl = document.getElementById('xnSubtitle');
       const body = document.getElementById('xnBody');
       const ext = document.getElementById('xnExternalLink');
+      const inp = document.getElementById('xnIqdRate');
       if (!modal) return;
-      _xnState = { pid, title, slot, rows: [] };
-      if (titleEl) titleEl.textContent = title || 'Xbox Game Comparison';
-      if (subEl) subEl.textContent = isEn() ? 'Fetching live official prices from 8 Xbox regions...' : 'هێنانی نرخی فەرمی لە ٨ وڵاتی Xbox Store...';
+      _xnState = { pid, title, cover: coverUrl, slot, rows: [], loading: true };
+      if (titleEl) titleEl.textContent = title || 'Xbox Game Prices by Region';
+      if (subEl) subEl.textContent = isEn() ? `Checking all ${XN_REGIONS.length} official Xbox Store regions...` : `پشکنینی هەموو ${XN_REGIONS.length} وڵاتی فەرمی Xbox Store...`;
       if (ext) ext.href = `https://www.xbox-now.com/en/search?search=${encodeURIComponent(title || '')}`;
-      if (body) body.innerHTML = `<div class="p-8 text-center text-xs text-[var(--muted-foreground)] animate-pulse">⏳ ${isEn() ? 'Comparing Turkey, Argentina, Egypt, Nigeria, Colombia, India, Brazil & USA...' : 'بەراوردکردنی تورکیا، ئەرجەنتین، میسر، نەیجیریا، کۆڵۆمبیا، هیندستان، بەرازیل و ئەمریکا...'}</div>`;
+      if (body) body.innerHTML = `<div class="p-8 text-center text-sm text-[var(--muted-foreground)] animate-pulse">⏳ ${isEn() ? `Loading prices across ${XN_REGIONS.length} Xbox regions...` : `هێنانی نرخ لە هەموو ${XN_REGIONS.length} وڵاتی Xbox...`}</div>`;
       modal.classList.remove('hidden');
 
       await ensureFxRates();
-      const rows = await Promise.all(XN_REGIONS.map(async (rg) => {
-        try {
-          const url = `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${encodeURIComponent(pid)}&market=${rg.code}&languages=en-us`;
-          const res = await fetch(url);
-          if (!res.ok) return null;
-          const d = await res.json();
-          const p = (d.Products || [])[0];
-          const skus = p?.DisplaySkuAvailabilities || [];
-          let found = null;
-          for (const sa of skus) {
-            for (const av of (sa?.Availabilities || [])) {
-              const op = av?.OrderManagementData?.Price;
-              if (op && Number(op.ListPrice) > 0) {
-                found = { ...rg, cur: op.CurrencyCode || rg.cur, list: Number(op.ListPrice), msrp: Number(op.MSRP) || Number(op.ListPrice) };
-                break;
-              }
-            }
-            if (found) break;
-          }
-          return found;
-        } catch {
-          return null;
+      if (inp) inp.value = Math.round(getXnIqdPerUsd());
+
+      const rows = [];
+      let done = 0;
+      const chunkSize = 10;
+      for (let i = 0; i < XN_REGIONS.length; i += chunkSize) {
+        const chunk = XN_REGIONS.slice(i, i + chunkSize);
+        const res = await Promise.all(chunk.map(rg => fetchXboxPriceForRegion(pid, rg)));
+        res.forEach(r => { if (r) rows.push(r); });
+        done += chunk.length;
+        _xnState.rows = rows.slice();
+        if (subEl) {
+          subEl.textContent = isEn()
+            ? `Checked ${done}/${XN_REGIONS.length} regions • ${rows.length} priced • sorted cheapest first`
+            : `${done}/${XN_REGIONS.length} وڵات پشکێنرا • ${rows.length} نرخ دۆزرایەوە • لە هەرزانترینەوە ڕیزکراوە`;
         }
-      }));
-      _xnState.rows = rows.filter(Boolean);
+        rerenderXboxNowRows();
+      }
+      _xnState.loading = false;
       if (subEl) {
         subEl.textContent = isEn()
-          ? `Live official Microsoft Store comparison • ${_xnState.rows.length} regions • sorted cheapest first`
-          : `بەراوردی ڕاستەوخۆی ستۆری فەرمی • ${_xnState.rows.length} وڵات • لە هەرزانترینەوە ڕیزکراوە`;
+          ? `All ${rows.length} priced Xbox Store regions • Official daily rates${_xnFxDate ? ' (' + _xnFxDate + ')' : ''}`
+          : `هەموو ${rows.length} وڵاتی Xbox Store • نرخی فەرمی ئەمڕۆ${_xnFxDate ? ' (' + _xnFxDate + ')' : ''}`;
       }
       rerenderXboxNowRows();
+    }
+
+    // ---------- DEDICATED GAME PRICES SEARCH TAB (MATCHING SCREENSHOT 1) ----------
+    async function searchGamePricesBrowser(queryOverride) {
+      const inp = document.getElementById('gpBrowseSearchInput');
+      const q = (queryOverride !== undefined ? queryOverride : (inp?.value || _gpBrowserState.query || '')).trim();
+      if (q.length < 2) return;
+      _gpBrowserState.query = q;
+      _gpBrowserState.loading = true;
+      _gpBrowserState.loadedOnce = true;
+      const seq = ++_gpBrowserState.seq;
+      if (inp) inp.value = q;
+      renderGamePricesTab();
+
+      await ensureFxRates();
+      let found = [];
+      try {
+        const directPid = extractXboxProductId(q);
+        if (directPid) {
+          const one = await fetchXboxProductById(directPid);
+          found = one;
+        } else {
+          const suggestUrl = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&top=24&productFamilyNames=Games&query=${encodeURIComponent(q)}`;
+          const res = await fetch(suggestUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const seen = new Set();
+            const pids = [];
+            for (const grp of (data.Results || [])) {
+              for (const p of (grp.Products || [])) {
+                if (!p.ProductId || seen.has(p.ProductId)) continue;
+                if (isAddonOrJunk(p.Title || '', q)) continue;
+                seen.add(p.ProductId);
+                pids.push(p.ProductId);
+                if (pids.length >= 12) break;
+              }
+              if (pids.length >= 12) break;
+            }
+            if (pids.length) {
+              const pRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${pids.join(',')}&market=US&languages=en-us`);
+              if (pRes.ok) {
+                const pData = await pRes.json();
+                for (const prod of (pData.Products || [])) {
+                  const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || q);
+                  if (hit) found.push(hit);
+                }
+              }
+            }
+          }
+        }
+      } catch {}
+      if (seq !== _gpBrowserState.seq) return;
+
+      _gpBrowserState.cards = found.map(h => ({ ...h, cheapest: null, checking: true }));
+      _gpBrowserState.loading = false;
+      renderGamePricesTab();
+
+      // Compare across top low-cost regions in parallel for every card
+      await Promise.all(_gpBrowserState.cards.map(async (card) => {
+        const res = await Promise.all(XN_FAST_REGIONS.map(rg => fetchXboxPriceForRegion(card.pid, rg)));
+        if (seq !== _gpBrowserState.seq) return;
+        const priced = res.filter(Boolean);
+        card.checking = false;
+        if (priced.length) {
+          const iqdPerUsd = getXnIqdPerUsd();
+          const feeMult = getXnFeeMult();
+          priced.sort((a, b) => computeRowPricing(a, iqdPerUsd, feeMult).usd - computeRowPricing(b, iqdPerUsd, feeMult).usd);
+          card.cheapest = priced[0];
+        }
+        renderGamePricesGridOnly();
+      }));
+    }
+
+    function renderGamePricesGridOnly() {
+      const grid = document.getElementById('gpBrowseGrid');
+      if (!grid) return;
+      const en = isEn();
+      const iqdPerUsd = getXnIqdPerUsd();
+      const feeMult = getXnFeeMult();
+
+      if (_gpBrowserState.loading) {
+        grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)] animate-pulse">⏳ ${en ? 'Searching official Xbox Store...' : 'گەڕان لە ستۆری فەرمی Xbox...'}</div>`;
+        return;
+      }
+      if (!_gpBrowserState.cards.length) {
+        grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)]">${en ? 'No Xbox games found. Try another name or paste an xbox.com link.' : 'هیچ یارییەک نەدۆزرایەوە. ناوێکی تر بنووسە یان لینکی xbox.com دابنێ.'}</div>`;
+        return;
+      }
+
+      grid.innerHTML = _gpBrowserState.cards.map((c, idx) => {
+        const ch = c.cheapest ? computeRowPricing(c.cheapest, iqdPerUsd, feeMult) : null;
+        const cd = ch ? formatSaleCountdown(ch.endDate) : '';
+        return `
+          <button type="button" onclick="openXboxNowComparison('${esc(c.pid)}', '${esc(c.title.replace(/'/g, ''))}', 'new', '${esc(c.hd || '')}')"
+            class="group text-start rounded-2xl border border-slate-700/80 hover:border-[#16a34a] bg-[#0f172a] overflow-hidden flex flex-col cursor-pointer transition shadow-md">
+            <div class="relative aspect-[3/4] sm:aspect-square w-full bg-[#060b14] overflow-hidden" dir="ltr">
+              <img src="${esc(c.hd)}" ${c.fallback ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(c.fallback)}';}"` : ''} alt="${esc(c.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
+              <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.85) 100%);"></div>
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#16a34a] text-white text-[11px] font-extrabold shadow">Xbox</span>
+              ${ch && (ch.pct > 0 || cd) ? `
+                <div class="absolute inset-x-2 bottom-2 flex items-center justify-between gap-1">
+                  ${ch.pct > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold shadow">-${ch.pct}%</span>` : '<span></span>'}
+                  ${cd ? `<span class="px-2 py-0.5 rounded-full border border-amber-400/60 bg-black/75 text-amber-300 text-[10px] font-bold">⏱ ${cd}</span>` : ''}
+                </div>
+              ` : ''}
+            </div>
+            <div class="p-3 flex-1 flex flex-col gap-2 text-white" dir="ltr">
+              <div class="font-extrabold text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2.4em]">${esc(c.title)}</div>
+              ${ch ? `
+                <div class="mt-auto space-y-1.5">
+                  <div class="text-lg sm:text-xl font-black text-[#4ade80] tabular-nums leading-none">${formatExactIqd(ch.iqd)}</div>
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[11px] font-bold truncate">
+                      <span>${ch.flag}</span><span class="truncate">${esc(ch.name)}</span>
+                    </span>
+                    <span class="text-xs font-extrabold text-slate-300 tabular-nums shrink-0">$${ch.usd.toFixed(2)}</span>
+                  </div>
+                </div>
+              ` : c.checking ? `
+                <div class="mt-auto text-xs text-slate-400 animate-pulse">${en ? 'Checking 12 regions...' : 'پشکنینی ١٢ وڵات...'}</div>
+              ` : `
+                <div class="mt-auto text-xs text-slate-400">${en ? 'Tap to check all 30 regions' : 'کرتە بکە بۆ ٣٠ وڵات'}</div>
+              `}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderGamePricesTab() {
+      const wrap = document.getElementById('admin-tab-gameprices');
+      if (!wrap) return;
+      const en = isEn();
+      const usdPer100 = Math.round(getXnIqdPerUsd() * 100);
+      const isCustom = Boolean(state.settings?.customUsdPer100);
+      const feeOn = Boolean(state.settings?.xnIncludeFee);
+
+      wrap.innerHTML = `
+        <div class="rounded-2xl border border-slate-700/80 bg-[#0b1320] text-white p-4 sm:p-5 space-y-4 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h2 class="text-lg font-extrabold flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[#16a34a] text-white text-sm font-black">$</span>
+                <span>${en ? 'Xbox Game Prices (All 30 Regions)' : 'نرخی یارییەکانی Xbox (هەموو ٣٠ وڵات)'}</span>
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">${en ? 'Shows the cheapest official Xbox region in IQD & USD with today’s live exchange rate. Tap any game to compare all 30 regions.' : 'هەرزانترین وڵاتی فەرمی Xbox بە دینار و دۆلار و نرخی فەرمی ئەمڕۆ پیشان دەدات. کرتە لە هەر یارییەک بکە بۆ بینینی هەموو ٣٠ وڵات.'}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="promptEditUsdPer100()" class="px-3 py-1.5 rounded-full border border-slate-600 bg-slate-800/90 hover:border-[#16a34a] text-xs font-extrabold tabular-nums cursor-pointer" dir="ltr">
+                $100 = ${usdPer100.toLocaleString('en-US')} IQD ✎
+              </button>
+              ${isCustom ? `<button type="button" onclick="resetXnToOfficialRate()" class="px-2.5 py-1.5 rounded-full border border-slate-700 bg-slate-900 text-[11px] font-bold text-[#4ade80] cursor-pointer">↺ ${en ? 'Official' : 'نرخی ئەمڕۆ'}</button>` : ''}
+              <button type="button" onclick="toggleXnFeeMult()" class="px-2.5 py-1.5 rounded-full border text-[11px] font-bold cursor-pointer ${feeOn ? 'bg-[#16a34a] border-[#16a34a] text-white' : 'border-slate-700 bg-slate-900 text-slate-300'}">
+                incl. ×1.25 ${feeOn ? 'ON' : 'OFF'}
+              </button>
+            </div>
+          </div>
+
+          <form onsubmit="event.preventDefault(); searchGamePricesBrowser();" class="flex gap-2">
+            <input id="gpBrowseSearchInput" dir="ltr" value="${esc(_gpBrowserState.query)}" placeholder="Battlefield, Forza, GTA, FC 25, or paste xbox.com URL..."
+              class="flex-1 min-w-0 h-11 px-4 rounded-xl bg-slate-900 border border-slate-700 focus:border-[#16a34a] focus:outline-none text-sm text-white placeholder-slate-400" />
+            <button type="submit" class="h-11 px-5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-extrabold cursor-pointer shrink-0">🔎 ${en ? 'Search' : 'سێرچ'}</button>
+          </form>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            ${['Battlefield', 'Forza Horizon', 'Grand Theft Auto', 'EA SPORTS FC', 'Call of Duty', 'Dead Island', 'Minecraft'].map(q => `
+              <button type="button" onclick="searchGamePricesBrowser('${esc(q)}')" class="px-3 py-1 rounded-full border ${_gpBrowserState.query === q ? 'bg-[#16a34a] border-[#16a34a] text-white' : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-[#16a34a]'} font-semibold cursor-pointer">${esc(q)}</button>
+            `).join('')}
+            ${_xnFxDate ? `<span class="ms-auto text-[11px] text-slate-400 font-semibold" dir="ltr">FX: ${esc(_xnFxDate)}</span>` : ''}
+          </div>
+
+          <div id="gpBrowseGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+        </div>
+      `;
+      renderGamePricesGridOnly();
+      if (!_gpBrowserState.loadedOnce && adminTab === 'gameprices') {
+        searchGamePricesBrowser(_gpBrowserState.query);
+      }
     }
 
     function renderCoverHitsGrid(slot) {
@@ -5903,7 +6290,7 @@
                 <div class="px-1.5 py-1 text-[10px] font-semibold truncate text-[var(--foreground)]" dir="ltr">${esc(h.editionLabel || h.title)}</div>
               </button>
               ${h.xboxUrl ? `<a href="${esc(h.xboxUrl)}" target="_blank" rel="noopener noreferrer" class="block text-center text-[10px] font-bold text-[#16a34a] hover:underline truncate" dir="ltr">${h.usdLabel ? esc(h.usdLabel) + ' • ' : ''}Xbox.com ↗</a>` : ''}
-              ${h.pid ? `<button type="button" onclick="openXboxNowComparison('${esc(h.pid)}', '${esc(h.title.replace(/'/g, ''))}', '${slot}')" class="w-full py-1 px-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 text-[10px] font-extrabold cursor-pointer truncate">📊 Xbox-Now</button>` : ''}
+              ${h.pid ? `<button type="button" onclick="openXboxNowComparison('${esc(h.pid)}', '${esc(h.title.replace(/'/g, ''))}', '${slot}', '${esc(h.hd || '')}')" class="w-full py-1 px-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 text-[10px] font-extrabold cursor-pointer truncate">📊 30 Regions</button>` : ''}
             </div>
           `).join('')}
         </div>
@@ -6740,32 +7127,39 @@
       if (currentView === 'admin' && adminTab === 'products') renderAdmin();
     }, 30000);
   </script>
-  <!-- Xbox-Now Style Regional Price Comparison Modal -->
-  <div id="xboxNowModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
-    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeXboxNowModal()"></div>
-    <div class="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-2xl overflow-hidden">
-      <div class="flex items-start justify-between gap-3 p-4 border-b border-[var(--border)]">
+  <!-- All-Region Xbox Store Prices Modal (Prices by Region) -->
+  <div id="xboxNowModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5">
+    <div class="absolute inset-0 bg-black/75 backdrop-blur-sm" onclick="closeXboxNowModal()"></div>
+    <div class="relative w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-700 bg-[#080f1b] text-white shadow-2xl overflow-hidden">
+      <div class="flex items-start justify-between gap-3 p-4 border-b border-slate-800">
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md bg-[#107C10] text-white text-[10px] font-extrabold uppercase">Xbox-Now</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-[#16a34a] text-[#052e16] text-[10px] font-black uppercase">PRICES BY REGION</span>
             <h3 id="xnTitle" class="font-extrabold text-sm sm:text-base truncate" dir="ltr">Game Price Comparison</h3>
           </div>
-          <p id="xnSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">Loading live official Xbox Store prices across 8 regions...</p>
+          <p id="xnSubtitle" class="text-xs text-slate-400 mt-0.5">Checking all 30 official Xbox Store regions...</p>
         </div>
-        <button type="button" onclick="closeXboxNowModal()" class="w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-rose-500 text-sm font-bold cursor-pointer shrink-0">✕</button>
+        <button type="button" onclick="closeXboxNowModal()" class="w-8 h-8 rounded-lg border border-slate-700 bg-slate-900 hover:border-rose-500 text-sm font-bold cursor-pointer shrink-0">✕</button>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[var(--background)] border-b border-[var(--border)] text-xs">
-        <label class="inline-flex items-center gap-1.5 font-semibold">
-          <span>1 USD =</span>
-          <input id="xnIqdRate" type="number" step="10" min="1000" value="1500" onchange="rerenderXboxNowRows()" class="w-20 h-7 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold tabular-nums text-center" dir="ltr" />
-          <span>IQD</span>
-        </label>
-        <a id="xnExternalLink" href="https://www.xbox-now.com/en/game-comparison" target="_blank" rel="noopener noreferrer"
-          class="px-3 py-1 rounded-lg xbox-soft-bg text-[#16a34a] font-bold hover:underline" dir="ltr">
-          xbox-now.com ↗
-        </a>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#0d1726] border-b border-slate-800 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 font-bold" dir="ltr">
+            <span class="text-slate-400">1 USD =</span>
+            <input id="xnIqdRate" type="number" step="5" min="1000" value="1513" onchange="state.settings.customUsdPer100=Math.round((Number(this.value)||1513)*100); saveState(); rerenderXboxNowRows(); renderGamePricesTab();" class="w-20 h-7 px-2 rounded-lg bg-slate-900 border border-slate-700 font-bold tabular-nums text-center text-white" dir="ltr" />
+            <span class="text-slate-400">IQD</span>
+          </label>
+          <button type="button" id="xnFeeToggleBtn" dir="ltr" onclick="toggleXnFeeMult()" class="px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 text-[11px] font-bold cursor-pointer">×1.25 OFF</button>
+          <button type="button" onclick="resetXnToOfficialRate()" class="px-2 py-1 rounded-lg border border-slate-700 bg-slate-900 text-[#4ade80] text-[11px] font-bold cursor-pointer">↺</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="xnFxDateBadge" class="text-[10px] font-semibold text-slate-400" dir="ltr"></span>
+          <a id="xnExternalLink" href="https://www.xbox-now.com/en/game-comparison" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded-lg bg-[#16a34a]/15 text-[#4ade80] font-bold hover:underline" dir="ltr">
+            xbox-now.com ↗
+          </a>
+        </div>
       </div>
-      <div id="xnBody" class="p-4 overflow-y-auto space-y-2"></div>
+      <div id="xnBody" class="p-3.5 sm:p-4 overflow-y-auto space-y-2.5"></div>
     </div>
   </div>
 </body>
