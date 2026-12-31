@@ -5796,17 +5796,74 @@
       return hit ? [hit] : [];
     }
 
+    // Smart Xbox Store query expander — fixes trademarked & shorthand searches (FC 27, GTA 6, RDR2, BF5, BO6, MW4, FH5, MK1, etc.)
+    const XBOX_QUERY_ALIASES = [
+      { re: /\b(?:ea\s*sports\s*)?(?:fc|fifa)\s*'?(\d{2})?\b/i, base: 'EA SPORTS', mustAll: ['fc'] },
+      { re: /\bgta\s*(?:vi|6)\b/i, base: 'Grand Theft Auto', mustAll: ['grand', 'theft', 'auto'], prefer: ['vi', '6'] },
+      { re: /\bgta\s*(?:v|5)\b/i, base: 'Grand Theft Auto', mustAll: ['grand', 'theft', 'auto'], prefer: ['v', '5'] },
+      { re: /\bgta\b/i, base: 'Grand Theft Auto', mustAll: ['grand', 'theft'] },
+      { re: /\brdr\s*2\b/i, base: 'Red Dead', mustAll: ['red', 'dead'], prefer: ['2'] },
+      { re: /\brdr\b/i, base: 'Red Dead', mustAll: ['red', 'dead'] },
+      { re: /\b(?:cod|call\s*of\s*duty|mw\s*4|mw\s*3|mw\s*2|bo\s*6|bo\s*7|bo\s*4)\b/i, base: 'Call of Duty', mustAll: ['call', 'duty'] },
+      { re: /\b(?:bf\s*5|bf\s*v)\b/i, base: 'Battlefield', mustAll: ['battlefield'], prefer: ['v', '5'] },
+      { re: /\b(?:bf\s*6|bf\s*4|bf\s*1|bf\s*2042|bf)\b/i, base: 'Battlefield', mustAll: ['battlefield'] },
+      { re: /\b(?:mk\s*11|mk\s*1|mk)\b/i, base: 'Mortal Kombat', mustAll: ['mortal', 'kombat'] },
+      { re: /\b(?:fh\s*6|fh\s*5|fh\s*4|forza\s*6|forza\s*5|forza\s*4)\b/i, base: 'Forza Horizon', mustAll: ['forza', 'horizon'] },
+      { re: /\bac\b/i, base: "Assassin's Creed", mustAll: ['assassin'] },
+      { re: /\b(?:re\s*9|re\s*8|re\s*7|re\s*4|re\s*3|re\s*2)\b/i, base: 'Resident Evil', mustAll: ['resident', 'evil'] },
+      { re: /\b(?:di\s*2|dead\s*island\s*2)\b/i, base: 'Dead Island', mustAll: ['dead', 'island'] },
+      { re: /\b(?:cp\s*2077|cyber\s*punk)\b/i, base: 'Cyberpunk 2077', mustAll: ['cyberpunk'] },
+      { re: /\b(?:tw\s*3|witcher\s*3)\b/i, base: 'The Witcher', mustAll: ['witcher'] },
+      { re: /\b(?:r6|rainbow\s*six)\b/i, base: 'Rainbow Six', mustAll: ['rainbow', 'six'] },
+      { re: /\bnfs\b/i, base: 'Need for Speed', mustAll: ['need', 'speed'] },
+      { re: /\bbg\s*3\b/i, base: "Baldur's Gate", mustAll: ['baldur'] },
+      { re: /\belden\b/i, base: 'ELDEN RING', mustAll: ['elden'] },
+      { re: /\bhogwarts\b/i, base: 'Hogwarts Legacy', mustAll: ['hogwarts'] },
+      { re: /\bmadden\b/i, base: 'EA SPORTS Madden', mustAll: ['madden'] },
+      { re: /\bufc\b/i, base: 'EA SPORTS UFC', mustAll: ['ufc'] },
+      { re: /\bnba\b/i, base: 'NBA 2K', mustAll: ['nba'] },
+      { re: /\bwwe\b/i, base: 'WWE 2K', mustAll: ['wwe'] },
+      { re: /\bf1\s*(\d{2})?\b/i, base: 'F1', mustAll: ['f1'] },
+      { re: /\bhalo\b/i, base: 'Halo', mustAll: ['halo'] },
+      { re: /\bgears\b/i, base: 'Gears', mustAll: ['gears'] },
+      { re: /\bstalker\b/i, base: 'S.T.A.L.K.E.R.', mustAll: ['k', 'e'] }
+    ];
+
+    function expandXboxSearchQueries(rawQuery) {
+      const q = String(rawQuery || '').trim();
+      const out = [q];
+      const norm = q.toLowerCase().replace(/[™®:'’]/g, ' ').replace(/\s+/g, ' ').trim();
+      let aliasMeta = null;
+
+      for (const a of XBOX_QUERY_ALIASES) {
+        if (a.re.test(norm)) {
+          out.push(a.base);
+          aliasMeta = a;
+          break;
+        }
+      }
+
+      // Extract any explicit year/edition number like 27, 26, 25, 6, 5, 4, 2042, 11, 1
+      const nums = (norm.match(/\b(20\d{2}|\d{1,2})\b/g) || []);
+      const words = q.split(/\s+/).filter(Boolean);
+      // Also strip standalone numbers to form a cleaner base query (e.g. "Forza 5" -> "Forza")
+      const noNum = words.filter(w => !/^\d+$/.test(w)).join(' ');
+      if (noNum && noNum.length >= 2) out.push(noNum);
+      if (words.length >= 2) out.push(words.slice(0, -1).join(' '));
+      if (words.length >= 3) out.push(words.slice(0, 2).join(' '));
+
+      // Keep unique, non-empty
+      const uniqueQueries = [...new Set(out.map(x => x.trim()).filter(x => x.length >= 2))];
+      return { uniqueQueries, nums, aliasMeta };
+    }
+
     async function searchXboxStoreCovers(query) {
       const directPid = extractXboxProductId(query);
       if (directPid) {
         return fetchXboxProductById(directPid);
       }
 
-      const words = query.trim().split(/\s+/).filter(Boolean);
-      const tryQueries = [query.trim()];
-      if (words.length >= 2) tryQueries.push(words.slice(0, -1).join(' '));
-      if (words.length >= 3) tryQueries.push(words.slice(0, 2).join(' '));
-      const uniqueQueries = [...new Set(tryQueries)];
+      const { uniqueQueries, nums, aliasMeta } = expandXboxSearchQueries(query);
 
       const byEdition = {};
       const seenIds = new Set();
@@ -5824,7 +5881,10 @@
             if (!pid || seenIds.has(pid)) continue;
             seenIds.add(pid);
             if (isAddonOrJunk(title, query)) continue;
-            if (!titleMatchesQuery(title, query)) continue;
+            const lowT = normGameText(title);
+            const numToks = aliasMeta?.prefer ? [...nums, ...aliasMeta.prefer] : nums;
+            const aliasOk = aliasMeta && aliasMeta.mustAll.every(tok => lowT.includes(tok)) && (!numToks.length || numToks.some(n => new RegExp('\\b' + n + '\\b').test(lowT)));
+            if (!aliasOk && !titleMatchesQuery(title, query)) continue;
 
             const edKey = detectEditionKey(title);
             const nt = normGameText(title);
@@ -5948,10 +6008,14 @@
     let _xnFxDate = '';
     let _xnState = { pid: '', title: '', cover: '', slot: 'new', rows: [], loading: false };
     let _gpBrowserState = {
+      mode: 'search', // 'search' | 'hotsale'
       query: 'Battlefield',
+      onlyDiscounts: false,
       cards: [],
+      hotCards: [],
       loading: false,
       loadedOnce: false,
+      hotLoadedOnce: false,
       seq: 0
     };
 
@@ -6272,63 +6336,30 @@
       rerenderXboxNowRows();
     }
 
-    // ---------- DEDICATED GAME PRICES SEARCH TAB (MATCHING SCREENSHOT 1) ----------
-    async function searchGamePricesBrowser(queryOverride) {
-      const inp = document.getElementById('gpBrowseSearchInput');
-      const q = (queryOverride !== undefined ? queryOverride : (inp?.value || _gpBrowserState.query || '')).trim();
-      if (q.length < 2) return;
-      _gpBrowserState.query = q;
-      _gpBrowserState.loading = true;
-      _gpBrowserState.loadedOnce = true;
-      const seq = ++_gpBrowserState.seq;
-      if (inp) inp.value = q;
+    // ---------- DEDICATED GAME PRICES SEARCH & LIVE HOT SALE TAB ----------
+    const HOT_SALE_QUERIES = [
+      'Battlefield', 'EA SPORTS', 'Grand Theft Auto', 'Red Dead',
+      'Forza Horizon', 'Call of Duty', 'Dead Island', 'Mortal Kombat',
+      'Resident Evil', "Assassin's Creed", 'Cyberpunk 2077', 'The Witcher',
+      'Hogwarts Legacy', 'ELDEN RING', 'Need for Speed', 'Rainbow Six',
+      'NBA 2K', 'WWE 2K', 'Gears', 'Halo'
+    ];
+
+    function setGpBrowseMode(mode) {
+      _gpBrowserState.mode = mode === 'hotsale' ? 'hotsale' : 'search';
       renderGamePricesTab();
+      if (_gpBrowserState.mode === 'hotsale' && !_gpBrowserState.hotLoadedOnce) {
+        loadXboxHotSales();
+      }
+    }
 
-      await ensureFxRates();
-      let found = [];
-      try {
-        const directPid = extractXboxProductId(q);
-        if (directPid) {
-          const one = await fetchXboxProductById(directPid);
-          found = one;
-        } else {
-          const suggestUrl = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&top=24&productFamilyNames=Games&query=${encodeURIComponent(q)}`;
-          const res = await fetch(suggestUrl);
-          if (res.ok) {
-            const data = await res.json();
-            const seen = new Set();
-            const pids = [];
-            for (const grp of (data.Results || [])) {
-              for (const p of (grp.Products || [])) {
-                if (!p.ProductId || seen.has(p.ProductId)) continue;
-                if (isAddonOrJunk(p.Title || '', q)) continue;
-                seen.add(p.ProductId);
-                pids.push(p.ProductId);
-                if (pids.length >= 12) break;
-              }
-              if (pids.length >= 12) break;
-            }
-            if (pids.length) {
-              const pRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${pids.join(',')}&market=US&languages=en-us`);
-              if (pRes.ok) {
-                const pData = await pRes.json();
-                for (const prod of (pData.Products || [])) {
-                  const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || q);
-                  if (hit) found.push(hit);
-                }
-              }
-            }
-          }
-        }
-      } catch {}
-      if (seq !== _gpBrowserState.seq) return;
-
-      _gpBrowserState.cards = found.map(h => ({ ...h, cheapest: null, checking: true }));
-      _gpBrowserState.loading = false;
+    function toggleGpOnlyDiscounts() {
+      _gpBrowserState.onlyDiscounts = !_gpBrowserState.onlyDiscounts;
       renderGamePricesTab();
+    }
 
-      // Compare across top low-cost regions in parallel for every card
-      await Promise.all(_gpBrowserState.cards.map(async (card) => {
+    async function enrichCardsCheapest(cards, seq) {
+      await Promise.all(cards.map(async (card) => {
         const res = await Promise.all(XN_FAST_REGIONS.map(rg => fetchXboxPriceForRegion(card.pid, rg)));
         if (seq !== _gpBrowserState.seq) return;
         const priced = res.filter(Boolean);
@@ -6343,6 +6374,160 @@
       }));
     }
 
+    async function searchGamePricesBrowser(queryOverride) {
+      const inp = document.getElementById('gpBrowseSearchInput');
+      const q = (queryOverride !== undefined ? queryOverride : (inp?.value || _gpBrowserState.query || '')).trim();
+      if (q.length < 2) return;
+      _gpBrowserState.mode = 'search';
+      _gpBrowserState.query = q;
+      _gpBrowserState.loading = true;
+      _gpBrowserState.loadedOnce = true;
+      const seq = ++_gpBrowserState.seq;
+      if (inp) inp.value = q;
+      renderGamePricesTab();
+
+      await ensureFxRates();
+      let found = [];
+      try {
+        const directPid = extractXboxProductId(q);
+        if (directPid) {
+          found = await fetchXboxProductById(directPid);
+        } else {
+          const { uniqueQueries, nums, aliasMeta } = expandXboxSearchQueries(q);
+          const seen = new Set();
+          const candidates = [];
+
+          for (const qTry of uniqueQueries) {
+            const suggestUrl = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&top=25&productFamilyNames=Games&query=${encodeURIComponent(qTry)}`;
+            const res = await fetch(suggestUrl);
+            if (!res.ok) continue;
+            const data = await res.json();
+            for (const grp of (data.Results || [])) {
+              for (const p of (grp.Products || [])) {
+                const pid = p.ProductId;
+                const title = (p.Title || '').trim();
+                if (!pid || seen.has(pid)) continue;
+                if (isAddonOrJunk(title, q)) continue;
+                seen.add(pid);
+                candidates.push({ pid, title });
+              }
+            }
+            if (candidates.length >= 16) break;
+          }
+
+          // Smart scoring so "Fc 27", "gta 5", "forza 5", "bf5" bubble exact matches right to the top!
+          const qNorm = normGameText(q);
+          const qTokens = qNorm.split(' ').filter(t => t.length >= 1);
+          const scored = candidates.map(c => {
+            const tNorm = normGameText(c.title);
+            let score = 0;
+            if (aliasMeta && aliasMeta.mustAll.every(tok => tNorm.includes(tok))) score += 10;
+            if (nums.length && nums.every(n => new RegExp('\\b' + n + '\\b').test(tNorm))) score += 20;
+            if (aliasMeta?.prefer && aliasMeta.prefer.some(tok => new RegExp('\\b' + tok + '\\b').test(tNorm))) score += 8;
+            if (tNorm === qNorm) score += 15;
+            if (tNorm.includes('standard edition')) score += 4;
+            if (tNorm.includes('ultimate edition') || tNorm.includes('definitive edition') || tNorm.includes('premium edition')) score += 2;
+            const tokenHits = qTokens.filter(tok => tNorm.includes(tok)).length;
+            score += tokenHits * 3;
+            if (/\b(lite|trial|demo|points|pack|bundle upgrade)\b/i.test(c.title)) score -= 6;
+            return { ...c, score };
+          }).filter(c => {
+            // If user explicitly searched a year/number (like FC 27 or BF 5), keep matching titles when available
+            return c.score > 0;
+          }).sort((a, b) => b.score - a.score);
+
+          let topCands = scored;
+          if (nums.length && aliasMeta) {
+            const exactNum = scored.filter(c => nums.some(n => new RegExp('\\b' + n + '\\b').test(normGameText(c.title))));
+            if (exactNum.length) topCands = exactNum;
+          }
+          const finalPids = (topCands.length ? topCands : candidates).slice(0, 12).map(c => c.pid);
+          if (finalPids.length) {
+            const pRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${finalPids.join(',')}&market=US&languages=en-us`);
+            if (pRes.ok) {
+              const pData = await pRes.json();
+              const byId = {};
+              for (const prod of (pData.Products || [])) byId[prod.ProductId] = prod;
+              for (const pid of finalPids) {
+                const prod = byId[pid];
+                if (!prod) continue;
+                const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || q);
+                if (hit) found.push(hit);
+              }
+            }
+          }
+        }
+      } catch {}
+      if (seq !== _gpBrowserState.seq) return;
+
+      _gpBrowserState.cards = found.map(h => ({ ...h, cheapest: null, checking: true }));
+      _gpBrowserState.loading = false;
+      renderGamePricesTab();
+      await enrichCardsCheapest(_gpBrowserState.cards, seq);
+    }
+
+    async function loadXboxHotSales(forceRefresh = false) {
+      if (_gpBrowserState.hotLoadedOnce && !forceRefresh) {
+        renderGamePricesTab();
+        return;
+      }
+      _gpBrowserState.mode = 'hotsale';
+      _gpBrowserState.loading = true;
+      _gpBrowserState.hotLoadedOnce = true;
+      const seq = ++_gpBrowserState.seq;
+      renderGamePricesTab();
+
+      await ensureFxRates();
+      const seen = new Set();
+      const pids = [];
+      try {
+        await Promise.all(HOT_SALE_QUERIES.map(async (q) => {
+          try {
+            const url = `https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/autosuggest?market=US&languages=en-US&top=8&productFamilyNames=Games&query=${encodeURIComponent(q)}`;
+            const res = await fetch(url);
+            if (!res.ok) return;
+            const data = await res.json();
+            for (const grp of (data.Results || [])) {
+              for (const p of (grp.Products || [])) {
+                const pid = p.ProductId;
+                const title = (p.Title || '').trim();
+                if (!pid || seen.has(pid)) continue;
+                if (isAddonOrJunk(title, q)) continue;
+                if (/\b(lite|trial|demo|soundtrack|beta)\b/i.test(title)) continue;
+                seen.add(pid);
+                pids.push(pid);
+              }
+            }
+          } catch {}
+        }));
+
+        const discounted = [];
+        for (let i = 0; i < pids.length; i += 20) {
+          const chunk = pids.slice(i, i + 20);
+          const pRes = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${chunk.join(',')}&market=US&languages=en-us`);
+          if (!pRes.ok) continue;
+          const pData = await pRes.json();
+          for (const prod of (pData.Products || [])) {
+            const usPrice = extractProdPriceRow(prod, { code: 'US', flag: '🇺🇸', name: 'United States', cur: 'USD' });
+            if (!usPrice || !(usPrice.msrp > usPrice.list)) continue;
+            const pct = Math.round((1 - usPrice.list / usPrice.msrp) * 100);
+            if (pct < 10) continue;
+            const hit = buildXboxHitFromProduct(prod, prod?.LocalizedProperties?.[0]?.ProductTitle || '');
+            if (!hit) continue;
+            discounted.push({ ...hit, cheapest: usPrice, usPct: pct, checking: true });
+          }
+        }
+        discounted.sort((a, b) => b.usPct - a.usPct);
+        if (seq !== _gpBrowserState.seq) return;
+        _gpBrowserState.hotCards = discounted.slice(0, 24);
+      } catch {}
+
+      if (seq !== _gpBrowserState.seq) return;
+      _gpBrowserState.loading = false;
+      renderGamePricesTab();
+      await enrichCardsCheapest(_gpBrowserState.hotCards, seq);
+    }
+
     function renderGamePricesGridOnly() {
       const grid = document.getElementById('gpBrowseGrid');
       if (!grid) return;
@@ -6354,12 +6539,21 @@
         grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)] animate-pulse">⏳ ${en ? 'Searching official Xbox Store...' : 'گەڕان لە ستۆری فەرمی Xbox...'}</div>`;
         return;
       }
-      if (!_gpBrowserState.cards.length) {
-        grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)]">${en ? 'No Xbox games found. Try another name or paste an xbox.com link.' : 'هیچ یارییەک نەدۆزرایەوە. ناوێکی تر بنووسە یان لینکی xbox.com دابنێ.'}</div>`;
+      const isHot = _gpBrowserState.mode === 'hotsale';
+      let list = isHot ? _gpBrowserState.hotCards : _gpBrowserState.cards;
+      if (!isHot && _gpBrowserState.onlyDiscounts) {
+        list = list.filter(c => c.cheapest && c.cheapest.msrp > c.cheapest.list);
+      }
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full p-10 text-center text-sm text-[var(--muted-foreground)]">${isHot
+          ? (en ? 'No discounted Xbox.com games loaded yet. Tap Refresh.' : 'هیچ یارییەکی داشکێنراو نەدۆزرایەوە. نوێکردنەوە بکە.')
+          : (_gpBrowserState.onlyDiscounts
+            ? (en ? 'No discounts found for this search — turn off "Discounts only".' : 'هیچ داشکاندنێک بۆ ئەم سێرچە نەبوو — فلتەری «تەنها داشکاندن» بکوژێنەرەوە.')
+            : (en ? 'No Xbox games found. Try another name or paste an xbox.com link.' : 'هیچ یارییەک نەدۆزرایەوە. ناوێکی تر بنووسە یان لینکی xbox.com دابنێ.'))}</div>`;
         return;
       }
 
-      grid.innerHTML = _gpBrowserState.cards.map((c, idx) => {
+      grid.innerHTML = list.map((c, idx) => {
         const ch = c.cheapest ? computeRowPricing(c.cheapest, iqdPerUsd, feeMult) : null;
         const cd = ch ? formatSaleCountdown(ch.endDate) : '';
         return `
@@ -6428,18 +6622,39 @@
             </div>
           </div>
 
-          <form onsubmit="event.preventDefault(); searchGamePricesBrowser();" class="flex gap-2">
-            <input id="gpBrowseSearchInput" dir="ltr" value="${esc(_gpBrowserState.query)}" placeholder="Battlefield, Forza, GTA, FC 25, or paste xbox.com URL..."
-              class="flex-1 min-w-0 h-11 px-4 rounded-xl bg-slate-900 border border-slate-700 focus:border-[#16a34a] focus:outline-none text-sm text-white placeholder-slate-400" />
-            <button type="submit" class="h-11 px-5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-extrabold cursor-pointer shrink-0">🔎 ${en ? 'Search' : 'سێرچ'}</button>
-          </form>
-
-          <div class="flex flex-wrap items-center gap-1.5 text-xs">
-            ${['Battlefield', 'Forza Horizon', 'Grand Theft Auto', 'EA SPORTS FC', 'Call of Duty', 'Dead Island', 'Minecraft'].map(q => `
-              <button type="button" onclick="searchGamePricesBrowser('${esc(q)}')" class="px-3 py-1 rounded-full border ${_gpBrowserState.query === q ? 'bg-[#16a34a] border-[#16a34a] text-white' : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-[#16a34a]'} font-semibold cursor-pointer">${esc(q)}</button>
-            `).join('')}
-            ${_xnFxDate ? `<span class="ms-auto text-[11px] text-slate-400 font-semibold" dir="ltr">FX: ${esc(_xnFxDate)}</span>` : ''}
+          <!-- Mode Switcher: Search vs Hot Sale (Xbox.com discounts ONLY) -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex rounded-xl border border-slate-700 bg-slate-900 p-1 gap-1">
+              <button type="button" onclick="setGpBrowseMode('search')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${_gpBrowserState.mode === 'search' ? 'bg-[#16a34a] text-white' : 'text-slate-300 hover:text-white'}">🔎 ${en ? 'Search All' : 'سێرچی هەموو'}</button>
+              <button type="button" onclick="setGpBrowseMode('hotsale')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${_gpBrowserState.mode === 'hotsale' ? 'bg-rose-600 text-white' : 'text-slate-300 hover:text-white'}">🔥 ${en ? 'Hot Sale (Xbox.com)' : 'داشکاندنی گەرم (Hot Sell)'}${_gpBrowserState.hotCards.length ? ` (${_gpBrowserState.hotCards.length})` : ''}</button>
+            </div>
+            ${_gpBrowserState.mode === 'hotsale'
+              ? `<button type="button" onclick="loadXboxHotSales(true)" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-rose-500 text-xs font-bold text-rose-400 cursor-pointer">↺ ${en ? 'Refresh Deals' : 'نوێکردنەوە'}</button>`
+              : `<label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 cursor-pointer">
+                  <input type="checkbox" ${_gpBrowserState.onlyDiscounts ? 'checked' : ''} onchange="toggleGpOnlyDiscounts()" class="accent-rose-500 w-4 h-4" />
+                  <span>🔥 ${en ? 'Discounts only' : 'تەنها داشکێنراوەکان'}</span>
+                </label>`}
           </div>
+
+          ${_gpBrowserState.mode === 'search' ? `
+            <form onsubmit="event.preventDefault(); searchGamePricesBrowser();" class="flex gap-2">
+              <input id="gpBrowseSearchInput" dir="ltr" value="${esc(_gpBrowserState.query)}" placeholder="FC 27, GTA 5, Forza 5, RDR2, BF5, MK1, or paste xbox.com URL..."
+                class="flex-1 min-w-0 h-11 px-4 rounded-xl bg-slate-900 border border-slate-700 focus:border-[#16a34a] focus:outline-none text-sm text-white placeholder-slate-400" />
+              <button type="submit" class="h-11 px-5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-sm font-extrabold cursor-pointer shrink-0">🔎 ${en ? 'Search' : 'سێرچ'}</button>
+            </form>
+
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              ${['FC 27', 'Battlefield', 'Forza Horizon', 'Grand Theft Auto', 'Red Dead 2', 'Call of Duty', 'Dead Island', 'Mortal Kombat', 'Minecraft'].map(q => `
+                <button type="button" onclick="searchGamePricesBrowser('${esc(q)}')" class="px-3 py-1 rounded-full border ${_gpBrowserState.query === q ? 'bg-[#16a34a] border-[#16a34a] text-white' : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-[#16a34a]'} font-semibold cursor-pointer">${esc(q)}</button>
+              `).join('')}
+              ${_xnFxDate ? `<span class="ms-auto text-[11px] text-slate-400 font-semibold" dir="ltr">FX: ${esc(_xnFxDate)}</span>` : ''}
+            </div>
+          ` : `
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2.5">
+              <span>🔥 ${en ? 'Live Xbox.com discounted games ONLY — sorted by biggest discount % first. Tap any game to see all 30 regions or post!' : 'تەنها ئەو یارییانەی کە ئێستا لە ستۆری فەرمی Xbox.com داشکاندنیان بۆ کراوە — لە زۆرترین داشکاندنەوە ڕیزکراون!'}</span>
+              ${_xnFxDate ? `<span class="text-[11px] text-slate-400 font-semibold" dir="ltr">FX: ${esc(_xnFxDate)}</span>` : ''}
+            </div>
+          `}
 
           <div id="gpBrowseGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
         </div>
