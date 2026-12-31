@@ -2335,11 +2335,148 @@
 
       const grid = document.getElementById('gamesGrid');
       const empty = document.getElementById('emptyCatalog');
-      grid.innerHTML = list.map(productCardHTML).join('');
+      if (selectedCategory === 'dlc' && !wishlistOnly && list.length > 0) {
+        grid.innerHTML = renderGroupedDlcListsHTML(list);
+      } else {
+        grid.innerHTML = list.map(productCardHTML).join('');
+      }
       empty.classList.toggle('hidden', list.length > 0);
       document.getElementById('catalogCountText').textContent = t('foundCount', { n: list.length });
       const hasFilter = q || con !== 'all' || selectedCategory !== 'all' || wishlistOnly;
       document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasFilter);
+    }
+
+    const DLC_GROUP_RULES = [
+      { key: 'fortnite',    label: 'Fortnite (V-Bucks & Packs)',     re: /\b(fortnite|v-?bucks?)\b/i, accent: '#2563eb' },
+      { key: 'cod',         label: 'Call of Duty (Points / CP)',     re: /\b(call\s*of\s*duty|warzone|modern\s*warfare|black\s*ops)\b/i, accent: '#f59e0b' },
+      { key: 'r6',          label: 'Rainbow Six Siege (R6 Credits)', re: /\b(rainbow\s*six|r6\s*credits?|r6c)\b/i, accent: '#38bdf8' },
+      { key: 'rocketleague',label: 'Rocket League (Credits)',        re: /\brocket\s*league\b/i, accent: '#0ea5e9' },
+      { key: 'apex',        label: 'Apex Legends (Apex Coins)',      re: /\bapex\s*(legends|coins?)\b/i, accent: '#ef4444' },
+      { key: 'overwatch',   label: 'Overwatch (Coins)',              re: /\boverwatch\b/i, accent: '#f97316' },
+      { key: 'pubg',        label: 'PUBG (G-Coin)',                  re: /\b(pubg|g-?coin)\b/i, accent: '#eab308' },
+      { key: 'roblox',      label: 'Roblox (Robux)',                 re: /\b(roblox|robux)\b/i, accent: '#a855f7' },
+      { key: 'fc',          label: 'EA SPORTS FC (FC Points)',       re: /\b(ea\s*sports\s*fc|fc\s*points?|fifa)\b/i, accent: '#22c55e' },
+      { key: 'rivals',      label: 'Marvel Rivals (Lattice)',        re: /\b(marvel\s*rivals|lattice)\b/i, accent: '#ec4899' },
+      { key: 'dbd',         label: 'Dead by Daylight (Auric Cells)', re: /\b(dead\s*by\s*daylight|auric\s*cells?)\b/i, accent: '#f43f5e' },
+      { key: 'warframe',    label: 'Warframe (Platinum)',            re: /\bwarframe\b/i, accent: '#14b8a6' },
+      { key: 'genshin',     label: 'Genshin Impact (Crystals)',      re: /\bgenshin\b/i, accent: '#818cf8' },
+      { key: 'destiny',     label: 'Destiny 2 (Silver)',             re: /\bdestiny\b/i, accent: '#06b6d4' },
+      { key: 'minecraft',   label: 'Minecraft (Minecoins)',          re: /\b(minecraft|minecoins?)\b/i, accent: '#16a34a' },
+      { key: 'gta',         label: 'GTA Online (Shark Cards)',       re: /\b(gta|grand\s*theft\s*auto|shark\s*cash)\b/i, accent: '#10b981' }
+    ];
+
+    let _storeDlcGroupFilter = 'all';
+
+    function detectDlcGameGroup(productName) {
+      const nm = String(productName || '').trim();
+      for (const r of DLC_GROUP_RULES) {
+        if (r.re.test(nm)) return { key: r.key, label: r.label, accent: r.accent };
+      }
+      // Fallback: group by game name before " - " or ":" or "–"
+      const prefix = nm.split(/\s+[-–:]\s+/)[0].replace(/[™®]/g, '').trim();
+      const safeKey = (prefix || 'other').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      return { key: safeKey || 'other', label: prefix || (isEn() ? 'Other DLC' : 'DLC ـی تر'), accent: '#107C10' };
+    }
+
+    function setStoreDlcGroupFilter(key) {
+      _storeDlcGroupFilter = key || 'all';
+      renderCatalog();
+    }
+
+    function renderGroupedDlcListsHTML(list) {
+      const en = isEn();
+      const groupsMap = new Map();
+      for (const p of list) {
+        const g = detectDlcGameGroup(p.name);
+        if (!groupsMap.has(g.key)) {
+          groupsMap.set(g.key, { ...g, items: [] });
+        }
+        groupsMap.get(g.key).items.push(p);
+      }
+      const allGroups = [...groupsMap.values()];
+      if (_storeDlcGroupFilter !== 'all' && !groupsMap.has(_storeDlcGroupFilter)) {
+        _storeDlcGroupFilter = 'all';
+      }
+      const visibleGroups = _storeDlcGroupFilter === 'all'
+        ? allGroups
+        : allGroups.filter(g => g.key === _storeDlcGroupFilter);
+
+      const pillsBar = allGroups.length > 1 ? `
+        <div class="col-span-full flex flex-wrap gap-1.5 pb-1">
+          <button type="button" onclick="setStoreDlcGroupFilter('all')"
+            class="px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer ${_storeDlcGroupFilter === 'all' ? 'xbox-btn border-[#107C10]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'}">
+            ${en ? `All Games (${allGroups.length})` : `هەموو یارییەکان (${allGroups.length})`}
+          </button>
+          ${allGroups.map(g => `
+            <button type="button" onclick="setStoreDlcGroupFilter('${esc(g.key)}')"
+              class="px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer ${_storeDlcGroupFilter === g.key ? 'xbox-btn border-[#107C10]' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]'}" dir="ltr">
+              ${esc(g.label.split(' (')[0])} <span class="opacity-70">(${g.items.length})</span>
+            </button>
+          `).join('')}
+        </div>
+      ` : '';
+
+      const groupCards = visibleGroups.map(g => {
+        // Sort each game's packs from cheapest -> highest so it reads like a clean price list!
+        const sortedItems = g.items.slice().sort((a, b) => effectivePrice(a) - effectivePrice(b));
+        const thumb = sortedItems.find(x => x.image)?.image || '';
+        return `
+          <section class="col-span-full rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden shadow-sm">
+            <!-- Group Header -->
+            <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-3" style="background: linear-gradient(90deg, ${g.accent}1f 0%, transparent 100%);">
+              <div class="flex items-center gap-3 min-w-0">
+                ${thumb
+                  ? `<img src="${esc(thumb)}" alt="" class="w-10 h-10 rounded-xl object-cover border border-[var(--border)] shrink-0" loading="lazy" />`
+                  : `<span class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black text-sm shrink-0" style="background:${g.accent};">DLC</span>`}
+                <div class="min-w-0">
+                  <h3 class="font-extrabold text-sm sm:text-base truncate" dir="ltr">${esc(g.label)}</h3>
+                  <div class="text-[11px] text-[var(--muted-foreground)] font-semibold">${en ? `${sortedItems.length} pack(s) • sorted cheapest first` : `${sortedItems.length} پاکێج • لە هەرزانترینەوە ڕیزکراوە`}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-white shrink-0" style="background:${g.accent};">${sortedItems.length}</span>
+            </div>
+
+            <!-- Clean Price List Rows -->
+            <div class="divide-y divide-[var(--border)]">
+              ${sortedItems.map(p => {
+                const liveSale = isSaleLive(p);
+                const curPrice = effectivePrice(p);
+                const pct = liveSale ? discountPct(p.oldPrice, p.price) : 0;
+                const out = !p.inStock;
+                return `
+                  <div onclick="openProductModal('${esc(p.id)}')" class="px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-[var(--background)]/70 transition cursor-pointer">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-11 h-11 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)] shrink-0">
+                        ${makeCoverMedia(p)}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="font-bold text-xs sm:text-sm leading-snug truncate" dir="ltr">${esc(p.name)}</div>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                          ${pct > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold tabular-nums">-${pct}%</span>` : ''}
+                          ${liveSale && p.saleEndsAt ? `<span class="text-[10px] font-bold text-amber-600 tabular-nums">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}</span>` : ''}
+                          ${out ? `<span class="text-[10px] font-bold text-rose-500">${esc(t('outOfStock'))}</span>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                      <div class="text-end">
+                        ${liveSale ? `<div class="text-[10px] text-[var(--muted-foreground)] line-through tabular-nums">${fmtIQD(p.oldPrice)}</div>` : ''}
+                        <div class="text-sm sm:text-base font-extrabold ${liveSale ? 'text-[#16a34a]' : 'text-[var(--foreground)]'} tabular-nums">${fmtIQD(curPrice)}</div>
+                      </div>
+                      <button type="button" ${out ? 'disabled' : ''} onclick="quickAddProduct('${esc(p.id)}', event)"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${out ? 'bg-[var(--border)] text-[var(--muted-foreground)] cursor-not-allowed' : 'xbox-btn cursor-pointer'}">
+                        ${out ? esc(t('soldOut')) : esc(t('addShort'))}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      return pillsBar + groupCards;
     }
 
     function renderGiftCards() {
