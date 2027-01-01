@@ -395,19 +395,15 @@
           <!-- Duration Switch -->
           <div class="flex flex-wrap sm:inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1 self-start max-w-full overflow-x-auto no-scrollbar" id="gpDurationBar"></div>
         </div>
-        <!-- Tier Explanation -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-xs">
-          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-bold text-[var(--foreground)] mb-0.5" data-i18n="tierHomeTitle">ئەکاونتی هۆم (هەرزانترین)</div>
-            <div class="text-[var(--muted-foreground)]" data-i18n="tierHomeDesc">یارییەکان لەسەر ئەکاونتی سەرەکی خۆت دەکەیتەوە بە تەواوی گەرەنتی.</div>
+        <!-- Account Type Explanation (New vs Existing Only) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
+          <div class="p-3.5 rounded-xl border border-[#107C10]/35 xbox-soft-bg">
+            <div class="font-extrabold text-[#16a34a] mb-0.5" data-i18n="gpNewAccTitle">ئەکاونتی نوێ (هەرزانتر)</div>
+            <div class="text-[var(--muted-foreground)]" data-i18n="gpNewAccDesc">گەیم پاس لەسەر ئەکاونتێکی نوێ بە هەرزانترین نرخ و گەرەنتی تەواو.</div>
           </div>
-          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-bold text-[var(--foreground)] mb-0.5" data-i18n="tierPrivateTitle">ئەکاونتی تایبەت (بە ئیمەیڵی خۆت)</div>
-            <div class="text-[var(--muted-foreground)]" data-i18n="tierPrivateDesc">ڕاستەوخۆ لەسەر ئەکاونتی خۆت چالاک دەکرێت بە تەواوی کۆنترۆڵەوە.</div>
-          </div>
-          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-bold text-[var(--foreground)] mb-0.5" data-i18n="tierCodeTitle">کۆدی ڕەسمی (Redeem Code)</div>
-            <div class="text-[var(--muted-foreground)]" data-i18n="tierCodeDesc">کۆدی ٢٥ پیتی فەرمی مایکرۆسۆفت بۆ خۆت چالاککردن.</div>
+          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="font-extrabold text-[var(--foreground)] mb-0.5" data-i18n="gpOldAccTitle">ئەکاونتی قەدیم / پێشتر (لەسەر ئەکاونتی خۆت)</div>
+            <div class="text-[var(--muted-foreground)]" data-i18n="gpOldAccDesc">چالاککردن ڕاستەوخۆ لەسەر ئەکاونتە کۆنەکەی خۆت بە گەرەنتی تەواو.</div>
           </div>
         </div>
       </div>
@@ -1525,7 +1521,7 @@
         heroGpuSub: 'زیاتر لە 400 یاری + ئۆنلاین + EA Play',
         specialDiscount: 'داشکاندنی تایبەت',
         m1: '1 مانگ', m3: '3 مانگ', m6: '6 مانگ', m12: '12 مانگ',
-        heroPriceLabel: 'نرخی گەیم پاس (هۆم):',
+        heroPriceLabel: 'نرخی ئەکاونتی نوێ (هەرزانتر):',
         addToCart: 'زیادکردن بۆ سەبەتە',
         searchPh: 'گەڕان بەدوای یاری، FC 25، GTA، گەیم پاس...',
         allConsoles: 'هەموو ئامێرەکان',
@@ -1682,7 +1678,7 @@
         heroGpuSub: '400+ games + Online + EA Play',
         specialDiscount: 'Special Deal',
         m1: '1 Month', m3: '3 Months', m6: '6 Months', m12: '12 Months',
-        heroPriceLabel: 'Store Special Price (Home):',
+        heroPriceLabel: 'New Account Price (Cheaper):',
         addToCart: 'Add to Cart',
         searchPh: 'Search games, FC 25, GTA, Game Pass...',
         allConsoles: 'All Consoles',
@@ -1714,6 +1710,10 @@
         tierPrivateDesc: 'Activated directly on your own account with full control.',
         tierCodeTitle: 'Official Redeem Code',
         tierCodeDesc: 'Official 25-character Microsoft code you redeem yourself.',
+        gpNewAccTitle: 'New Account (Cheaper)',
+        gpNewAccDesc: 'Game Pass on a new account at the lowest price with full warranty.',
+        gpOldAccTitle: 'Existing / Old Account (Your Account)',
+        gpOldAccDesc: 'Activated directly on your existing account with full warranty.',
         gcTitle: 'Xbox Gift Cards (US / TR / UK Regions)',
         gcDesc: 'Official digital codes to buy games, add-ons, V-Bucks, or FC Points directly in the Xbox Store.',
         ordersTitle: 'My Orders',
@@ -2256,7 +2256,7 @@
         productId: 'gp-ultimate',
         name: `Game Pass Ultimate (${findGpDurLabel(heroDuration)})`,
         tierKey: 'home',
-        tierLabel: getTierMeta('home').label,
+        tierLabel: isEn() ? 'New Account (Cheaper)' : 'ئەکاونتی نوێ (هەرزانتر)',
         price: pr.home
       });
     }
@@ -3335,26 +3335,22 @@
 
             <div class="space-y-2">
               <div class="text-xs text-[var(--muted-foreground)]">${isEn() ? 'Duration:' : 'ماوە:'} <strong class="text-[var(--foreground)]">${esc(findGpDurLabel(gpDuration))}</strong> ${pct > 0 ? `• ${esc(t('discountLabel'))} ${pct}%` : ''}</div>
-              <div class="space-y-1.5 text-xs">
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                  <span>${esc(getTierMeta('home').label)}</span>
-                  <div class="flex items-center gap-2">
+              <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between p-3 rounded-xl xbox-soft-bg border border-[#107C10]/40">
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-[#16a34a]">${isEn() ? 'New Account (Cheaper)' : 'ئەکاونتی نوێ (هەرزانتر)'}</div>
+                    ${Number(pr.old || 0) > Number(pr.home || 0) ? `<div class="text-[11px] text-[var(--muted-foreground)] line-through tabular-nums">${fmtIQD(pr.old)}</div>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
                     <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(pr.home)}</strong>
-                    <button type="button" onclick="addGp('${plan.id}', 'home')" class="xbox-btn px-2.5 py-1 rounded-lg font-semibold cursor-pointer">${esc(t('buyBtn'))}</button>
+                    <button type="button" onclick="addGp('${plan.id}', 'home')" class="xbox-btn px-3 py-1.5 rounded-lg font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
                   </div>
                 </div>
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                  <span>${esc(getTierMeta('private').label)}</span>
-                  <div class="flex items-center gap-2">
+                <div class="flex items-center justify-between p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                  <div class="min-w-0 font-bold text-[var(--foreground)]">${isEn() ? 'Existing / Old Account' : 'ئەکاونتی قەدیم (پێشتر)'}</div>
+                  <div class="flex items-center gap-2 shrink-0">
                     <strong class="text-sm tabular-nums">${fmtIQD(pr.private)}</strong>
-                    <button type="button" onclick="addGp('${plan.id}', 'private')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-semibold cursor-pointer">${esc(t('buyBtn'))}</button>
-                  </div>
-                </div>
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                  <span>${esc(getTierMeta('code').label)}</span>
-                  <div class="flex items-center gap-2">
-                    <strong class="text-sm tabular-nums">${fmtIQD(pr.code)}</strong>
-                    <button type="button" onclick="addGp('${plan.id}', 'code')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-semibold cursor-pointer">${esc(t('buyBtn'))}</button>
+                    <button type="button" onclick="addGp('${plan.id}', 'private')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
                   </div>
                 </div>
               </div>
@@ -3372,13 +3368,16 @@
     function addGp(planId, tierKey) {
       const plan = getGpPlans().find(p => p.id === planId);
       if (!plan) return;
-      const pr = plan.prices[gpDuration] || { home: 0, private: 0, code: 0 };
+      const pr = plan.prices[gpDuration] || { home: 0, private: 0 };
+      const label = tierKey === 'home'
+        ? (isEn() ? 'New Account (Cheaper)' : 'ئەکاونتی نوێ (هەرزانتر)')
+        : (isEn() ? 'Existing / Old Account' : 'ئەکاونتی قەدیم (پێشتر)');
       addToCart({
         key: `${plan.id}-${gpDuration}-${tierKey}`,
         productId: plan.id,
         name: `${plan.name} (${findGpDurLabel(gpDuration)})`,
         tierKey,
-        tierLabel: getTierMeta(tierKey).label,
+        tierLabel: label,
         price: pr[tierKey]
       });
     }
@@ -4278,101 +4277,78 @@
             </div>
           </div>
 
-          <!-- Step 2: 3 Clean Spacious Plan Cards for the Selected Duration -->
+          <!-- Step 2: 3 Clean, Simple Plan Cards for the Selected Duration -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             ${plans.map(plan => {
-              const pr = plan.prices[curDur.id] || { home: 0, private: 0, code: 0, old: 0 };
-              const pct = discountPct(pr.old || pr.code, pr.home);
+              const pr = plan.prices[curDur.id] || { home: 0, private: 0, old: 0 };
+              const pct = discountPct(pr.old || 0, pr.home);
               return `
-                <div class="rounded-2xl border ${plan.popular ? 'border-[#107C10] ring-1 ring-[#107C10]/25' : 'border-[var(--border)]'} bg-[var(--background)] p-4 space-y-3.5">
-                  <div class="flex items-start gap-3">
-                    ${getGpCardImage(plan) ? `<img src="${esc(getGpCardImage(plan))}" alt="${esc(plan.name)}" class="w-14 h-14 rounded-xl object-cover border border-[var(--border)] shrink-0 shadow-sm" />` : makeGpLogoSVG(plan, 'w-12 h-12')}
-                    <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="rounded-2xl border ${plan.popular ? 'border-[#107C10] ring-1 ring-[#107C10]/25' : 'border-[var(--border)]'} bg-[var(--background)] p-4 space-y-3">
+                  <div class="flex items-center gap-3">
+                    ${getGpCardImage(plan) ? `<img src="${esc(getGpCardImage(plan))}" alt="${esc(plan.name)}" class="w-12 h-12 rounded-xl object-cover border border-[var(--border)] shrink-0 shadow-sm" />` : makeGpLogoSVG(plan, 'w-11 h-11')}
+                    <div class="flex-1 min-w-0">
                       <input value="${esc(plan.name)}" dir="ltr" onchange="updateGpPlanMeta('${esc(plan.id)}', 'name', this.value)"
                         title="${en ? 'Edit plan name' : 'گۆڕینی ناوی پاکێج'}"
                         class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm font-extrabold" />
-                      <div class="flex items-center gap-1.5">
-                        <input value="${esc(plan.badge || '')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'badge', this.value)"
-                          placeholder="${en ? 'Badge' : 'نیشانە'}"
-                          class="flex-1 min-w-0 h-7 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[#16a34a]" />
-                        ${pct > 0 ? `<span class="px-2 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold shrink-0 tabular-nums">-${pct}%</span>` : ''}
-                      </div>
                     </div>
+                    ${pct > 0 ? `<span class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold shrink-0 tabular-nums">-${pct}%</span>` : ''}
                   </div>
 
-                  <!-- Logo Style & Color Picker -->
-                  <div class="space-y-2 p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
-                    <div class="flex items-center justify-between gap-2 text-xs">
-                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Logo Style' : 'لۆگۆ'}</span>
-                      <div class="flex items-center gap-1.5">
-                        ${Object.values(GP_LOGO_STYLES).map(st => `
-                          <button type="button" onclick="updateGpPlanMeta('${esc(plan.id)}', 'logoStyle', '${st.id}')" title="${esc(en ? st.labelEn : st.labelCkb)}"
-                            class="px-2 py-0.5 rounded-md border text-[10px] font-bold cursor-pointer ${plan.logoStyle === st.id ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] text-[var(--muted-foreground)]'}">
-                            ${st.id === 'neon' ? 'Neon' : st.id === 'gold' ? 'Gold' : st.id === 'azure' ? 'Blue' : 'Dark'}
-                          </button>
-                        `).join('')}
-                      </div>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 text-xs">
-                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Color' : 'ڕەنگ'}</span>
-                      <div class="flex items-center gap-1.5">
-                        ${['#107C10', '#eab308', '#2563eb', '#ef4444', '#a855f7', '#0f172a'].map(hex => `
-                          <button type="button" onclick="updateGpPlanMeta('${esc(plan.id)}', 'accentColor', '${hex}')"
-                            class="w-5 h-5 rounded-full border-2 cursor-pointer ${(plan.accentColor || '#107C10').toLowerCase() === hex.toLowerCase() ? 'border-[var(--foreground)] scale-110' : 'border-transparent'}"
-                            style="background-color:${hex}"></button>
-                        `).join('')}
-                        <input type="color" value="${esc(plan.accentColor || '#107C10')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'accentColor', this.value)"
-                          class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer" title="${en ? 'Custom color' : 'ڕەنگی دڵخواز'}" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="text-xs font-semibold text-[var(--muted-foreground)] border-t border-[var(--border)] pt-2">
-                    ${en ? 'Prices for:' : 'نرخەکان بۆ ماوەی:'} <strong class="text-[var(--foreground)]">${esc(getGpDurLabel(curDur))}</strong>
-                  </div>
-
-                  <div class="space-y-2.5">
+                  <div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
                     <label class="block space-y-1 text-xs">
-                      <span class="font-bold text-[#16a34a]">${en ? 'Home Price (IQD)' : 'نرخی هۆم (د.ع)'}</span>
+                      <span class="font-extrabold text-[#16a34a]">${en ? 'New Account — Cheaper (IQD)' : 'ئەکاونتی نوێ — هەرزانتر (د.ع)'}</span>
                       <input type="number" step="500" min="500" value="${pr.home}"
                         onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'home', this.value)"
-                        class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[#107C10]/50 focus:border-[#107C10] focus:outline-none text-sm font-extrabold text-[#16a34a] tabular-nums" dir="ltr" />
+                        class="w-full h-11 px-3 rounded-xl bg-[var(--card)] border border-[#107C10]/60 focus:border-[#107C10] focus:outline-none text-base font-extrabold text-[#16a34a] tabular-nums" dir="ltr" />
                     </label>
                     <label class="block space-y-1 text-xs">
-                      <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Own Account / Private (IQD)' : 'نرخی ئەکاونتی خۆت / تایبەت (د.ع)'}</span>
+                      <span class="font-bold text-[var(--foreground)]">${en ? 'Existing / Old Account (IQD)' : 'ئەکاونتی قەدیم / پێشتر — گرانتر (د.ع)'}</span>
                       <input type="number" step="500" min="500" value="${pr.private}"
                         onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'private', this.value)"
-                        class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm font-bold tabular-nums" dir="ltr" />
+                        class="w-full h-11 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-base font-bold tabular-nums" dir="ltr" />
                     </label>
                     <label class="block space-y-1 text-xs">
-                      <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Official Code (IQD)' : 'نرخی کۆدی ڕەسمی (د.ع)'}</span>
-                      <input type="number" step="500" min="500" value="${pr.code}"
-                        onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'code', this.value)"
-                        class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm font-bold tabular-nums" dir="ltr" />
-                    </label>
-                    <label class="block space-y-1 text-xs">
-                      <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Regular Price / Strikethrough (IQD)' : 'نرخی پێش داشکاندن / بەرز (د.ع)'}</span>
-                      <input type="number" step="500" min="500" value="${pr.old || pr.code}"
+                      <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Regular / Strikethrough (optional)' : 'نرخی پێش داشکاندن (ئارەزوومەندانە)'}</span>
+                      <input type="number" step="500" min="0" value="${pr.old || 0}"
                         onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'old', this.value)"
-                        class="w-full h-10 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-[var(--muted-foreground)] tabular-nums" dir="ltr" />
+                        class="w-full h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-[var(--muted-foreground)] tabular-nums" dir="ltr" />
                     </label>
                   </div>
 
-                  <div class="pt-2 border-t border-[var(--border)] space-y-2">
-                    <input value="${esc(plan.tagline || '')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'tagline', this.value)"
-                      placeholder="${en ? 'Short description' : 'تێبینی کورت...'}"
-                      class="w-full h-8 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
-                    <div class="flex gap-2">
-                      <button type="button" onclick="openGpInPostMaker('${esc(plan.id)}', '${esc(curDur.id)}')"
-                        class="flex-1 py-2 rounded-xl xbox-btn text-xs font-bold cursor-pointer">
-                        🎨 ${en ? 'Create Post Image' : 'وێنەی پۆست'}
-                      </button>
-                      ${plans.length > 1 ? `
-                        <button type="button" onclick="deleteGpPlan('${esc(plan.id)}')"
-                          class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold cursor-pointer">✕</button>
-                      ` : ''}
-                    </div>
+                  <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="openGpInPostMaker('${esc(plan.id)}', '${esc(curDur.id)}')"
+                      class="flex-1 py-2 rounded-xl xbox-btn text-xs font-bold cursor-pointer">
+                      🎨 ${en ? 'Post Image' : 'وێنەی پۆست'}
+                    </button>
+                    ${plans.length > 1 ? `
+                      <button type="button" onclick="deleteGpPlan('${esc(plan.id)}')" title="${en ? 'Delete plan' : 'سڕینەوەی پاکێج'}"
+                        class="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold cursor-pointer">🗑</button>
+                    ` : ''}
                   </div>
+
+                  <details class="pt-1 border-t border-[var(--border)] text-xs">
+                    <summary class="cursor-pointer font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] select-none">⚙️ ${en ? 'More options (Badge / Color / Note)' : 'ڕێکخستنی زیادە (ڕەنگ / لۆگۆ / تێبینی)'}</summary>
+                    <div class="pt-2.5 space-y-2">
+                      <input value="${esc(plan.badge || '')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'badge', this.value)"
+                        placeholder="${en ? 'Badge' : 'نیشانە'}"
+                        class="w-full h-8 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold text-[#16a34a]" />
+                      <input value="${esc(plan.tagline || '')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'tagline', this.value)"
+                        placeholder="${en ? 'Short description' : 'تێبینی کورت...'}"
+                        class="w-full h-8 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs" />
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Color' : 'ڕەنگ'}</span>
+                        <div class="flex items-center gap-1.5">
+                          ${['#107C10', '#eab308', '#2563eb', '#ef4444', '#a855f7', '#0f172a'].map(hex => `
+                            <button type="button" onclick="updateGpPlanMeta('${esc(plan.id)}', 'accentColor', '${hex}')"
+                              class="w-5 h-5 rounded-full border-2 cursor-pointer ${(plan.accentColor || '#107C10').toLowerCase() === hex.toLowerCase() ? 'border-[var(--foreground)] scale-110' : 'border-transparent'}"
+                              style="background-color:${hex}"></button>
+                          `).join('')}
+                          <input type="color" value="${esc(plan.accentColor || '#107C10')}" onchange="updateGpPlanMeta('${esc(plan.id)}', 'accentColor', this.value)"
+                            class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer" />
+                        </div>
+                      </div>
+                    </div>
+                  </details>
                 </div>
               `;
             }).join('')}
@@ -9793,6 +9769,13 @@
         <h3 id="dlcComboTitle" class="font-extrabold text-sm sm:text-base truncate">DLC Price List Poster</h3>
         <button type="button" onclick="document.getElementById('dlcComboModal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-600 text-sm font-bold cursor-pointer shrink-0">✕</button>
       </div>
+      <div id="dlcComboBody" class="p-4 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"></div>
+    </div>
+  </div>
+</body>
+</html>
+tml>
+   </div>
       <div id="dlcComboBody" class="p-4 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"></div>
     </div>
   </div>
