@@ -8819,8 +8819,16 @@
 
     // 6-digit Email OTP powered by Firebase Cloud Functions (firebase/functions/index.js).
     // Paste your Firebase web config here once created at console.firebase.google.com:
-    if (typeof window.FIREBASE_CONFIG === 'undefined') {
-      window.FIREBASE_CONFIG = null;
+    if (typeof window.FIREBASE_CONFIG === 'undefined' || !window.FIREBASE_CONFIG) {
+      window.FIREBASE_CONFIG = {
+        apiKey: "AIzaSyD_hwDC0UHlyJ1wtABGsBPetyGMgfGrkq0",
+        authDomain: "muhamad-ahmad-store.firebaseapp.com",
+        projectId: "muhamad-ahmad-store",
+        storageBucket: "muhamad-ahmad-store.firebasestorage.app",
+        messagingSenderId: "1065584645833",
+        appId: "1:1065584645833:web:eb42d16cc2b1f4456e9f18",
+        measurementId: "G-XTRQ08NT2G"
+      };
     }
 
     const FB_FUNCTIONS_REGION = 'europe-west1';
