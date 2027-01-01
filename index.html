@@ -610,6 +610,23 @@
           </div>
         </form>
 
+        <!-- #3: 2-Game Bundle Builder -->
+        <div class="rounded-2xl border border-[#107C10]/35 bg-[var(--card)] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold" data-i18n="bundleTitle">🎁 دروستکردنی پاکێجی ٢ یاری پێکەوە (Bundle)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">دوو یاری هەڵبژێرە و بە یەک نرخی داشکێنراو بیخە پەڕەی سەرەتا</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <select id="bundleGame1" class="h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold"></select>
+            <select id="bundleGame2" class="h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold"></select>
+            <input id="bundlePrice" type="number" step="500" min="1000" placeholder="نرخی پاکێج (IQD)" dir="ltr"
+              class="h-10 px-3 rounded-xl bg-[var(--background)] border border-[#107C10]/50 font-bold text-[#16a34a] tabular-nums" />
+            <button type="button" onclick="createTwoGameBundle()" class="h-10 px-4 rounded-xl xbox-btn font-extrabold cursor-pointer">🎁 + زیادکردنی پاکێج</button>
+          </div>
+        </div>
+
         <!-- Admin Products Search + Table -->
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
           <div class="p-3.5 border-b border-[var(--border)] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
@@ -2265,7 +2282,7 @@
             ${makeCoverMedia(p)}
             <div class="absolute top-2.5 start-2.5 flex flex-wrap gap-1.5">
               ${pct > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-bold tabular-nums">-${pct}%</span>` : ''}
-              ${p.hot && liveSale ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-black text-xs font-bold">${esc(t('hotDeal'))}</span>` : ''}
+              ${pct >= 75 ? `<span class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-black text-xs font-black shadow">🔥 ${isEn() ? 'Best Price' : 'باشترین نرخ'}</span>` : (p.hot && liveSale ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-black text-xs font-bold">${esc(t('hotDeal'))}</span>` : '')}
               ${out ? `<span class="px-2 py-0.5 rounded-lg bg-black/80 text-white text-xs font-bold">${esc(t('outOfStock'))}</span>` : ''}
             </div>
             ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices')) ? `
@@ -2459,7 +2476,43 @@
         class="${compact ? 'w-8 h-8 rounded-lg' : 'w-8 h-8 rounded-full'} bg-[#16a34a]/90 hover:bg-[#15803d] text-white text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer shadow">✎</button>`;
     }
 
-    function dlcModernCardHTML(p, accent) {
+    function extractDlcAmount(name) {
+      const m = String(name || '').match(/(\d{1,3}(?:,\d{3})+|[1-9]\d{2,4})/);
+      if (!m) return 0;
+      const n = Number(m[1].replace(/,/g, ''));
+      return n >= 100 && n <= 100000 ? n : 0;
+    }
+
+    function findBestValueDlcId(items) {
+      let bestId = '';
+      let bestRate = Infinity;
+      let countWithAmt = 0;
+      for (const p of items) {
+        const amt = extractDlcAmount(p.name);
+        if (!amt) continue;
+        countWithAmt++;
+        const rate = effectivePrice(p) / (amt / 1000);
+        if (rate < bestRate) {
+          bestRate = rate;
+          bestId = p.id;
+        }
+      }
+      return countWithAmt >= 2 ? bestId : '';
+    }
+
+    function copyDlcGroupText(groupKey) {
+      const items = state.products.filter(p => p.category === 'dlc' && detectDlcGameGroup(p.name).key === groupKey)
+        .sort((a, b) => effectivePrice(a) - effectivePrice(b));
+      if (!items.length) return;
+      const gInfo = detectDlcGameGroup(items[0].name);
+      const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
+      const txt = `💎 ${gInfo.label}\n` +
+        items.map(p => `• ${p.name}: ${fmtIQD(effectivePrice(p))}`).join('\n') +
+        `\n\n🛡️ گەرەنتی تەواو — ${state.settings.storeName || 'Muhamad Ahmad'}\n📲 واتسئەپ: https://wa.me/${wa}`;
+      copyText(txt, isEn() ? 'Price list copied!' : 'لیستی نرخەکان کۆپیکرا!');
+    }
+
+    function dlcModernCardHTML(p, accent, isBestVal = false) {
       const liveSale = isSaleLive(p);
       const curPrice = effectivePrice(p);
       const pct = liveSale ? discountPct(p.oldPrice, p.price) : 0;
@@ -2474,7 +2527,7 @@
               <button type="button" onclick="event.stopPropagation(); openEditProductModal('${esc(p.id)}');" title="${isEn() ? 'Edit price' : 'دەستکاری نرخ'}"
                 class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">✎</button>
             ` : ''}
-            ${pct > 0 ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold shadow">-${pct}%</span>` : ''}
+            ${isBestVal ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow">⭐ ${isEn() ? 'Best Value' : 'باشترین هەڵبژاردن'}</span>` : (pct > 0 ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold shadow">-${pct}%</span>` : '')}
             ${liveSale && p.saleEndsAt ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/75 border border-amber-400/50 text-amber-300 text-[10px] font-bold">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}</span>` : ''}
           </div>
           <div class="p-3 flex-1 flex flex-col gap-2">
@@ -2494,7 +2547,7 @@
       `;
     }
 
-    function dlcCompactRowHTML(p) {
+    function dlcCompactRowHTML(p, isBestVal = false) {
       const liveSale = isSaleLive(p);
       const curPrice = effectivePrice(p);
       const pct = liveSale ? discountPct(p.oldPrice, p.price) : 0;
@@ -2506,6 +2559,7 @@
             <div class="min-w-0">
               <div class="font-bold text-xs sm:text-sm text-white truncate" dir="ltr">${esc(p.name)}</div>
               <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                ${isBestVal ? `<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black">⭐ ${isEn() ? 'Best Value' : 'باشترین هەڵبژاردن'}</span>` : ''}
                 ${pct > 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[10px] font-extrabold">-${pct}%</span>` : ''}
                 ${liveSale && p.saleEndsAt ? `<span class="text-[10px] font-bold text-amber-300">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}</span>` : ''}
                 ${out ? `<span class="text-[10px] font-bold text-rose-400">${esc(t('outOfStock'))}</span>` : ''}
@@ -2588,6 +2642,7 @@
         const sortedItems = g.items.slice().sort((a, b) => effectivePrice(a) - effectivePrice(b));
         const thumb = sortedItems.find(x => x.image)?.image || '';
         const minPrice = effectivePrice(sortedItems[0]);
+        const bestValId = findBestValueDlcId(sortedItems);
 
         // Option 4: Expandable Game Folders (Accordion)
         if (layout === 'accordion') {
@@ -2608,7 +2663,7 @@
                 </div>
                 <span class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-extrabold shrink-0">${isOpen ? '▲' : '▼'}</span>
               </button>
-              ${isOpen ? `<div class="p-3.5 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">${sortedItems.map(p => dlcModernCardHTML(p, g.accent)).join('')}</div>` : ''}
+              ${isOpen ? `<div class="p-3.5 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">${sortedItems.map(p => dlcModernCardHTML(p, g.accent, p.id === bestValId)).join('')}</div>` : ''}
             </section>
           `;
         }
@@ -2627,8 +2682,8 @@
                 <span class="text-xs font-bold text-slate-400 shrink-0">${sortedItems.length} ${en ? 'packs' : 'پاکێج'}</span>
               </div>
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-                <div class="lg:col-span-5">${dlcModernCardHTML(hero, g.accent)}</div>
-                ${rest.length ? `<div class="lg:col-span-7 divide-y divide-slate-800 rounded-2xl border border-slate-800 bg-[#0f172a] overflow-hidden">${rest.map(dlcCompactRowHTML).join('')}</div>` : ''}
+                <div class="lg:col-span-5">${dlcModernCardHTML(hero, g.accent, hero.id === bestValId)}</div>
+                ${rest.length ? `<div class="lg:col-span-7 divide-y divide-slate-800 rounded-2xl border border-slate-800 bg-[#0f172a] overflow-hidden">${rest.map(p => dlcCompactRowHTML(p, p.id === bestValId)).join('')}</div>` : ''}
               </div>
             </section>
           `;
@@ -2644,6 +2699,7 @@
                   <h3 class="font-extrabold text-sm sm:text-base truncate" dir="ltr">${esc(g.label)}</h3>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="copyDlcGroupText('${esc(g.key)}')" class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-white text-[11px] font-extrabold cursor-pointer">📋</button>
                   <a href="https://wa.me/${(state.settings.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent((en ? 'Hello! I want to order from ' : 'سڵاو، دەمەوێت پاکێجێک داوا بکەم لە ') + g.label)}" target="_blank" rel="noopener noreferrer"
                     class="px-2.5 py-0.5 rounded-full bg-[#25D366] text-white text-[11px] font-extrabold">WA</a>
                   ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices')) ? `
@@ -2652,7 +2708,7 @@
                   <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold text-white" style="background:${g.accent};">${en ? `From ${fmtIQD(minPrice)}` : `لە ${fmtIQD(minPrice)}`}</span>
                 </div>
               </div>
-              <div class="divide-y divide-slate-800">${sortedItems.map(dlcCompactRowHTML).join('')}</div>
+              <div class="divide-y divide-slate-800">${sortedItems.map(p => dlcCompactRowHTML(p, p.id === bestValId)).join('')}</div>
             </section>
           `;
         }
@@ -2671,6 +2727,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="copyDlcGroupText('${esc(g.key)}')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-[11px] font-extrabold cursor-pointer">📋 ${en ? 'Copy List' : 'کۆپی لیست'}</button>
                 <a href="https://wa.me/${(state.settings.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent((en ? 'Hello! I want to order from ' : 'سڵاو، دەمەوێت پاکێجێک داوا بکەم لە ') + g.label)}" target="_blank" rel="noopener noreferrer"
                   class="px-2.5 py-1 rounded-full bg-[#25D366] hover:bg-[#1ebe5a] text-white text-[11px] font-extrabold">WA</a>
                 ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices')) ? `
@@ -2680,7 +2737,7 @@
               </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              ${sortedItems.map(p => dlcModernCardHTML(p, g.accent)).join('')}
+              ${sortedItems.map(p => dlcModernCardHTML(p, g.accent, p.id === bestValId)).join('')}
             </div>
           </section>
         `;
@@ -3896,7 +3953,61 @@
       document.getElementById('setPaymentInfo').value = state.settings.paymentInfo;
     }
 
+    function populateBundleSelects() {
+      const s1 = document.getElementById('bundleGame1');
+      const s2 = document.getElementById('bundleGame2');
+      if (!s1 || !s2) return;
+      const games = state.products.filter(p => p.category !== 'dlc' && p.category !== 'giftcard');
+      const opts = games.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${fmtIQD(effectivePrice(p))})</option>`).join('');
+      s1.innerHTML = opts;
+      s2.innerHTML = opts;
+      if (games.length > 1) s2.selectedIndex = 1;
+    }
+
+    function createTwoGameBundle() {
+      const id1 = document.getElementById('bundleGame1')?.value;
+      const id2 = document.getElementById('bundleGame2')?.value;
+      const rawPrice = Number(document.getElementById('bundlePrice')?.value) || 0;
+      const g1 = state.products.find(p => p.id === id1);
+      const g2 = state.products.find(p => p.id === id2);
+      if (!g1 || !g2 || g1.id === g2.id) {
+        showToast(isEn() ? 'Pick 2 different games!' : 'دوو یاری جیاواز هەڵبژێرە!');
+        return;
+      }
+      const oldSum = Math.round(effectivePrice(g1) + effectivePrice(g2));
+      const finalPrice = rawPrice >= 1000 ? Math.round(rawPrice / 500) * 500 : Math.round((oldSum * 0.85) / 500) * 500;
+      state.products.unshift({
+        id: 'bnd-' + Date.now().toString(36),
+        name: `${g1.name} + ${g2.name} (Bundle)`,
+        category: 'deals',
+        console: g1.console || 'Series X|S',
+        price: finalPrice,
+        oldPrice: oldSum,
+        newAccPrice: 0,
+        image: g1.image || g2.image || '',
+        altImages: [g1.image, g2.image].filter(Boolean),
+        showXboxBadge: true,
+        saleActive: oldSum > finalPrice,
+        saleStartsAt: null,
+        saleEndsAt: Date.now() + 5 * 86400000,
+        onSaleEnd: 'regular',
+        inStock: true,
+        popular: 100,
+        hot: true,
+        tag: 'BUNDLE',
+        theme: ['#064e3b', '#107C10', '#eab308'],
+        desc: `پاکێجی ٢ یاری پێکەوە: ${g1.name} و ${g2.name} — داشکاندنی تایبەت بە گەرەنتی تەواو!`,
+        descEn: `2-Game Bundle: ${g1.name} + ${g2.name} — special bundle discount with full warranty!`
+      });
+      logAdminAction(`Created bundle: ${g1.name} + ${g2.name}`);
+      saveState();
+      renderCatalog();
+      renderAdminProductsTable();
+      showToast(isEn() ? '2-Game Bundle added to Homepage!' : 'پاکێجی ٢ یاریەکە خرایە پەڕەی سەرەتا!');
+    }
+
     function renderAdminProductsTable() {
+      populateBundleSelects();
       const tbody = document.getElementById('adminProductsBody');
       if (!tbody) return;
       const en = isEn();
@@ -7116,8 +7227,8 @@
 
     // ---------- DLC & IN-GAME CURRENCY COMPARISON (ALL 30 REGIONS + POST IMAGE) ----------
     const DLC_CATEGORIES = [
-      { id: 'all',          label: 'All DLC',            queries: ['Fortnite', 'Apex Legends', 'Rocket League', '2,400 Call', '1,100 Call', '2,670', 'Overwatch', 'PUBG', 'Roblox', 'Marvel Rivals', 'Dead by Daylight', 'Warframe', 'Genshin'], extraPids: ['9NGDHRZSJHB1', '9NP3787QTSC1', '9NZQW75F1CSD', '9PC4LG7M89H1'] },
-      { id: 'r6',           label: 'Rainbow Six (R6)',   queries: ['2,670', '1,200 R6C', 'R6C', 'Rainbow Six', '4,920', '7,560', '16,000'] },
+      { id: 'all',          label: 'All DLC',            queries: ['Fortnite', 'Apex Legends', 'Rocket League', '2,400 Call', '1,100 Call', 'Overwatch', 'PUBG', 'Roblox', 'Marvel Rivals', 'Dead by Daylight', 'Warframe', 'Genshin'], extraPids: ['9NGDHRZSJHB1', '9NP3787QTSC1', '9NZQW75F1CSD', '9PC4LG7M89H1', '9N6SXL9PHNM9', '9PLJ1GG1L543', '9PGKTNLRWNQN'] },
+      { id: 'r6',           label: 'Rainbow Six (R6)',   queries: ['2,670', '1,200 R6C', '7,200 R6C', 'Rainbow Six Extraction'], extraPids: ['9N6SXL9PHNM9', '9PLJ1GG1L543', '9PGKTNLRWNQN'] },
       { id: 'cod',          label: 'Call of Duty (CP)',  queries: ['1,100 Call', '2,400 Call', '5,000 Call', '9,500'] },
       { id: 'fortnite',     label: 'Fortnite (V-Bucks)', queries: ['Fortnite'], extraPids: ['9NGDHRZSJHB1', '9NP3787QTSC1', '9NZQW75F1CSD', '9PC4LG7M89H1'] },
       { id: 'rocketleague', label: 'Rocket League',      queries: ['Rocket League'] },
@@ -7612,6 +7723,121 @@
 
     // #1 Hot Sell Bulk Select & Publish
     let _hotSelectedPids = new Set();
+    let _dlcSelectedPids = new Set();
+
+    function toggleDlcSelect(pid, ev) {
+      if (ev) ev.stopPropagation();
+      if (_dlcSelectedPids.has(pid)) _dlcSelectedPids.delete(pid);
+      else _dlcSelectedPids.add(pid);
+      renderGamePricesGridOnly();
+      updateDlcBulkBar();
+    }
+
+    function selectAllDlcVisible() {
+      _gpBrowserState.dlcCards.forEach(c => _dlcSelectedPids.add(c.pid));
+      renderGamePricesGridOnly();
+      updateDlcBulkBar();
+    }
+
+    function updateDlcBulkBar() {
+      const bar = document.getElementById('dlcBulkPublishBar');
+      if (!bar) return;
+      const n = _dlcSelectedPids.size;
+      if (_gpBrowserState.mode !== 'dlc' || n === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const cnt = document.getElementById('dlcBulkCount');
+      if (cnt) cnt.textContent = isEn() ? `${n} DLC selected` : `${n} پاکێج هەڵبژێردراوە`;
+    }
+
+    function bulkPublishDlcCards() {
+      const iqdPerUsd = getXnIqdPerUsd();
+      const feeMult = getXnFeeMult();
+      let added = 0;
+      for (const pid of _dlcSelectedPids) {
+        const c = _gpBrowserState.dlcCards.find(x => x.pid === pid);
+        if (!c) continue;
+        const ch = c.cheapest ? computeRowPricing(c.cheapest, iqdPerUsd, feeMult) : null;
+        const price = ch ? Math.max(500, Math.round(ch.iqd / 500) * 500) : 10000;
+        const oldPrice = ch && ch.msrpUsd > ch.baseUsd ? Math.max(price, Math.round((ch.msrpUsd * iqdPerUsd) / 500) * 500) : price;
+        const existing = state.products.find(p => (p.name || '').trim().toLowerCase() === c.title.trim().toLowerCase());
+        if (existing) {
+          existing.price = price;
+          existing.oldPrice = oldPrice;
+          existing.category = 'dlc';
+          if (c.hd) existing.image = c.hd;
+          existing.inStock = true;
+        } else {
+          state.products.unshift({
+            id: 'dlc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            name: c.title,
+            category: 'dlc',
+            console: 'Series X|S',
+            price,
+            oldPrice,
+            newAccPrice: 0,
+            image: c.hd || '',
+            showXboxBadge: true,
+            saleActive: oldPrice > price,
+            saleStartsAt: null,
+            saleEndsAt: ch?.endDate ? new Date(ch.endDate).getTime() : null,
+            onSaleEnd: 'regular',
+            inStock: true,
+            popular: 80,
+            hot: oldPrice > price,
+            tag: 'DLC',
+            theme: ['#312e81', '#7c3aed', '#38bdf8'],
+            desc: `پاکێجی فەرمی ${c.title} — گەیاندنی خێرا بە گەرەنتی تەواو.`,
+            descEn: `Official ${c.title} pack — fast delivery with full warranty.`
+          });
+        }
+        added++;
+      }
+      _dlcSelectedPids.clear();
+      saveState();
+      renderCategoryChips();
+      renderCatalog();
+      renderAdminProductsTable();
+      renderGamePricesGridOnly();
+      updateDlcBulkBar();
+      showToast(isEn() ? `Published ${added} DLC packs to Homepage!` : `${added} پاکێجی DLC بەیەکجار خرانە پەڕەی سەرەتا!`);
+    }
+
+    function quickAddR6CreditPreset(creditsAmount) {
+      const label = `${Number(creditsAmount).toLocaleString('en-US')} R6 Credits - Rainbow Six Siege`;
+      const raw = window.prompt(
+        isEn() ? `Enter price (IQD) for ${label}:` : `نرخ بە دینار بنووسە بۆ ${label}:`,
+        String(Math.round((creditsAmount / 1200) * 10000 / 500) * 500)
+      );
+      if (raw === null) return;
+      const price = Math.max(500, Math.round((Number(String(raw).replace(/[^\d]/g, '')) || 0) / 500) * 500);
+      const r6Img = (_gpBrowserState.dlcCards.find(c => /rainbow|r6/i.test(c.title) && c.hd)?.hd) || '';
+      state.products.unshift({
+        id: 'r6c-' + creditsAmount + '-' + Date.now().toString(36),
+        name: label,
+        category: 'dlc',
+        console: 'Series X|S',
+        price,
+        oldPrice: price,
+        newAccPrice: 0,
+        image: r6Img,
+        showXboxBadge: true,
+        saleActive: false,
+        inStock: true,
+        popular: 90,
+        tag: 'R6 CREDIT',
+        theme: ['#0c4a6e', '#0284c7', '#38bdf8'],
+        desc: `${Number(creditsAmount).toLocaleString('en-US')} کرێدیتی فەرمی Rainbow Six Siege — گەیاندنی خێرا بە گەرەنتی تەواو.`,
+        descEn: `${Number(creditsAmount).toLocaleString('en-US')} official Rainbow Six Siege R6 Credits — fast delivery.`
+      });
+      saveState();
+      renderCategoryChips();
+      renderCatalog();
+      renderAdminProductsTable();
+      showToast(isEn() ? `Added ${label}!` : `${label} زیادکرا بۆ بەشی DLC!`);
+    }
 
     function toggleHotSelect(pid, ev) {
       if (ev) ev.stopPropagation();
@@ -7777,11 +8003,13 @@
               <img src="${esc(c.hd)}" ${c.fallback ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(c.fallback)}';}"` : ''} alt="${esc(c.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
               <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.85) 100%);"></div>
               <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full ${isDlc ? 'bg-purple-600' : 'bg-[#16a34a]'} text-white text-[11px] font-extrabold shadow">${isDlc ? 'DLC' : 'Xbox'}</span>
-              ${isDlc ? `<span role="button" onclick="openDlcInPostMaker(${idx}, event)" title="${en ? 'Create Post Image' : 'دروستکردنی وێنەی پۆست'}" class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/75 hover:bg-[#16a34a] border border-white/25 text-white text-[11px] font-bold shadow cursor-pointer">🎨</span>` : ''}
+              ${isDlc ? `<span role="button" onclick="toggleDlcSelect('${esc(c.pid)}', event)" title="${en ? 'Select pack' : 'هەڵبژاردن'}" class="absolute top-2.5 right-11 w-7 h-7 rounded-full border-2 ${_dlcSelectedPids.has(c.pid) ? 'bg-purple-600 border-white text-white' : 'bg-black/65 border-white/60 text-transparent'} flex items-center justify-center text-xs font-black shadow cursor-pointer">✓</span><span role="button" onclick="openDlcInPostMaker(${idx}, event)" title="${en ? 'Create Post Image' : 'دروستکردنی وێنەی پۆست'}" class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/75 hover:bg-[#16a34a] border border-white/25 text-white text-[11px] font-bold shadow cursor-pointer">🎨</span>` : ''}
               ${isHot ? `<span role="button" onclick="toggleHotSelect('${esc(c.pid)}', event)" title="${en ? 'Select for bulk publish' : 'هەڵبژاردن بۆ دانان بەیەکجار'}" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full border-2 ${_hotSelectedPids.has(c.pid) ? 'bg-[#16a34a] border-white text-white' : 'bg-black/65 border-white/60 text-transparent'} flex items-center justify-center text-xs font-black shadow cursor-pointer">✓</span>` : ''}
               ${ch && (ch.pct > 0 || cd) ? `
                 <div class="absolute inset-x-2 bottom-2 flex items-center justify-between gap-1">
-                  ${ch.pct > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold shadow">-${ch.pct}%</span>` : '<span></span>'}
+                  ${ch.pct >= 75
+                    ? `<span class="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black text-[10px] font-black shadow">🔥 -${ch.pct}%</span>`
+                    : (ch.pct > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold shadow">-${ch.pct}%</span>` : '<span></span>')}
                   ${cd ? `<span class="px-2 py-0.5 rounded-full border border-amber-400/60 bg-black/75 text-amber-300 text-[10px] font-bold">⏱ ${cd}</span>` : ''}
                 </div>
               ` : ''}
@@ -7884,6 +8112,16 @@
                   <button type="button" onclick="loadDlcComparison('${cat.id}')" class="px-3 py-1 rounded-full border ${_gpBrowserState.dlcCat === cat.id && !_gpBrowserState.dlcQuery ? 'bg-purple-600 border-purple-600 text-white' : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-purple-500'} font-semibold cursor-pointer">${esc(cat.label)}</button>
                 `).join('')}
               </div>
+              ${_gpBrowserState.dlcCat === 'r6' ? `
+                <div class="rounded-xl border border-sky-500/40 bg-sky-500/10 p-3 space-y-2 text-xs">
+                  <div class="font-extrabold text-sky-300">🎯 ${en ? 'Quick Add R6 Credits (1,200 → 16,000) to Store DLC List:' : 'زیادکردنی خێرای کرێدیتی Rainbow Six Siege (1,200 تا 16,000):'}</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${[1200, 2670, 3300, 4920, 7200, 7560, 12000, 15000, 16000].map(amt => `
+                      <button type="button" onclick="quickAddR6CreditPreset(${amt})" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-sky-500/50 hover:bg-sky-600 text-white font-bold cursor-pointer" dir="ltr">+ ${amt.toLocaleString('en-US')} R6</button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
             </div>
           ` : `
             <div class="space-y-2.5">
@@ -7913,6 +8151,13 @@
                 <span>IQD</span>
               </label>
               <button type="button" onclick="bulkPublishHotSales()" class="px-3.5 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold cursor-pointer">✓ ${en ? 'Publish Selected' : 'دانانی هەڵبژێردراوەکان'}</button>
+            </div>
+          </div>
+          <div id="dlcBulkPublishBar" class="hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-500 bg-purple-600/20 px-3.5 py-2.5 text-xs">
+            <span id="dlcBulkCount" class="font-extrabold text-purple-200">0 DLC selected</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="selectAllDlcVisible()" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-white font-bold cursor-pointer">${en ? 'Select All' : 'هەمووی هەڵبژێرە'}</button>
+              <button type="button" onclick="bulkPublishDlcCards()" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold cursor-pointer">✓ ${en ? 'Publish to DLC' : 'دانانی هەمووی لە DLC'}</button>
             </div>
           </div>
           <div id="gpBrowseGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
