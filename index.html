@@ -2289,6 +2289,10 @@
               <button type="button" onclick="event.stopPropagation(); openEditProductModal('${esc(p.id)}');" title="${isEn() ? 'Edit price / details' : 'دەستکاری نرخ / زانیاری'}"
                 class="absolute top-2.5 end-12 w-8 h-8 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">✎</button>
             ` : ''}
+            ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('deleteProducts')) ? `
+              <button type="button" onclick="event.stopPropagation(); confirmDeleteProduct('${esc(p.id)}');" title="${isEn() ? 'Delete' : 'سڕینەوە'}"
+                class="absolute top-2.5 end-[5.5rem] w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">🗑</button>
+            ` : ''}
             <button type="button" onclick="toggleWishlist('${esc(p.id)}', event)" aria-label="Wishlist"
               class="absolute top-2.5 end-2.5 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 flex items-center justify-center text-white cursor-pointer">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${wished ? '#f43f5e' : 'none'}" stroke="${wished ? '#f43f5e' : 'currentColor'}" stroke-width="2">
@@ -2471,9 +2475,15 @@
     }
 
     function dlcEditBtnHTML(p, compact = false) {
-      if (!(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices'))) return '';
-      return `<button type="button" onclick="event.stopPropagation(); openEditProductModal('${esc(p.id)}');" title="${isEn() ? 'Edit price' : 'دەستکاری نرخ'}"
-        class="${compact ? 'w-8 h-8 rounded-lg' : 'w-8 h-8 rounded-full'} bg-[#16a34a]/90 hover:bg-[#15803d] text-white text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer shadow">✎</button>`;
+      if (!(typeof getCurrentAdmin === 'function' && getCurrentAdmin())) return '';
+      const cls = compact ? 'w-8 h-8 rounded-lg' : 'w-8 h-8 rounded-full';
+      const edit = hasPerm('editPrices')
+        ? `<button type="button" onclick="event.stopPropagation(); openEditProductModal('${esc(p.id)}');" title="${isEn() ? 'Edit price' : 'دەستکاری نرخ'}" class="${cls} bg-[#16a34a]/90 hover:bg-[#15803d] text-white text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer shadow">✎</button>`
+        : '';
+      const del = hasPerm('deleteProducts')
+        ? `<button type="button" onclick="event.stopPropagation(); confirmDeleteProduct('${esc(p.id)}');" title="${isEn() ? 'Delete' : 'سڕینەوە'}" class="${cls} bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer shadow">🗑</button>`
+        : '';
+      return edit + del;
     }
 
     function extractDlcAmount(name) {
@@ -2526,6 +2536,10 @@
             ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices')) ? `
               <button type="button" onclick="event.stopPropagation(); openEditProductModal('${esc(p.id)}');" title="${isEn() ? 'Edit price' : 'دەستکاری نرخ'}"
                 class="absolute top-2 right-2 w-7 h-7 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">✎</button>
+            ` : ''}
+            ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('deleteProducts')) ? `
+              <button type="button" onclick="event.stopPropagation(); confirmDeleteProduct('${esc(p.id)}');" title="${isEn() ? 'Delete' : 'سڕینەوە'}"
+                class="absolute top-2 right-10 w-7 h-7 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">🗑</button>
             ` : ''}
             ${isBestVal ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shadow">⭐ ${isEn() ? 'Best Value' : 'باشترین هەڵبژاردن'}</span>` : (pct > 0 ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold shadow">-${pct}%</span>` : '')}
             ${liveSale && p.saleEndsAt ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/75 border border-amber-400/50 text-amber-300 text-[10px] font-bold">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}</span>` : ''}
@@ -2875,6 +2889,12 @@
                 <button type="button" onclick="closeProductModal(); openEditProductModal('${esc(p.id)}');"
                   class="px-3.5 py-2.5 rounded-xl border border-[#16a34a]/60 xbox-soft-bg text-[#16a34a] text-sm font-bold cursor-pointer">
                   ✎ ${isEn() ? 'Edit Price' : 'دەستکاری نرخ'}
+                </button>
+              ` : ''}
+              ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('deleteProducts')) ? `
+                <button type="button" onclick="confirmDeleteProduct('${esc(p.id)}', true);"
+                  class="px-3.5 py-2.5 rounded-xl border border-rose-500/60 bg-rose-500/15 hover:bg-rose-600 hover:text-white text-rose-500 text-sm font-bold cursor-pointer">
+                  🗑 ${isEn() ? 'Delete' : 'سڕینەوە'}
                 </button>
               ` : ''}
               <button type="button" ${!p.inStock ? 'disabled' : ''} onclick="addFromModal(false)"
@@ -7227,8 +7247,8 @@
 
     // ---------- DLC & IN-GAME CURRENCY COMPARISON (ALL 30 REGIONS + POST IMAGE) ----------
     const DLC_CATEGORIES = [
-      { id: 'all',          label: 'All DLC',            queries: ['Fortnite', 'Apex Legends', 'Rocket League', '2,400 Call', '1,100 Call', 'Overwatch', 'PUBG', 'Roblox', 'Marvel Rivals', 'Dead by Daylight', 'Warframe', 'Genshin'], extraPids: ['9NGDHRZSJHB1', '9NP3787QTSC1', '9NZQW75F1CSD', '9PC4LG7M89H1', '9N6SXL9PHNM9', '9PLJ1GG1L543', '9PGKTNLRWNQN'] },
-      { id: 'r6',           label: 'Rainbow Six (R6)',   queries: ['2,670', '1,200 R6C', '7,200 R6C', 'Rainbow Six Extraction'], extraPids: ['9N6SXL9PHNM9', '9PLJ1GG1L543', '9PGKTNLRWNQN'] },
+      { id: 'all',          label: 'All DLC',            queries: ['Fortnite', 'Apex Legends', 'Rocket League', '2,400 Call', '1,100 Call', 'Overwatch', 'PUBG', 'Roblox', 'Marvel Rivals', 'Dead by Daylight', 'Warframe', 'Genshin'], extraPids: ['9NGDHRZSJHB1', '9NP3787QTSC1', '9NZQW75F1CSD', '9PC4LG7M89H1', '9N6SXL9PHNM9', '9P7RNR4JCRQB', '9PL50N6NSR8R'] },
+      { id: 'r6',           label: 'Rainbow Six (R6)',   queries: ['1,200 R6C', '3,300 R6 Credits', '15,000 R6 Credits'], extraPids: ['9N6SXL9PHNM9', '9P7RNR4JCRQB', '9PL50N6NSR8R'] },
       { id: 'cod',          label: 'Call of Duty (CP)',  queries: ['1,100 Call', '2,400 Call', '5,000 Call', '9,500'] },
       { id: 'fortnite',     label: 'Fortnite (V-Bucks)', queries: ['Fortnite'], extraPids: ['9NGDHRZSJHB1', '9NP3787QTSC1', '9NZQW75F1CSD', '9PC4LG7M89H1'] },
       { id: 'rocketleague', label: 'Rocket League',      queries: ['Rocket League'] },
@@ -8481,6 +8501,16 @@
       renderCatalog();
     }
 
+    function confirmDeleteProduct(id, closeModal = false) {
+      if (!hasPerm('deleteProducts')) return;
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      const ok = window.confirm(isEn() ? `Delete "${p.name}" from store?` : `دڵنیایت دەتەوێت «${p.name}» ڕەش بکەیتەوە؟`);
+      if (!ok) return;
+      if (closeModal) closeProductModal();
+      deleteProduct(id);
+    }
+
     function deleteProduct(id) {
       if (!hasPerm('deleteProducts')) return;
       const p = state.products.find(x => x.id === id);
@@ -8489,7 +8519,8 @@
       saveState();
       renderAdmin();
       renderCatalog();
-      showToast(isEn() ? 'Game removed' : 'یارییەکە لابرا');
+      renderGiftCards();
+      showToast(isEn() ? 'Removed from store' : 'لە فرۆشگا ڕەشکرایەوە');
     }
 
     function handleAddProduct(e) {
