@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23107C10'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Cpath d='M9.8 11c2.4 2.2 4.7 5 6.2 8.2 1.5-3.2 3.8-6 6.2-8.2'/%3E%3Cpath d='M11.2 21.8c1.4-2.3 3.1-4.2 4.8-5.7 1.7 1.5 3.4 3.4 4.8 5.7'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Montserrat:wght@700;800;900&family=Oswald:wght@600;700&family=Readex+Pro:wght@600;700&family=Tajawal:wght@500;700;800;900&family=Vazirmatn:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Anton&family=Bebas+Neue&family=Cairo:wght@600;700;800;900&family=Cinzel:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Inter:wght@500;700;800;900&family=Montserrat:wght@700;800;900&family=Noto+Kufi+Arabic:wght@500;700;800;900&family=Orbitron:wght@600;700;800;900&family=Oswald:wght@600;700&family=Rajdhani:wght@600;700&family=Readex+Pro:wght@600;700&family=Space+Grotesk:wght@500;700&family=Tajawal:wght@500;700;800;900&family=Vazirmatn:wght@600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -4825,12 +4825,255 @@
       covers: [],
       selectedCoverIdx: 0,
       gpLogoStyle: 'neon',
-      gpAccent: '#107C10',
+      gpAccent: '#f8fafc',
       gpDurationLabel: '1 Month',
       gpOwnPrice: '18,000',
       gpCodePrice: '24,000',
-      gpCardImage: './assets/gp-essential.jpg'
+      gpCardImage: './assets/gp-essential.jpg',
+      gpFontFamily: 'Cairo',
+      gpFontWeight: '900',
+      gpTextScale: 100,
+      gpTitleScale: 100,
+      gpSubScale: 100,
+      gpBadgeScale: 100,
+      gpDurScale: 100,
+      gpDescScale: 100,
+      gpLetterSpacing: 0,
+      gpTextCase: 'upper',
+      gpTextEffect: 'shadow',
+      gpTextShadow: true,
+      gpLineSpacing: 100,
+      gpColorTarget: 'price',
+      gpPriceGrad: false,
+      gpPriceGradEnd: '#94a3b8',
+      gpPriceGradAngle: 'h',
+      gpTitleColor: '#ffffff',
+      gpSubColor: '#f8fafc',
+      gpBadgeColor: '#f1f5f9',
+      gpDescColor: '#cbd5e1',
+      gpBgColor: '#000000',
+      gpGlowColor: '',
+      gpGlowOpacity: null,
+      gpLineColor: '#ffffff',
+      gpLineOpacity: 24,
+      gpLogoTint: '#ffffff',
+      gpActiveTheme: 'obsidian'
     };
+
+    const PM_COLOR_SWATCHES = [
+      { hex: '#ffffff', label: 'Pure White' },
+      { hex: '#f8fafc', label: 'Ice White' },
+      { hex: '#e2e8f0', label: 'Silver' },
+      { hex: '#cbd5e1', label: 'Platinum' },
+      { hex: '#94a3b8', label: 'Slate Gray' },
+      { hex: '#64748b', label: 'Steel' },
+      { hex: '#fef08a', label: 'Soft Gold' },
+      { hex: '#facc15', label: 'Bright Gold' },
+      { hex: '#f5b800', label: 'Xbox Gold' },
+      { hex: '#f59e0b', label: 'Amber' },
+      { hex: '#f97316', label: 'Orange' },
+      { hex: '#fb923c', label: 'Peach' },
+      { hex: '#ef4444', label: 'Red' },
+      { hex: '#dc2626', label: 'Crimson' },
+      { hex: '#fb7185', label: 'Coral Rose' },
+      { hex: '#ec4899', label: 'Hot Pink' },
+      { hex: '#e879f9', label: 'Magenta' },
+      { hex: '#a855f7', label: 'Purple' },
+      { hex: '#8b5cf6', label: 'Violet' },
+      { hex: '#6366f1', label: 'Indigo' },
+      { hex: '#3b82f6', label: 'Royal Blue' },
+      { hex: '#2563eb', label: 'Cobalt' },
+      { hex: '#38bdf8', label: 'Sky Blue' },
+      { hex: '#06b6d4', label: 'Cyan' },
+      { hex: '#2dd4bf', label: 'Mint Teal' },
+      { hex: '#10b981', label: 'Emerald' },
+      { hex: '#16a34a', label: 'Xbox Green' },
+      { hex: '#22c55e', label: 'Neon Green' },
+      { hex: '#a3e635', label: 'Lime' },
+      { hex: '#000000', label: 'Pure Black' }
+    ];
+
+    const PM_GP_THEMES = [
+      { id: 'obsidian', name: 'Obsidian', bg: '#000000', glow: '', glowOp: null, accent: '#f8fafc', title: '#ffffff', sub: '#f8fafc', badge: '#f1f5f9', desc: '#cbd5e1', line: '#ffffff', lineOp: 24, logo: '#ffffff', grad: false, gradEnd: '#94a3b8' },
+      { id: 'emerald', name: 'Emerald', bg: '#020804', glow: '#16a34a', glowOp: 26, accent: '#4ade80', title: '#ffffff', sub: '#dcfce7', badge: '#86efac', desc: '#cbd5e1', line: '#22c55e', lineOp: 32, logo: '#22c55e', grad: true, gradEnd: '#16a34a' },
+      { id: 'gold', name: 'Gold', bg: '#070604', glow: '#f5b800', glowOp: 19, accent: '#fde047', title: '#ffffff', sub: '#fef3c7', badge: '#f5b800', desc: '#e5e7eb', line: '#f5b800', lineOp: 32, logo: '#f5b800', grad: true, gradEnd: '#d97706' },
+      { id: 'crimson', name: 'Crimson', bg: '#080305', glow: '#ef4444', glowOp: 22, accent: '#fb7185', title: '#ffffff', sub: '#ffe4e6', badge: '#fca5a5', desc: '#e2e8f0', line: '#ef4444', lineOp: 32, logo: '#ffffff', grad: true, gradEnd: '#dc2626' },
+      { id: 'cyan', name: 'Cyan', bg: '#02070c', glow: '#06b6d4', glowOp: 22, accent: '#67e8f9', title: '#ffffff', sub: '#e0f2fe', badge: '#38bdf8', desc: '#cbd5e1', line: '#22d3ee', lineOp: 30, logo: '#38bdf8', grad: true, gradEnd: '#3b82f6' },
+      { id: 'royal', name: 'Royal', bg: '#06030d', glow: '#a855f7', glowOp: 24, accent: '#d8b4fe', title: '#ffffff', sub: '#f3e8ff', badge: '#c084fc', desc: '#cbd5e1', line: '#a855f7', lineOp: 32, logo: '#e9d5ff', grad: true, gradEnd: '#ec4899' },
+      { id: 'silver', name: 'Silver', bg: '#0b0c10', glow: '#e2e8f0', glowOp: 15, accent: '#ffffff', title: '#f8fafc', sub: '#e2e8f0', badge: '#cbd5e1', desc: '#94a3b8', line: '#cbd5e1', lineOp: 28, logo: '#e2e8f0', grad: true, gradEnd: '#94a3b8' },
+      { id: 'sunset', name: 'Sunset', bg: '#0b0503', glow: '#f97316', glowOp: 22, accent: '#facc15', title: '#ffffff', sub: '#ffedd5', badge: '#fdba74', desc: '#e5e7eb', line: '#f97316', lineOp: 32, logo: '#fb923c', grad: true, gradEnd: '#ef4444' }
+    ];
+
+    const PM_GRAD_PRESETS = [
+      { label: 'Silver', c1: '#ffffff', c2: '#94a3b8' },
+      { label: 'Gold', c1: '#fef08a', c2: '#d97706' },
+      { label: 'Emerald', c1: '#86efac', c2: '#16a34a' },
+      { label: 'Sunset', c1: '#facc15', c2: '#ef4444' },
+      { label: 'Cyber', c1: '#67e8f9', c2: '#6366f1' },
+      { label: 'Ocean', c1: '#38bdf8', c2: '#2563eb' },
+      { label: 'Berry', c1: '#f472b6', c2: '#8b5cf6' },
+      { label: 'Lime', c1: '#bef264', c2: '#10b981' }
+    ];
+
+    const PM_BG_PRESETS = [
+      { hex: '#000000', label: 'Pure Black' },
+      { hex: '#111114', label: 'Charcoal' },
+      { hex: '#0b1120', label: 'Deep Slate' },
+      { hex: '#03140b', label: 'Dark Emerald' },
+      { hex: '#05091a', label: 'Midnight Navy' },
+      { hex: '#170509', label: 'Dark Crimson' },
+      { hex: '#0e0619', label: 'Deep Violet' },
+      { hex: '#120b06', label: 'Espresso' }
+    ];
+
+    function hexToRgba(hex, alpha = 1) {
+      let h = String(hex || '').trim().replace('#', '');
+      if (h.length === 3) h = h.split('').map(c => c + c).join('');
+      if (!/^[0-9a-f]{6}$/i.test(h)) return `rgba(255,255,255,${alpha})`;
+      const n = parseInt(h, 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+    }
+
+    function applyGpTextDefaults() {
+      postState.gpFontFamily = 'Cairo';
+      postState.gpFontWeight = '900';
+      postState.gpTextScale = 100;
+      postState.gpTitleScale = 100;
+      postState.gpSubScale = 100;
+      postState.gpBadgeScale = 100;
+      postState.gpDurScale = 100;
+      postState.gpDescScale = 100;
+      postState.gpLetterSpacing = 0;
+      postState.gpTextCase = 'upper';
+      postState.gpTextEffect = 'shadow';
+      postState.gpTextShadow = true;
+      postState.gpLineSpacing = 100;
+    }
+
+    function applyGpColorDefaults() {
+      postState.gpActiveTheme = 'obsidian';
+      postState.gpAccent = '#f8fafc';
+      postState.gpPriceGrad = false;
+      postState.gpPriceGradEnd = '#94a3b8';
+      postState.gpPriceGradAngle = 'h';
+      postState.gpTitleColor = '#ffffff';
+      postState.gpSubColor = '#f8fafc';
+      postState.gpBadgeColor = '#f1f5f9';
+      postState.gpDescColor = '#cbd5e1';
+      postState.gpBgColor = '#000000';
+      postState.gpGlowColor = '';
+      postState.gpGlowOpacity = null;
+      postState.gpLineColor = '#ffffff';
+      postState.gpLineOpacity = 24;
+      postState.gpLogoTint = '#ffffff';
+      postState.colorHex = '#f8fafc';
+      postState.colorFg = '#0f172a';
+    }
+
+    function resetGpTextStyle() {
+      applyGpTextDefaults();
+      renderPostMakerTab();
+    }
+
+    function resetGpColors() {
+      applyGpColorDefaults();
+      renderPostMakerTab();
+    }
+
+    function applyGpColorTheme(themeId) {
+      const t = PM_GP_THEMES.find(x => x.id === themeId);
+      if (!t) return;
+      postState.gpActiveTheme = t.id;
+      postState.gpBgColor = t.bg;
+      postState.gpGlowColor = t.glow;
+      postState.gpGlowOpacity = t.glowOp;
+      postState.gpAccent = t.accent;
+      postState.gpPriceGrad = Boolean(t.grad);
+      postState.gpPriceGradEnd = t.gradEnd || '#94a3b8';
+      postState.gpTitleColor = t.title;
+      postState.gpSubColor = t.sub;
+      postState.gpBadgeColor = t.badge;
+      postState.gpDescColor = t.desc;
+      postState.gpLineColor = t.line;
+      postState.gpLineOpacity = t.lineOp;
+      postState.gpLogoTint = t.logo;
+      postState.colorHex = t.accent;
+      postState.colorFg = isLightHex(t.accent) ? '#0f172a' : '#ffffff';
+      renderPostMakerTab();
+    }
+
+    function getGpColorTargetValue() {
+      const t = postState.gpColorTarget || 'price';
+      if (t === 'price2') return postState.gpPriceGradEnd || '#94a3b8';
+      if (t === 'title') return postState.gpTitleColor || '#ffffff';
+      if (t === 'sub') return postState.gpSubColor || '#f8fafc';
+      if (t === 'badge') return postState.gpBadgeColor || '#f1f5f9';
+      if (t === 'desc') return postState.gpDescColor || '#cbd5e1';
+      if (t === 'bg') return postState.gpBgColor || '#000000';
+      if (t === 'glow') return postState.gpGlowColor || (postState.gpTemplate === 'strips' ? '#107c38' : '#ffffff');
+      if (t === 'line') return postState.gpLineColor || '#ffffff';
+      if (t === 'logo') return postState.gpLogoTint || '#ffffff';
+      return postState.gpAccent || '#f8fafc';
+    }
+
+    function applyGpColorTarget(hex, rerender = false) {
+      const clean = String(hex || '').trim();
+      if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(clean)) return;
+      const fullHex = clean.length === 4 ? '#' + clean.slice(1).split('').map(c => c + c).join('') : clean;
+      if (postState.mode !== 'gp') {
+        postState.colorHex = fullHex;
+        postState.colorFg = isLightHex(fullHex) ? '#0f172a' : '#ffffff';
+      } else {
+        postState.gpActiveTheme = 'custom';
+        const t = postState.gpColorTarget || 'price';
+        if (t === 'price2') { postState.gpPriceGradEnd = fullHex; postState.gpPriceGrad = true; }
+        else if (t === 'title') postState.gpTitleColor = fullHex;
+        else if (t === 'sub') postState.gpSubColor = fullHex;
+        else if (t === 'badge') postState.gpBadgeColor = fullHex;
+        else if (t === 'desc') postState.gpDescColor = fullHex;
+        else if (t === 'bg') postState.gpBgColor = fullHex;
+        else if (t === 'glow') {
+          postState.gpGlowColor = fullHex;
+          if (postState.gpGlowOpacity == null) postState.gpGlowOpacity = postState.gpTemplate === 'strips' ? 34 : 16;
+        }
+        else if (t === 'line') postState.gpLineColor = fullHex;
+        else if (t === 'logo') postState.gpLogoTint = fullHex;
+        else {
+          postState.gpAccent = fullHex;
+          postState.colorHex = fullHex;
+          postState.colorFg = isLightHex(fullHex) ? '#0f172a' : '#ffffff';
+        }
+      }
+      const hexInp = document.getElementById('pmHexInput');
+      if (hexInp && document.activeElement !== hexInp) hexInp.value = fullHex.toUpperCase();
+      const natInp = document.getElementById('pmNativeColor');
+      if (natInp && document.activeElement !== natInp) natInp.value = fullHex;
+      if (rerender) renderPostMakerTab();
+      else drawPostCanvas();
+    }
+
+    let _tintCache = { key: '', canvas: null };
+    function getTintedXboxLogo(img, hex) {
+      if (!img) return null;
+      const col = String(hex || '#ffffff').trim().toLowerCase();
+      if (col === '#ffffff' || col === '#fff' || col === '') return img;
+      const key = `${img.src}|${col}`;
+      if (_tintCache.key === key && _tintCache.canvas) return _tintCache.canvas;
+      try {
+        const w = img.naturalWidth || 512, h = img.naturalHeight || 512;
+        const off = document.createElement('canvas');
+        off.width = w; off.height = h;
+        const octx = off.getContext('2d');
+        octx.drawImage(img, 0, 0, w, h);
+        octx.globalCompositeOperation = 'source-in';
+        octx.fillStyle = col;
+        octx.fillRect(0, 0, w, h);
+        _tintCache = { key, canvas: off };
+        return off;
+      } catch (_) {
+        return img;
+      }
+    }
 
     let _postMakerReturnTab = 'products';
     let _postMakerReturnGpMode = '';
@@ -4843,41 +5086,44 @@
       setAdminTab(target);
     }
 
+    function applyGpPlanToPostState(plan, dur) {
+      const pr = plan.prices[dur.id] || { home: 12000, private: 18000, old: 26000 };
+      const pName = (plan.name || '').toLowerCase();
+      const badge = pName.includes('essential') || pName.includes('core') ? 'ESSENTIAL'
+        : pName.includes('premium') || pName.includes('standard') ? 'PREMIUM'
+        : pName.includes('pc') ? 'PC'
+        : 'ULTIMATE';
+      postState.mode = 'gp';
+      postState.title = plan.name;
+      postState.gpMainLogoText = 'XBOX';
+      postState.gpSubLogoText = 'GAME PASS';
+      postState.gpBadgeText = badge;
+      postState.gpLogoStyle = plan.logoStyle || 'neon';
+      postState.gpDurationLabel = (dur.labelEn || getGpDurLabel(dur)).toUpperCase();
+      postState.priceText = Math.round(pr.home).toLocaleString('en-US');
+      postState.gpCardImage = getGpCardImage(plan);
+      postState.gpBgChoice = postState.gpCardImage || './assets/gp-ultimate.jpg';
+      postState.gpBgDarkness = 68;
+      postState.gpDescription = plan.tagline || '';
+      postState.gpShowPrice = true;
+      postState.gpPriceSize = 84;
+      postState.gpPriceStyle = 'plain';
+      postState.gpTemplate = postState.gpTemplate || 'editorial';
+      postState.gpShowCorners = true;
+      postState.gpColorTarget = 'price';
+      applyGpTextDefaults();
+      applyGpColorDefaults();
+      postState.showDiscount = false;
+      postState.showEndDate = false;
+      postState.showWatermark = false;
+    }
+
     function switchPostMakerMode(mode) {
       if (mode === 'gp') {
         const plan = getGpPlans()[0];
         const dur = getGpDurations().find(d => String(d.id) === '1') || getGpDurations()[0];
         if (plan && dur) {
-          const pr = plan.prices[dur.id] || { home: 12000, private: 18000, old: 26000 };
-          const pName = (plan.name || '').toLowerCase();
-          const badge = pName.includes('essential') || pName.includes('core') ? 'ESSENTIAL'
-            : pName.includes('premium') || pName.includes('standard') ? 'PREMIUM'
-            : pName.includes('pc') ? 'PC'
-            : 'ULTIMATE';
-          postState.mode = 'gp';
-          postState.title = plan.name;
-          postState.gpMainLogoText = 'XBOX';
-          postState.gpSubLogoText = 'GAME PASS';
-          postState.gpBadgeText = badge;
-          postState.gpLogoStyle = plan.logoStyle || 'neon';
-          postState.gpAccent = '#f8fafc';
-          postState.gpDurationLabel = (dur.labelEn || getGpDurLabel(dur)).toUpperCase();
-          postState.priceText = Math.round(pr.home).toLocaleString('en-US');
-          postState.gpCardImage = getGpCardImage(plan);
-          postState.gpBgChoice = postState.gpCardImage || './assets/gp-ultimate.jpg';
-          postState.gpBgDarkness = 68;
-          postState.gpDescription = plan.tagline || '';
-          postState.gpShowPrice = true;
-          postState.gpPriceSize = 84;
-          postState.gpPriceStyle = 'plain';
-          postState.gpFontFamily = 'Cairo';
-          postState.gpTextScale = 100;
-          postState.gpTextShadow = true;
-          postState.gpTemplate = postState.gpTemplate || 'editorial';
-          postState.gpShowCorners = true;
-          postState.showDiscount = false;
-          postState.showEndDate = false;
-          postState.showWatermark = false;
+          applyGpPlanToPostState(plan, dur);
           renderPostMakerTab();
           return;
         }
@@ -4944,36 +5190,7 @@
       _postMakerReturnGpMode = '';
       const plan = getGpPlans().find(p => p.id === planId) || getGpPlans()[0];
       const dur = getGpDurations().find(d => String(d.id) === String(durId)) || getGpDurations()[0];
-      const pr = plan.prices[dur.id] || { home: 12000, private: 18000, old: 26000 };
-      const pName = (plan.name || '').toLowerCase();
-      const badge = pName.includes('essential') || pName.includes('core') ? 'ESSENTIAL'
-        : pName.includes('premium') || pName.includes('standard') ? 'PREMIUM'
-        : pName.includes('pc') ? 'PC'
-        : 'ULTIMATE';
-      postState.mode = 'gp';
-      postState.title = plan.name;
-      postState.gpMainLogoText = 'XBOX';
-      postState.gpSubLogoText = 'GAME PASS';
-      postState.gpBadgeText = badge;
-      postState.gpLogoStyle = plan.logoStyle || 'neon';
-      postState.gpAccent = '#f8fafc';
-      postState.gpDurationLabel = (dur.labelEn || getGpDurLabel(dur)).toUpperCase();
-      postState.priceText = Math.round(pr.home).toLocaleString('en-US');
-      postState.gpCardImage = getGpCardImage(plan);
-      postState.gpBgChoice = postState.gpCardImage || './assets/gp-ultimate.jpg';
-      postState.gpBgDarkness = 68;
-      postState.gpDescription = plan.tagline || '';
-      postState.gpShowPrice = true;
-      postState.gpPriceSize = 84;
-      postState.gpPriceStyle = 'plain';
-      postState.gpFontFamily = 'Cairo';
-      postState.gpTextScale = 100;
-      postState.gpTextShadow = true;
-      postState.gpTemplate = postState.gpTemplate || 'editorial';
-      postState.gpShowCorners = true;
-      postState.showDiscount = false;
-      postState.showEndDate = false;
-      postState.showWatermark = false;
+      applyGpPlanToPostState(plan, dur);
       setAdminTab('postmaker');
     }
 
@@ -5374,30 +5591,137 @@
                       class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold resize-none">${esc(postState.gpDescription || '')}</textarea>
                   </label>
 
-                  <!-- Customize Text (Font Family + Size Scale + Shadow) -->
-                  <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2 text-xs">
+                  <!-- Customize Text Style & Size (16 Fonts, Weight, Effect, Case, Spacing, Per-Line Sizes) -->
+                  <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5 text-xs">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'TEXT STYLE & SIZE' : 'جۆری فۆنت و قەبارەی نووسین'}</span>
-                      <span class="tabular-nums font-bold text-[#16a34a]" id="pmGpTextScaleReadout">${postState.gpTextScale ?? 100}%</span>
+                      <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'TEXT STYLE & SIZE' : 'شێواز و قەبارەی نووسین (TEXT STYLE & SIZE)'}</span>
+                      <div class="flex items-center gap-2">
+                        <span class="tabular-nums font-bold text-[#16a34a]" id="pmGpTextScaleReadout">${postState.gpTextScale ?? 100}%</span>
+                        <button type="button" onclick="resetGpTextStyle()" title="${en ? 'Reset Text' : 'گەڕاندنەوە'}"
+                          class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-[10px] font-bold cursor-pointer">↺</button>
+                      </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2 items-center">
+
+                    <!-- Font Family (16 Fonts) + Weight -->
+                    <div class="grid grid-cols-3 gap-2 items-center">
                       <select onchange="postState.gpFontFamily=this.value; drawPostCanvas();"
-                        class="h-9 px-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
-                        <option value="Cairo" ${(postState.gpFontFamily || 'Cairo') === 'Cairo' ? 'selected' : ''}>Cairo (Modern)</option>
-                        <option value="Tajawal" ${postState.gpFontFamily === 'Tajawal' ? 'selected' : ''}>Tajawal (Rounded)</option>
-                        <option value="Vazirmatn" ${postState.gpFontFamily === 'Vazirmatn' ? 'selected' : ''}>Vazirmatn (Kurdish Clean)</option>
-                        <option value="Readex Pro" ${postState.gpFontFamily === 'Readex Pro' ? 'selected' : ''}>Readex Pro (Gaming)</option>
-                        <option value="Oswald" ${postState.gpFontFamily === 'Oswald' ? 'selected' : ''}>Oswald (Esports Tall)</option>
-                        <option value="Montserrat" ${postState.gpFontFamily === 'Montserrat' ? 'selected' : ''}>Montserrat (Bold Wide)</option>
+                        class="col-span-2 h-9 px-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
+                        <optgroup label="${en ? 'Gaming & Minimal (English)' : 'گەیمینگ و مینیماڵ (ئینگلیزی)'}">
+                          ${[
+                            ['Montserrat', 'Montserrat (Bold Wide)'],
+                            ['Oswald', 'Oswald (Esports Tall)'],
+                            ['Bebas Neue', 'Bebas Neue (Poster)'],
+                            ['Anton', 'Anton (Impact Heavy)'],
+                            ['Orbitron', 'Orbitron (Sci-Fi)'],
+                            ['Rajdhani', 'Rajdhani (Tactical)'],
+                            ['Space Grotesk', 'Space Grotesk (Modern)'],
+                            ['Inter', 'Inter (Clean Minimal)'],
+                            ['Cinzel', 'Cinzel (Luxury Serif)']
+                          ].map(([val, lbl]) => `<option value="${val}" ${(postState.gpFontFamily || 'Cairo') === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+                        </optgroup>
+                        <optgroup label="${en ? 'Kurdish / Arabic Clean' : 'کوردی / عەرەبی ڕوون'}">
+                          ${[
+                            ['Cairo', 'Cairo (Modern)'],
+                            ['Tajawal', 'Tajawal (Rounded)'],
+                            ['Vazirmatn', 'Vazirmatn (Kurdish Clean)'],
+                            ['Readex Pro', 'Readex Pro (Gaming)'],
+                            ['Noto Kufi Arabic', 'Noto Kufi (Strong)'],
+                            ['IBM Plex Sans Arabic', 'IBM Plex (Sharp)'],
+                            ['Almarai', 'Almarai (Minimal)']
+                          ].map(([val, lbl]) => `<option value="${val}" ${(postState.gpFontFamily || 'Cairo') === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+                        </optgroup>
                       </select>
-                      <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
-                        <input type="checkbox" ${postState.gpTextShadow !== false ? 'checked' : ''} onchange="postState.gpTextShadow=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
-                        <span>${en ? 'Text Shadow' : 'سێبەری نووسین'}</span>
+                      <select onchange="postState.gpFontWeight=this.value; drawPostCanvas();"
+                        class="h-9 px-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
+                        ${[
+                          ['500', en ? 'Medium' : 'مامناوەند'],
+                          ['700', en ? 'Bold' : 'تۆخ'],
+                          ['800', en ? 'X-Bold' : 'زۆر تۆخ'],
+                          ['900', en ? 'Black' : 'بڵاک']
+                        ].map(([w, lbl]) => `<option value="${w}" ${String(postState.gpFontWeight || '900') === w ? 'selected' : ''}>${lbl}</option>`).join('')}
+                      </select>
+                    </div>
+
+                    <!-- Text Effect (5 styles) -->
+                    <div class="space-y-1">
+                      <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Text Effect' : 'ئیفێکتی نووسین'}</span>
+                      <div class="grid grid-cols-5 gap-1 text-[10px] font-extrabold">
+                        ${[
+                          ['none', en ? 'Plain' : 'سادە'],
+                          ['shadow', en ? 'Shadow' : 'سێبەر'],
+                          ['glow', en ? 'Glow' : 'درەوشاوە'],
+                          ['outline', en ? 'Stroke' : 'چوارچێوە'],
+                          ['3d', '3D']
+                        ].map(([k, lbl]) => {
+                          const eff = postState.gpTextEffect || (postState.gpTextShadow === false ? 'none' : 'shadow');
+                          const act = eff === k;
+                          return `<button type="button" onclick="postState.gpTextEffect='${k}'; postState.gpTextShadow=(${k !== 'none'}); renderPostMakerTab();"
+                            class="py-1.5 rounded-lg border cursor-pointer transition ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`;
+                        }).join('')}
+                      </div>
+                    </div>
+
+                    <!-- Case Toggle + Global Size -->
+                    <div class="flex items-center gap-2">
+                      <div class="grid grid-cols-3 gap-1 shrink-0 text-[10px] font-extrabold">
+                        ${[['upper', 'AA'], ['normal', 'Aa'], ['lower', 'aa']].map(([k, lbl]) => {
+                          const act = (postState.gpTextCase || 'upper') === k;
+                          return `<button type="button" onclick="postState.gpTextCase='${k}'; renderPostMakerTab();"
+                            class="px-2 py-1.5 rounded-lg border cursor-pointer ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`;
+                        }).join('')}
+                      </div>
+                      <input type="range" min="65" max="140" value="${postState.gpTextScale ?? 100}"
+                        oninput="postState.gpTextScale=Number(this.value); document.getElementById('pmGpTextScaleReadout').textContent=this.value+'%'; drawPostCanvas();"
+                        class="flex-1 accent-[#107C10]" />
+                    </div>
+
+                    <!-- Letter Spacing & Vertical Line Spacing -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <label class="space-y-1">
+                        <div class="flex justify-between text-[10px] font-bold text-[var(--muted-foreground)]">
+                          <span>${en ? 'Letter Space' : 'دووری پیت'}</span>
+                          <span id="pmGpTrackReadout" class="tabular-nums">${postState.gpLetterSpacing ?? 0}px</span>
+                        </div>
+                        <input type="range" min="-2" max="20" value="${postState.gpLetterSpacing ?? 0}"
+                          oninput="postState.gpLetterSpacing=Number(this.value); document.getElementById('pmGpTrackReadout').textContent=this.value+'px'; drawPostCanvas();"
+                          class="w-full accent-[#107C10]" />
+                      </label>
+                      <label class="space-y-1">
+                        <div class="flex justify-between text-[10px] font-bold text-[var(--muted-foreground)]">
+                          <span>${en ? 'Line Space' : 'دووری دێڕ'}</span>
+                          <span id="pmGpLineReadout" class="tabular-nums">${postState.gpLineSpacing ?? 100}%</span>
+                        </div>
+                        <input type="range" min="80" max="125" value="${postState.gpLineSpacing ?? 100}"
+                          oninput="postState.gpLineSpacing=Number(this.value); document.getElementById('pmGpLineReadout').textContent=this.value+'%'; drawPostCanvas();"
+                          class="w-full accent-[#107C10]" />
                       </label>
                     </div>
-                    <input type="range" min="70" max="135" value="${postState.gpTextScale ?? 100}"
-                      oninput="postState.gpTextScale=Number(this.value); document.getElementById('pmGpTextScaleReadout').textContent=this.value+'%'; drawPostCanvas();"
-                      class="w-full accent-[#107C10]" />
+
+                    <!-- Individual Per-Line Sizes -->
+                    <details class="rounded-lg border border-[var(--border)] bg-[var(--card)]/60 p-2">
+                      <summary class="text-[11px] font-bold text-[var(--muted-foreground)] cursor-pointer select-none">
+                        ${en ? 'Individual Line Sizes (Title / Sub / Plan / Duration / Desc)' : 'قەبارەی هەر دێڕێک بە جیا (ناو / ژێرناو / پاکێج / ماوە / وەسف)'}
+                      </summary>
+                      <div class="grid grid-cols-2 gap-x-3 gap-y-2 mt-2">
+                        ${[
+                          ['gpTitleScale', 'pmGpTitleScR', en ? 'Main Title' : 'ناوی سەرەکی', 50, 150],
+                          ['gpSubScale', 'pmGpSubScR', en ? 'Subtitle' : 'ژێرناو', 50, 150],
+                          ['gpBadgeScale', 'pmGpBadgeScR', en ? 'Plan Text' : 'جۆری پاکێج', 50, 160],
+                          ['gpDurScale', 'pmGpDurScR', en ? 'Duration' : 'ماوە', 50, 160],
+                          ['gpDescScale', 'pmGpDescScR', en ? 'Description' : 'وەسف', 60, 150]
+                        ].map(([key, rid, lbl, mn, mx]) => `
+                          <label class="space-y-0.5 ${key === 'gpDescScale' ? 'col-span-2' : ''}">
+                            <div class="flex justify-between text-[10px] font-bold text-[var(--muted-foreground)]">
+                              <span>${lbl}</span>
+                              <span id="${rid}" class="tabular-nums">${postState[key] ?? 100}%</span>
+                            </div>
+                            <input type="range" min="${mn}" max="${mx}" value="${postState[key] ?? 100}"
+                              oninput="postState.${key}=Number(this.value); document.getElementById('${rid}').textContent=this.value+'%'; drawPostCanvas();"
+                              class="w-full accent-[#107C10]" />
+                          </label>
+                        `).join('')}
+                      </div>
+                    </details>
                   </div>
 
                   <!-- Publish Game Pass Poster directly to Homepage -->
@@ -5478,37 +5802,150 @@
                 </div>
               ` : ''}
 
-              <!-- Customize Price / Accent Color (12 swatches + custom picker) -->
-              <div class="space-y-1.5">
-                <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'CUSTOMIZE COLOR' : 'ڕەنگی نرخ و دیزاین (Customize)'}</span>
-                <div class="flex flex-wrap items-center gap-2">
-                  ${[
-                    { hex: '#f8fafc', fg: '#0f172a', label: 'White' },
-                    { hex: '#16a34a', fg: '#ffffff', label: 'Xbox Green' },
-                    { hex: '#22c55e', fg: '#0f172a', label: 'Bright Green' },
-                    { hex: '#f5b800', fg: '#0f172a', label: 'Gold' },
-                    { hex: '#f97316', fg: '#ffffff', label: 'Orange' },
-                    { hex: '#ef4444', fg: '#ffffff', label: 'Red' },
-                    { hex: '#ec4899', fg: '#ffffff', label: 'Pink' },
-                    { hex: '#a855f7', fg: '#ffffff', label: 'Purple' },
-                    { hex: '#8b5cf6', fg: '#ffffff', label: 'Violet' },
-                    { hex: '#06b6d4', fg: '#0f172a', label: 'Cyan' },
-                    { hex: '#38bdf8', fg: '#0f172a', label: 'Sky Blue' },
-                    { hex: '#2563eb', fg: '#ffffff', label: 'Blue' }
-                  ].map(c => {
-                    const cur = (postState.mode === 'gp' ? (postState.gpAccent || postState.colorHex) : postState.colorHex) || '#f8fafc';
-                    const act = cur.toLowerCase() === c.hex.toLowerCase();
-                    return `<button type="button" onclick="postState.colorHex='${c.hex}'; postState.colorFg='${c.fg}'; postState.gpAccent='${c.hex}'; renderPostMakerTab();"
-                      class="w-7 h-7 rounded-full border-2 cursor-pointer transition ${act ? 'border-[var(--foreground)] scale-110 ring-2 ring-[#107C10]/40' : 'border-white/25'}"
-                      style="background-color:${c.hex}" title="${c.label}"></button>`;
-                  }).join('')}
-                  <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[11px] font-bold cursor-pointer">
-                    <input type="color" value="${esc(postState.mode === 'gp' ? (postState.gpAccent || '#f8fafc') : (postState.colorHex || '#16a34a'))}"
-                      oninput="postState.colorHex=this.value; postState.gpAccent=this.value; postState.colorFg=isLightHex(this.value)?'#0f172a':'#ffffff'; drawPostCanvas();"
-                      class="w-5 h-5 rounded border-0 bg-transparent cursor-pointer" />
-                    <span>${en ? 'Custom' : 'ڕەنگی تر'}</span>
-                  </label>
+              <!-- Customize Colors, Themes, Gradients & Per-Element Color Targets -->
+              <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'COLOR & THEMES' : 'ڕەنگ و ثیمەکان (Color & Themes)'}</span>
+                  ${postState.mode === 'gp' ? `
+                    <button type="button" onclick="resetGpColors()" title="${en ? 'Reset Colors' : 'گەڕاندنەوەی ڕەنگەکان'}"
+                      class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-[10px] font-bold cursor-pointer">↺</button>
+                  ` : ''}
                 </div>
+
+                ${postState.mode === 'gp' ? `
+                  <!-- 8 One-Tap Color Themes -->
+                  <div class="grid grid-cols-4 gap-1.5">
+                    ${PM_GP_THEMES.map(t => {
+                      const act = postState.gpActiveTheme === t.id;
+                      return `<button type="button" onclick="applyGpColorTheme('${t.id}')"
+                        class="flex items-center justify-center gap-1.5 py-1.5 px-1.5 rounded-lg border text-[10px] font-extrabold cursor-pointer transition ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]/60'}">
+                        <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/25" style="background: linear-gradient(135deg, ${t.accent}, ${t.bg})"></span>
+                        <span class="truncate">${t.name}</span>
+                      </button>`;
+                    }).join('')}
+                  </div>
+
+                  <!-- 9 Color Target Chips -->
+                  <div class="flex flex-wrap gap-1">
+                    ${[
+                      ['price', en ? 'Price' : 'نرخ', postState.gpAccent || '#f8fafc'],
+                      ['title', en ? 'Title' : 'ناو', postState.gpTitleColor || '#ffffff'],
+                      ['sub', en ? 'Subtitle' : 'ژێرناو', postState.gpSubColor || '#f8fafc'],
+                      ['badge', en ? 'Plan' : 'پاکێج', postState.gpBadgeColor || '#f1f5f9'],
+                      ['desc', en ? 'Desc' : 'وەسف', postState.gpDescColor || '#cbd5e1'],
+                      ['bg', en ? 'BG' : 'باکگراوند', postState.gpBgColor || '#000000'],
+                      ['glow', en ? 'Glow' : 'ڕووناکی', postState.gpGlowColor || (postState.gpTemplate === 'strips' ? '#107c38' : '#ffffff')],
+                      ['line', en ? 'Lines' : 'هێڵ', postState.gpLineColor || '#ffffff'],
+                      ['logo', en ? 'Logo' : 'لۆگۆ', postState.gpLogoTint || '#ffffff']
+                    ].map(([k, lbl, dot]) => {
+                      const act = (postState.gpColorTarget || 'price') === k || (k === 'price' && postState.gpColorTarget === 'price2');
+                      return `<button type="button" onclick="postState.gpColorTarget='${k}'; renderPostMakerTab();"
+                        class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer transition ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">
+                        <span class="w-2.5 h-2.5 rounded-full border border-white/30" style="background-color:${dot}"></span>
+                        <span>${lbl}</span>
+                      </button>`;
+                    }).join('')}
+                  </div>
+                ` : ''}
+
+                <!-- 30 Expanded Color Swatches -->
+                ${(() => {
+                  const curVal = postState.mode === 'gp' ? getGpColorTargetValue() : (postState.colorHex || '#16a34a');
+                  return `
+                    <div class="grid grid-cols-10 gap-1.5">
+                      ${PM_COLOR_SWATCHES.map(c => {
+                        const act = curVal.toLowerCase() === c.hex.toLowerCase();
+                        return `<button type="button" onclick="applyGpColorTarget('${c.hex}', true)"
+                          class="w-6 h-6 rounded-full border-2 cursor-pointer transition ${act ? 'border-[var(--foreground)] scale-110 ring-2 ring-[#107C10]/40' : 'border-white/20 hover:scale-105'}"
+                          style="background-color:${c.hex}" title="${c.label}"></button>`;
+                      }).join('')}
+                    </div>
+                    <!-- Native Color Picker + Live HEX Code -->
+                    <div class="flex items-center gap-2 pt-0.5">
+                      <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[11px] font-bold cursor-pointer shrink-0">
+                        <input id="pmNativeColor" type="color" value="${esc(curVal)}"
+                          oninput="applyGpColorTarget(this.value, false)"
+                          class="w-5 h-5 rounded border-0 bg-transparent cursor-pointer" />
+                        <span>${en ? 'Custom' : 'ڕەنگی تر'}</span>
+                      </label>
+                      <input id="pmHexInput" dir="ltr" maxlength="7" value="${esc(curVal.toUpperCase())}" placeholder="#FFFFFF"
+                        oninput="if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(this.value.trim())) applyGpColorTarget(this.value.trim(), false);"
+                        onchange="applyGpColorTarget(this.value.trim(), true);"
+                        class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-mono font-bold uppercase" />
+                    </div>
+                  `;
+                })()}
+
+                <!-- Contextual Sub-Controls for Active Target -->
+                ${postState.mode === 'gp' && ((postState.gpColorTarget || 'price') === 'price' || postState.gpColorTarget === 'price2') ? `
+                  <div class="pt-2 border-t border-[var(--border)] space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Price Fill Mode' : 'شێوازی ڕەنگی نرخ'}</span>
+                      <div class="flex items-center gap-1 text-[10px] font-extrabold">
+                        <button type="button" onclick="postState.gpPriceGrad=false; postState.gpColorTarget='price'; renderPostMakerTab();"
+                          class="px-2 py-1 rounded-md border cursor-pointer ${!postState.gpPriceGrad ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${en ? 'Solid' : 'تەخت'}</button>
+                        <button type="button" onclick="postState.gpPriceGrad=true; renderPostMakerTab();"
+                          class="px-2 py-1 rounded-md border cursor-pointer ${postState.gpPriceGrad ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${en ? 'Gradient' : 'تێکەڵ (Gradient)'}</button>
+                      </div>
+                    </div>
+                    ${postState.gpPriceGrad ? `
+                      <div class="flex items-center gap-2 text-[10px] font-bold">
+                        <button type="button" onclick="postState.gpColorTarget='price'; renderPostMakerTab();"
+                          class="flex-1 inline-flex items-center justify-center gap-1.5 py-1 rounded-lg border cursor-pointer ${(postState.gpColorTarget || 'price') === 'price' ? 'border-[#107C10] xbox-soft-bg' : 'border-[var(--border)] bg-[var(--card)]'}">
+                          <span class="w-3 h-3 rounded-full border border-white/25" style="background:${postState.gpAccent || '#f8fafc'}"></span>${en ? 'Start' : 'سەرەتا'}
+                        </button>
+                        <button type="button" onclick="postState.gpColorTarget='price2'; renderPostMakerTab();"
+                          class="flex-1 inline-flex items-center justify-center gap-1.5 py-1 rounded-lg border cursor-pointer ${postState.gpColorTarget === 'price2' ? 'border-[#107C10] xbox-soft-bg' : 'border-[var(--border)] bg-[var(--card)]'}">
+                          <span class="w-3 h-3 rounded-full border border-white/25" style="background:${postState.gpPriceGradEnd || '#94a3b8'}"></span>${en ? 'End' : 'کۆتایی'}
+                        </button>
+                        ${[['h', '↔'], ['v', '↕'], ['d', '↘']].map(([ang, sym]) => `
+                          <button type="button" onclick="postState.gpPriceGradAngle='${ang}'; renderPostMakerTab();"
+                            class="w-7 h-7 rounded-lg border cursor-pointer font-extrabold ${(postState.gpPriceGradAngle || 'h') === ang ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${sym}</button>
+                        `).join('')}
+                      </div>
+                      <div class="grid grid-cols-4 gap-1">
+                        ${PM_GRAD_PRESETS.map(g => `
+                          <button type="button" onclick="postState.gpAccent='${g.c1}'; postState.gpPriceGradEnd='${g.c2}'; postState.gpPriceGrad=true; postState.colorHex='${g.c1}'; postState.colorFg=isLightHex('${g.c1}')?'#0f172a':'#ffffff'; postState.gpActiveTheme='custom'; renderPostMakerTab();"
+                            class="py-1 px-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] text-[9px] font-extrabold text-white cursor-pointer"
+                            style="background: linear-gradient(90deg, ${g.c1}, ${g.c2}); text-shadow: 0 1px 2px rgba(0,0,0,0.8);">${g.label}</button>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : postState.mode === 'gp' && postState.gpColorTarget === 'bg' ? `
+                  <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+                    <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Dark Studio Base Colors' : 'ڕەنگی باکگراوندی تاریک'}</span>
+                    <div class="grid grid-cols-4 gap-1">
+                      ${PM_BG_PRESETS.map(b => `
+                        <button type="button" onclick="postState.gpBgColor='${b.hex}'; postState.gpActiveTheme='custom'; renderPostMakerTab();"
+                          class="flex items-center gap-1 py-1 px-1.5 rounded-lg border text-[9px] font-bold cursor-pointer ${(postState.gpBgColor || '#000000').toLowerCase() === b.hex ? 'border-[#107C10] ring-1 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[var(--card)]">
+                          <span class="w-3 h-3 rounded-full shrink-0 border border-white/25" style="background:${b.hex}"></span>
+                          <span class="truncate">${b.label.replace('Pure ','').replace('Dark ','').replace('Deep ','').replace('Midnight ','')}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : postState.mode === 'gp' && postState.gpColorTarget === 'glow' ? `
+                  <label class="block pt-2 border-t border-[var(--border)] space-y-1">
+                    <div class="flex justify-between text-[11px] font-bold text-[var(--muted-foreground)]">
+                      <span>${en ? 'Spotlight / Glow Intensity' : 'توندی ڕووناکی / گڵۆو'}</span>
+                      <span id="pmGpGlowOpR" class="tabular-nums">${postState.gpGlowOpacity ?? (postState.gpTemplate === 'strips' ? 34 : 11)}%</span>
+                    </div>
+                    <input type="range" min="0" max="80" value="${postState.gpGlowOpacity ?? (postState.gpTemplate === 'strips' ? 34 : 11)}"
+                      oninput="postState.gpGlowOpacity=Number(this.value); document.getElementById('pmGpGlowOpR').textContent=this.value+'%'; drawPostCanvas();"
+                      class="w-full accent-[#107C10]" />
+                  </label>
+                ` : postState.mode === 'gp' && postState.gpColorTarget === 'line' ? `
+                  <label class="block pt-2 border-t border-[var(--border)] space-y-1">
+                    <div class="flex justify-between text-[11px] font-bold text-[var(--muted-foreground)]">
+                      <span>${en ? 'Lines & Corner Opacity' : 'ڕوونی هێڵ و گۆشەکان'}</span>
+                      <span id="pmGpLineOpR" class="tabular-nums">${postState.gpLineOpacity ?? 24}%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="${postState.gpLineOpacity ?? 24}"
+                      oninput="postState.gpLineOpacity=Number(this.value); document.getElementById('pmGpLineOpR').textContent=this.value+'%'; drawPostCanvas();"
+                      class="w-full accent-[#107C10]" />
+                  </label>
+                ` : ''}
               </div>
 
               ${postState.mode === 'game' ? `
@@ -5626,7 +6063,19 @@
       const canvas = document.getElementById('postMakerCanvas');
       if (!canvas) return;
       const gen = ++_pmDrawGen;
-      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
+      const fam = postState.gpFontFamily || 'Cairo';
+      const wgt = String(postState.gpFontWeight || '900');
+      try {
+        if (document.fonts) {
+          if (postState.mode === 'gp' && document.fonts.load) {
+            await Promise.race([
+              document.fonts.load(`${wgt} 72px "${fam}"`),
+              new Promise(r => setTimeout(r, 900))
+            ]);
+          }
+          if (document.fonts.ready) await document.fonts.ready;
+        }
+      } catch (_) {}
       if (gen !== _pmDrawGen) return;
       const ctx = canvas.getContext('2d');
       if (canvas.width !== 2160 || canvas.height !== 2160) {
@@ -5644,9 +6093,14 @@
         const accent = postState.gpAccent || '#f8fafc';
         const bgUrl = postState.gpCardImage || '';
         const tpl = postState.gpTemplate || 'editorial';
+        const bgBase = postState.gpBgColor || '#000000';
+        const lineColor = postState.gpLineColor || '#ffffff';
+        const lineAlpha = Math.max(0, Math.min(1, Number(postState.gpLineOpacity ?? 24) / 100));
+        const glowColor = postState.gpGlowColor || (tpl === 'strips' ? '#107c38' : '#ffffff');
+        const glowAlpha = Math.max(0, Math.min(0.85, Number(postState.gpGlowOpacity ?? (tpl === 'strips' ? 34 : 11)) / 100));
 
-        // Pure pitch-black obsidian base
-        ctx.fillStyle = '#000000';
+        // Base studio obsidian / custom dark background
+        ctx.fillStyle = bgBase;
         ctx.fillRect(0, 0, W, H);
 
         // Load selected background art (if any)
@@ -5655,7 +6109,7 @@
         const darkPct = Math.max(0, Math.min(95, Number(postState.gpBgDarkness ?? 68))) / 100;
 
         if (tpl === 'editorial') {
-          // Minimal Editorial Spotlight HD (user's attached Design 4 — crisp matte black + soft radial white-grey spotlight)
+          // Minimal Editorial Spotlight HD (crisp matte base + soft radial spotlight)
           if (gpBgImg && darkPct < 0.94) {
             const iw = gpBgImg.naturalWidth || gpBgImg.width;
             const ih = gpBgImg.naturalHeight || gpBgImg.height;
@@ -5669,29 +6123,25 @@
             ctx.restore();
           }
 
-          // Smooth soft matte white-grey radial spotlight fading seamlessly into pure black
+          // Smooth soft radial spotlight matching user glow color & intensity
           const spot = ctx.createRadialGradient(W / 2, H * 0.44, 40, W / 2, H * 0.46, 560);
-          spot.addColorStop(0, 'rgba(255, 255, 255, 0.11)');
-          spot.addColorStop(0.42, 'rgba(255, 255, 255, 0.045)');
-          spot.addColorStop(0.76, 'rgba(10, 10, 12, 0.55)');
-          spot.addColorStop(1, 'rgba(0, 0, 0, 0.98)');
+          spot.addColorStop(0, hexToRgba(glowColor, glowAlpha));
+          spot.addColorStop(0.42, hexToRgba(glowColor, glowAlpha * 0.4));
+          spot.addColorStop(0.76, hexToRgba(bgBase, 0.55));
+          spot.addColorStop(1, hexToRgba(bgBase, 0.98));
           ctx.fillStyle = spot;
           ctx.fillRect(0, 0, W, H);
 
           // Optional delicate editorial corner bracket ticks (┌ ┐ └ ┘)
-          if (postState.gpShowCorners !== false) {
+          if (postState.gpShowCorners !== false && lineAlpha > 0) {
             const m = 58, len = 62;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+            ctx.strokeStyle = hexToRgba(lineColor, lineAlpha);
             ctx.lineWidth = 2.5;
             ctx.lineCap = 'square';
             ctx.beginPath();
-            // top-left
             ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m);
-            // top-right
             ctx.moveTo(W - m - len, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + len);
-            // bottom-left
             ctx.moveTo(m, H - m - len); ctx.lineTo(m, H - m); ctx.lineTo(m + len, H - m);
-            // bottom-right
             ctx.moveTo(W - m - len, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - len);
             ctx.stroke();
           }
@@ -5713,114 +6163,176 @@
             try { ctx.filter = 'none'; } catch (_) {}
             ctx.restore();
 
-            // Pitch-black center column & crisp vertical panel gaps
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(106, 0, 18, H);     // left gap divider
-            ctx.fillRect(236, 0, 608, H);    // clean pitch-black center column
-            ctx.fillRect(956, 0, 18, H);     // right gap divider
+            ctx.fillStyle = bgBase;
+            ctx.fillRect(106, 0, 18, H);
+            ctx.fillRect(236, 0, 608, H);
+            ctx.fillRect(956, 0, 18, H);
 
-            // Subtle soft feather along inner edges of side strips
             const fLeft = ctx.createLinearGradient(124, 0, 236, 0);
-            fLeft.addColorStop(0, 'rgba(0,0,0,0)');
-            fLeft.addColorStop(1, 'rgba(0,0,0,0.88)');
+            fLeft.addColorStop(0, hexToRgba(bgBase, 0));
+            fLeft.addColorStop(1, hexToRgba(bgBase, 0.88));
             ctx.fillStyle = fLeft;
             ctx.fillRect(124, 0, 112, H);
 
             const fRight = ctx.createLinearGradient(844, 0, 956, 0);
-            fRight.addColorStop(0, 'rgba(0,0,0,0.88)');
-            fRight.addColorStop(1, 'rgba(0,0,0,0)');
+            fRight.addColorStop(0, hexToRgba(bgBase, 0.88));
+            fRight.addColorStop(1, hexToRgba(bgBase, 0));
             ctx.fillStyle = fRight;
             ctx.fillRect(844, 0, 112, H);
 
-            // Smooth top & bottom obsidian fade so side strips emerge softly around center
             const tbFade = ctx.createLinearGradient(0, 0, 0, H);
-            tbFade.addColorStop(0, 'rgba(0,0,0,0.96)');
-            tbFade.addColorStop(0.24, 'rgba(0,0,0,0.35)');
-            tbFade.addColorStop(0.55, 'rgba(0,0,0,0.28)');
-            tbFade.addColorStop(0.84, 'rgba(0,0,0,0.88)');
-            tbFade.addColorStop(1, 'rgba(0,0,0,0.99)');
+            tbFade.addColorStop(0, hexToRgba(bgBase, 0.96));
+            tbFade.addColorStop(0.24, hexToRgba(bgBase, 0.35));
+            tbFade.addColorStop(0.55, hexToRgba(bgBase, 0.28));
+            tbFade.addColorStop(0.84, hexToRgba(bgBase, 0.88));
+            tbFade.addColorStop(1, hexToRgba(bgBase, 0.99));
             ctx.fillStyle = tbFade;
             ctx.fillRect(0, 0, W, H);
           }
 
-          // Restrained dark-emerald halo directly behind the white Xbox sphere
-          const rg = ctx.createRadialGradient(W / 2, 268, 18, W / 2, 268, 250);
-          rg.addColorStop(0, 'rgba(16, 124, 56, 0.34)');
-          rg.addColorStop(0.55, 'rgba(10, 74, 34, 0.14)');
-          rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          // Restrained halo directly behind the Xbox sphere
+          const rg = ctx.createRadialGradient(W / 2, 268, 18, W / 2, 268, 260);
+          rg.addColorStop(0, hexToRgba(glowColor, glowAlpha));
+          rg.addColorStop(0.55, hexToRgba(glowColor, glowAlpha * 0.4));
+          rg.addColorStop(1, hexToRgba(bgBase, 0));
           ctx.fillStyle = rg;
           ctx.fillRect(0, 0, W, H);
         }
 
-        // Official Crisp White Xbox Sphere Logo (from user-provided PNG)
-        const xboxLogoImg = await loadCanvasImg('./assets/xbox-logo-white.png');
+        // Dynamic vertical spacing anchor
+        const vSp = Math.max(0.8, Math.min(1.25, Number(postState.gpLineSpacing ?? 100) / 100));
+        const mapY = (baseY) => Math.round(540 + (baseY - 540) * vSp);
+
+        // Official Crisp Xbox Sphere Logo (supports custom tint via source-in offscreen canvas)
+        const rawXboxLogo = await loadCanvasImg('./assets/xbox-logo-white.png');
         if (gen !== _pmDrawGen) return;
-        const sx = W / 2, sy = 264, sr = 86;
+        const xboxLogoImg = getTintedXboxLogo(rawXboxLogo, postState.gpLogoTint || '#ffffff');
+        const sx = W / 2, sy = mapY(264), sr = 86;
         if (xboxLogoImg) {
           ctx.save();
-          ctx.shadowColor = 'rgba(0,0,0,0.5)';
-          ctx.shadowBlur = 20;
+          ctx.shadowColor = glowAlpha > 0.12 && (postState.gpLogoTint || '#ffffff').toLowerCase() !== '#ffffff'
+            ? hexToRgba(postState.gpLogoTint, 0.45)
+            : 'rgba(0,0,0,0.5)';
+          ctx.shadowBlur = 22;
           ctx.drawImage(xboxLogoImg, sx - sr, sy - sr, sr * 2, sr * 2);
           ctx.restore();
         }
 
-        // Dynamic font, scale & shadow chosen by user
-        const gpFont = `"${postState.gpFontFamily || 'Cairo'}", "Cairo", "Tajawal", system-ui, sans-serif`;
-        const gpScale = Math.max(0.7, Math.min(1.35, Number(postState.gpTextScale ?? 100) / 100));
-        const gpUseShadow = postState.gpTextShadow !== false;
+        // Typography & effect helpers
+        const gpFont = `"${fam}", "Cairo", "Tajawal", system-ui, sans-serif`;
+        const gpScale = Math.max(0.65, Math.min(1.4, Number(postState.gpTextScale ?? 100) / 100));
+        const titleSc = Math.max(0.5, Math.min(1.5, Number(postState.gpTitleScale ?? 100) / 100));
+        const subSc = Math.max(0.5, Math.min(1.5, Number(postState.gpSubScale ?? 100) / 100));
+        const badgeSc = Math.max(0.5, Math.min(1.6, Number(postState.gpBadgeScale ?? 100) / 100));
+        const durSc = Math.max(0.5, Math.min(1.6, Number(postState.gpDurScale ?? 100) / 100));
+        const descSc = Math.max(0.6, Math.min(1.5, Number(postState.gpDescScale ?? 100) / 100));
+        const trackPx = Math.max(-2, Math.min(20, Number(postState.gpLetterSpacing ?? 0)));
+        const tCase = postState.gpTextCase || 'upper';
+        const tEff = postState.gpTextEffect || (postState.gpTextShadow === false ? 'none' : 'shadow');
+        const mainW = parseInt(wgt, 10) || 900;
+        const subW = Math.max(500, Math.min(800, mainW - 100));
+        const lightW = Math.max(500, Math.min(700, mainW - 200));
+
+        const fmtCase = (txt) => {
+          const s = String(txt || '');
+          if (tCase === 'upper') return s.toUpperCase();
+          if (tCase === 'lower') return s.toLowerCase();
+          return s;
+        };
+        const isRtlTxt = (txt) => /[\u0600-\u06FF]/.test(String(txt || ''));
+
+        const drawStyledTxt = (txt, x, y, fill, fSize, glowHex = null, extraTrack = 0) => {
+          const rtl = isRtlTxt(txt);
+          ctx.direction = rtl ? 'rtl' : 'ltr';
+          if ('letterSpacing' in ctx) {
+            const ls = rtl ? 0 : Math.max(-2, trackPx + extraTrack);
+            ctx.letterSpacing = `${ls}px`;
+          }
+          if (tEff === '3d') {
+            ctx.fillStyle = 'rgba(0,0,0,0.68)';
+            for (let d = 5; d >= 1; d--) ctx.fillText(txt, x + d * 1.1, y + d * 1.2);
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = fill;
+            ctx.fillText(txt, x, y);
+          } else if (tEff === 'outline') {
+            ctx.lineJoin = 'round';
+            ctx.miterLimit = 2;
+            ctx.lineWidth = Math.max(2.2, fSize * 0.045);
+            ctx.fillStyle = hexToRgba(bgBase, 0.35);
+            ctx.fillText(txt, x, y);
+            ctx.strokeStyle = fill;
+            ctx.strokeText(txt, x, y);
+          } else if (tEff === 'glow') {
+            ctx.shadowColor = glowHex || (typeof fill === 'string' ? fill : accent);
+            ctx.shadowBlur = Math.max(16, Math.round(fSize * 0.36));
+            ctx.fillStyle = fill;
+            ctx.fillText(txt, x, y);
+            ctx.shadowBlur = Math.max(8, Math.round(fSize * 0.16));
+            ctx.fillText(txt, x, y);
+            ctx.shadowBlur = 0;
+          } else if (tEff === 'shadow') {
+            ctx.shadowColor = 'rgba(0,0,0,0.85)';
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = fill;
+            ctx.fillText(txt, x, y);
+            ctx.shadowBlur = 0;
+          } else {
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = fill;
+            ctx.fillText(txt, x, y);
+          }
+          if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+          ctx.direction = 'ltr';
+        };
 
         // Main Logo Word ("XBOX" — editable)
-        const mainWord = (postState.gpMainLogoText || 'XBOX').toUpperCase();
+        const mainWord = fmtCase(postState.gpMainLogoText || 'XBOX');
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffffff';
-        let mSize = Math.round(118 * gpScale);
-        ctx.font = `900 ${mSize}px ${gpFont}`;
-        while (mSize > 50 && ctx.measureText(mainWord).width > W - 260) {
+        ctx.textBaseline = 'alphabetic';
+        let mSize = Math.round(118 * gpScale * titleSc);
+        ctx.font = `${mainW} ${mSize}px ${gpFont}`;
+        if ('letterSpacing' in ctx && !isRtlTxt(mainWord)) ctx.letterSpacing = `${trackPx}px`;
+        while (mSize > 42 && ctx.measureText(mainWord).width > W - 220) {
           mSize -= 4;
-          ctx.font = `900 ${mSize}px ${gpFont}`;
+          ctx.font = `${mainW} ${mSize}px ${gpFont}`;
         }
-        ctx.shadowColor = gpUseShadow ? 'rgba(0,0,0,0.8)' : 'transparent';
-        ctx.shadowBlur = gpUseShadow ? 18 : 0;
-        ctx.fillText(mainWord, W / 2, 466);
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+        drawStyledTxt(mainWord, W / 2, mapY(466), postState.gpTitleColor || '#ffffff', mSize, postState.gpTitleColor || accent, 0);
 
         // Subtitle ("GAME PASS" — editable)
-        const subWord = (postState.gpSubLogoText || 'GAME PASS').toUpperCase();
-        let sSize = Math.round(56 * gpScale);
-        ctx.font = `800 ${sSize}px ${gpFont}`;
-        while (sSize > 28 && ctx.measureText(subWord).width > W - 260) {
+        const subWord = fmtCase(postState.gpSubLogoText || 'GAME PASS');
+        let sSize = Math.round(56 * gpScale * subSc);
+        ctx.font = `${subW} ${sSize}px ${gpFont}`;
+        if ('letterSpacing' in ctx && !isRtlTxt(subWord)) ctx.letterSpacing = `${trackPx}px`;
+        while (sSize > 24 && ctx.measureText(subWord).width > W - 240) {
           sSize -= 2;
-          ctx.font = `800 ${sSize}px ${gpFont}`;
+          ctx.font = `${subW} ${sSize}px ${gpFont}`;
         }
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillText(subWord, W / 2, 540);
-        ctx.shadowBlur = 0;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+        drawStyledTxt(subWord, W / 2, mapY(540), postState.gpSubColor || '#f8fafc', sSize, postState.gpSubColor || accent, 0);
 
         // Frameless wide-tracked Plan Label ("ULTIMATE" / "PREMIUM" / "ESSENTIAL" / "PC" — NO border box)
-        const badgeWord = (postState.gpBadgeText || 'ULTIMATE').toUpperCase();
-        const bFontSize = Math.round(36 * gpScale);
-        ctx.font = `800 ${bFontSize}px ${gpFont}`;
-        ctx.fillStyle = 'rgba(255,255,255,0.92)';
-        const trackedBadge = badgeWord.split('').join('\u2009');
-        ctx.textBaseline = 'alphabetic';
-        if (ctx.measureText(trackedBadge).width < W - 280) {
-          ctx.fillText(trackedBadge, W / 2, 608);
-        } else {
-          ctx.fillText(badgeWord, W / 2, 608);
-        }
+        const badgeWord = fmtCase(postState.gpBadgeText || 'ULTIMATE');
+        const bFontSize = Math.round(36 * gpScale * badgeSc);
+        ctx.font = `${subW} ${bFontSize}px ${gpFont}`;
+        const badgeDisplay = !isRtlTxt(badgeWord) && !('letterSpacing' in ctx)
+          ? badgeWord.split('').join('\u2009')
+          : badgeWord;
+        drawStyledTxt(badgeDisplay, W / 2, mapY(608), postState.gpBadgeColor || 'rgba(255,255,255,0.92)', bFontSize, postState.gpBadgeColor || accent, 4);
 
         // Flanking Hairline Lines + Duration ("── 1 MONTH ──")
-        const durLbl = (postState.gpDurationLabel || '1 MONTH').toUpperCase();
-        ctx.direction = /[\u0600-\u06FF]/.test(durLbl) ? 'rtl' : 'ltr';
-        ctx.font = `700 ${Math.round(30 * gpScale)}px ${gpFont}`;
+        const durLbl = fmtCase(postState.gpDurationLabel || '1 MONTH');
+        const durSize = Math.round(30 * gpScale * durSc);
+        ctx.font = `${lightW} ${durSize}px ${gpFont}`;
+        if ('letterSpacing' in ctx && !isRtlTxt(durLbl)) ctx.letterSpacing = `${Math.max(-2, trackPx)}px`;
         const dwText = ctx.measureText(durLbl).width;
-        const dy = 700;
-        ctx.fillStyle = 'rgba(203,213,225,0.92)';
-        ctx.fillText(durLbl, W / 2, dy);
-        ctx.direction = 'ltr';
-        ctx.strokeStyle = 'rgba(148,163,184,0.34)';
+        if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+        const dy = mapY(700);
+        drawStyledTxt(durLbl, W / 2, dy, postState.gpDescColor || 'rgba(203,213,225,0.92)', durSize, postState.gpDescColor || accent, 0);
+        ctx.strokeStyle = hexToRgba(lineColor, Math.min(1, lineAlpha * 1.15));
         ctx.lineWidth = 2;
         const lineGap = dwText / 2 + 28;
-        if (W / 2 - lineGap > 240) {
+        if (lineAlpha > 0 && W / 2 - lineGap > 240) {
           ctx.beginPath();
           ctx.moveTo(252, dy - 10);
           ctx.lineTo(W / 2 - lineGap, dy - 10);
@@ -5829,61 +6341,70 @@
           ctx.stroke();
         }
 
-        // Clean Big Price (default: pure white, NO box)
+        // Clean Big Price (supports Solid & Gradient fills!)
         const pTxt = String(postState.priceText || '').trim();
-        const priceY = 746;
+        const priceY = mapY(746);
         if (postState.gpShowPrice !== false && pTxt) {
           const fullPrice = `${pTxt} ${postState.currency || 'د.ع'}`;
           const pSize = Math.max(44, Math.min(108, Number(postState.gpPriceSize ?? 84)));
           const pStyle = postState.gpPriceStyle || 'plain';
-          ctx.font = `900 ${pSize}px ${gpFont}`;
+          ctx.font = `${mainW} ${pSize}px ${gpFont}`;
+          const textW = ctx.measureText(fullPrice).width;
+          const makePriceFill = (bx, by, bw, bh) => {
+            if (!postState.gpPriceGrad) return accent;
+            const ang = postState.gpPriceGradAngle || 'h';
+            const g = ang === 'v'
+              ? ctx.createLinearGradient(W / 2, by, W / 2, by + bh)
+              : ang === 'd'
+                ? ctx.createLinearGradient(bx, by, bx + bw, by + bh)
+                : ctx.createLinearGradient(bx, by + bh / 2, bx + bw, by + bh / 2);
+            g.addColorStop(0, accent);
+            g.addColorStop(1, postState.gpPriceGradEnd || '#94a3b8');
+            return g;
+          };
+
           if (pStyle === 'plain') {
-            ctx.fillStyle = accent;
-            ctx.shadowColor = gpUseShadow ? 'rgba(0,0,0,0.85)' : 'transparent';
-            ctx.shadowBlur = gpUseShadow ? 18 : 0;
+            const fillObj = makePriceFill(W / 2 - textW / 2, priceY, textW, pSize);
             ctx.textBaseline = 'middle';
-            ctx.fillText(fullPrice, W / 2, priceY + pSize * 0.68);
+            drawStyledTxt(fullPrice, W / 2, priceY + pSize * 0.68, fillObj, pSize, accent, 0);
             ctx.textBaseline = 'alphabetic';
-            ctx.shadowBlur = 0;
           } else if (pStyle === 'outline') {
-            const pw = Math.min(W - 240, Math.max(320, ctx.measureText(fullPrice).width + 76));
+            const pw = Math.min(W - 240, Math.max(320, textW + 76));
             const ph = Math.round(pSize * 1.42);
+            const fillObj = makePriceFill(W / 2 - pw / 2, priceY, pw, ph);
             drawRoundRect(ctx, W / 2 - pw / 2, priceY, pw, ph, 18);
             ctx.fillStyle = 'rgba(0,0,0,0.28)';
             ctx.fill();
-            ctx.strokeStyle = accent;
+            ctx.strokeStyle = fillObj;
             ctx.lineWidth = 3.5;
             ctx.stroke();
-            ctx.fillStyle = '#ffffff';
             ctx.textBaseline = 'middle';
-            ctx.fillText(fullPrice, W / 2, priceY + ph / 2 + 2);
+            drawStyledTxt(fullPrice, W / 2, priceY + ph / 2 + 2, postState.gpTitleColor || '#ffffff', pSize, accent, 0);
             ctx.textBaseline = 'alphabetic';
           } else {
-            const pw = Math.min(W - 240, Math.max(320, ctx.measureText(fullPrice).width + 76));
+            const pw = Math.min(W - 240, Math.max(320, textW + 76));
             const ph = Math.round(pSize * 1.42);
+            const fillObj = makePriceFill(W / 2 - pw / 2, priceY, pw, ph);
             drawRoundRect(ctx, W / 2 - pw / 2, priceY, pw, ph, 20);
-            ctx.fillStyle = accent;
+            ctx.fillStyle = fillObj;
             ctx.fill();
-            ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
             ctx.textBaseline = 'middle';
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
             ctx.fillText(fullPrice, W / 2, priceY + ph / 2 + 2);
             ctx.textBaseline = 'alphabetic';
           }
         }
 
-        // Bottom Description (replaces Muhamad Ahmad watermark completely)
+        // Bottom Description (NO Muhamad Ahmad watermark)
         const descRaw = String(postState.gpDescription || '').trim();
         if (descRaw) {
-          const isRtlDesc = /[\u0600-\u06FF]/.test(descRaw);
+          const isRtlDesc = isRtlTxt(descRaw);
           ctx.direction = isRtlDesc ? 'rtl' : 'ltr';
-          ctx.fillStyle = 'rgba(203, 213, 225, 0.9)';
-          const dSize = Math.round(28 * Math.min(1.15, Math.max(0.8, gpScale)));
-          ctx.font = `700 ${dSize}px ${gpFont}`;
-          ctx.shadowColor = gpUseShadow ? 'rgba(0,0,0,0.8)' : 'transparent';
-          ctx.shadowBlur = gpUseShadow ? 10 : 0;
+          const dSize = Math.round(28 * Math.min(1.18, Math.max(0.75, gpScale)) * descSc);
+          ctx.font = `${lightW} ${dSize}px ${gpFont}`;
 
-          // Wrap neatly into up to 2 centered lines at the bottom
-          const maxLineW = 580;
+          const maxLineW = 660;
           const explicitLines = descRaw.split('\n').map(l => l.trim()).filter(Boolean);
           const wrapped = [];
           explicitLines.forEach(line => {
@@ -5903,10 +6424,8 @@
           const linesToDraw = wrapped.slice(0, 2);
           const baseBottomY = linesToDraw.length === 2 ? 934 : 960;
           linesToDraw.forEach((ln, idx) => {
-            ctx.fillText(ln, W / 2, baseBottomY + idx * (dSize + 12));
+            drawStyledTxt(ln, W / 2, baseBottomY + idx * (dSize + 12), postState.gpDescColor || 'rgba(203, 213, 225, 0.9)', dSize, postState.gpDescColor || accent, 0);
           });
-          ctx.shadowBlur = 0;
-          ctx.direction = 'ltr';
         }
         return;
       }
