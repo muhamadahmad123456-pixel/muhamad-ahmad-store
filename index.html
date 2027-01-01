@@ -4939,6 +4939,10 @@
       postState.priceText = Math.round(pr.home).toLocaleString('en-US');
       postState.gpCardImage = getGpCardImage(plan);
       postState.gpBgChoice = postState.gpCardImage || './assets/gp-ultimate.jpg';
+      postState.gpBgDarkness = 72;
+      postState.gpDescription = plan.tagline || '';
+      postState.gpShowPrice = true;
+      postState.gpPriceSize = 68;
       postState.showDiscount = false;
       postState.showEndDate = false;
       setAdminTab('postmaker');
@@ -5181,6 +5185,21 @@
                     </div>
                   </div>
 
+                  <!-- Background Darkness / Brightness Slider -->
+                  <label class="block space-y-1 text-xs">
+                    <div class="flex items-center justify-between font-bold text-[var(--muted-foreground)]">
+                      <span>${en ? 'BG BRIGHTNESS / DARKNESS' : 'ڕووناکی / تاریکی باکگراوند'}</span>
+                      <span id="pmGpDarkReadout" class="tabular-nums">${postState.gpBgDarkness ?? 72}%</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px]">☀️</span>
+                      <input type="range" min="0" max="95" value="${postState.gpBgDarkness ?? 72}"
+                        oninput="postState.gpBgDarkness=Number(this.value); document.getElementById('pmGpDarkReadout').textContent=this.value+'%'; drawPostCanvas();"
+                        class="flex-1 accent-[#107C10]" />
+                      <span class="text-[10px]">🌙</span>
+                    </div>
+                  </label>
+
                   <!-- Custom Logo Name & Badge -->
                   <div class="grid grid-cols-3 gap-2">
                     <label class="block space-y-1 text-xs">
@@ -5213,6 +5232,14 @@
                     <input value="${esc(postState.gpDurationLabel || '1 MONTH')}" dir="ltr" oninput="postState.gpDurationLabel=this.value; drawPostCanvas();"
                       class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold" />
                   </div>
+
+                  <!-- Editable Description / Note -->
+                  <label class="block space-y-1 text-xs">
+                    <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'DESCRIPTION (OPTIONAL)' : 'وەسف / تێبینی (ئارەزوومەندانە)'}</span>
+                    <input value="${esc(postState.gpDescription || '')}" placeholder="${en ? 'e.g. 400+ games + Online + EA Play' : 'بۆ نموونە: ٤٠٠+ یاری + ئۆنلاین + EA Play'}"
+                      oninput="postState.gpDescription=this.value; drawPostCanvas();"
+                      class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold" />
+                  </label>
                 </div>
               `}
 
@@ -5241,14 +5268,23 @@
                   </label>
                 </div>
               ` : postState.mode === 'gp' ? `
-                <div class="space-y-1.5">
-                  <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'PRICE (OPTIONAL)' : 'نرخ (ئارەزوومەندانە)'}</span>
-                  <div class="flex rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--background)]">
+                <div class="space-y-2 p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+                      <input type="checkbox" ${postState.gpShowPrice !== false ? 'checked' : ''} onchange="postState.gpShowPrice=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
+                      <span>${en ? 'Show Price' : 'نیشاندانی نرخ'}</span>
+                    </label>
+                    <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Size:' : 'قەبارە:'} <strong id="pmGpPriceSizeReadout" class="tabular-nums">${postState.gpPriceSize ?? 68}px</strong></span>
+                  </div>
+                  <div class="flex rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)]">
                     <input value="${esc(postState.priceText)}" dir="ltr" placeholder="25,000" oninput="postState.priceText=this.value; drawPostCanvas();"
                       class="flex-1 h-11 px-3 bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
                     <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; this.textContent=postState.currency; drawPostCanvas();"
                       class="px-4 h-11 bg-[#16a34a] text-white font-extrabold text-sm cursor-pointer">${esc(postState.currency)}</button>
                   </div>
+                  <input type="range" min="44" max="96" value="${postState.gpPriceSize ?? 68}"
+                    oninput="postState.gpPriceSize=Number(this.value); document.getElementById('pmGpPriceSizeReadout').textContent=this.value+'px'; drawPostCanvas();"
+                    class="w-full accent-[#107C10]" />
                 </div>
               ` : `
                 <div class="space-y-1.5">
@@ -5423,41 +5459,62 @@
           ctx.drawImage(gpBgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
         }
 
-        // Sleek dark moody radial vignette so centered logo pops cleanly
-        const ov = ctx.createRadialGradient(W / 2, H * 0.46, 80, W / 2, H * 0.46, 620);
-        ov.addColorStop(0, 'rgba(6, 12, 10, 0.72)');
-        ov.addColorStop(0.55, 'rgba(4, 8, 7, 0.84)');
-        ov.addColorStop(1, 'rgba(2, 5, 4, 0.94)');
+        // Dynamic dark/light overlay controlled by user's Brightness/Darkness slider (0..95)
+        const darkPct = Math.max(0, Math.min(95, Number(postState.gpBgDarkness ?? 72))) / 100;
+        const a0 = (darkPct * 0.88).toFixed(3);
+        const a1 = (Math.min(0.98, darkPct * 1.04)).toFixed(3);
+        const a2 = (Math.min(0.99, darkPct * 1.18)).toFixed(3);
+        const ov = ctx.createRadialGradient(W / 2, H * 0.45, 70, W / 2, H * 0.45, 650);
+        ov.addColorStop(0, `rgba(6, 12, 10, ${a0})`);
+        ov.addColorStop(0.55, `rgba(4, 8, 7, ${a1})`);
+        ov.addColorStop(1, `rgba(2, 5, 4, ${a2})`);
         ctx.fillStyle = ov;
         ctx.fillRect(0, 0, W, H);
 
         // Subtle green ambient glow behind logo
-        const rg = ctx.createRadialGradient(W / 2, 340, 20, W / 2, 340, 320);
-        rg.addColorStop(0, accent + '30');
+        const rg = ctx.createRadialGradient(W / 2, 290, 20, W / 2, 290, 320);
+        rg.addColorStop(0, accent + '2e');
         rg.addColorStop(1, accent + '00');
         ctx.fillStyle = rg;
         ctx.fillRect(0, 0, W, H);
 
-        // Crisp White Xbox Sphere Logo (centered)
-        const sx = W / 2, sy = 310, sr = 76;
+        // Crisp Clipped Official-Style Xbox Sphere Logo (zero stroke overflow)
+        const sx = W / 2, sy = 270, sr = 80;
         ctx.save();
-        ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+        // Upper dark X-arc wedge
+        ctx.fillStyle = 'rgba(6, 12, 10, 0.96)';
+        ctx.beginPath();
+        ctx.moveTo(sx - 58, sy - 66);
+        ctx.quadraticCurveTo(sx, sy - 20, sx + 58, sy - 66);
+        ctx.lineTo(sx + 68, sy - 54);
+        ctx.quadraticCurveTo(sx, sy - 2, sx - 68, sy - 54);
+        ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = '#060c0a';
-        ctx.lineWidth = 14;
-        ctx.lineCap = 'round';
+        // Left curved diagonal cutout
         ctx.beginPath();
-        ctx.moveTo(sx - 50, sy - 46);
-        ctx.quadraticCurveTo(sx - 8, sy - 10, sx - 2, sy + 20);
-        ctx.quadraticCurveTo(sx + 6, sy + 42, sx + 54, sy + 50);
-        ctx.stroke();
+        ctx.moveTo(sx - 66, sy - 52);
+        ctx.quadraticCurveTo(sx - 12, sy - 6, sx - 4, sy + 20);
+        ctx.quadraticCurveTo(sx + 4, sy + 44, sx + 60, sy + 56);
+        ctx.lineTo(sx + 48, sy + 72);
+        ctx.quadraticCurveTo(sx - 10, sy + 56, sx - 24, sy + 20);
+        ctx.quadraticCurveTo(sx - 34, sy - 6, sx - 76, sy - 38);
+        ctx.closePath();
+        ctx.fill();
+        // Right curved diagonal cutout
         ctx.beginPath();
-        ctx.moveTo(sx + 50, sy - 46);
-        ctx.quadraticCurveTo(sx + 8, sy - 10, sx + 2, sy + 20);
-        ctx.quadraticCurveTo(sx - 6, sy + 42, sx - 54, sy + 50);
-        ctx.stroke();
+        ctx.moveTo(sx + 66, sy - 52);
+        ctx.quadraticCurveTo(sx + 12, sy - 6, sx + 4, sy + 20);
+        ctx.quadraticCurveTo(sx - 4, sy + 44, sx - 60, sy + 56);
+        ctx.lineTo(sx - 48, sy + 72);
+        ctx.quadraticCurveTo(sx + 10, sy + 56, sx + 24, sy + 20);
+        ctx.quadraticCurveTo(sx + 34, sy - 6, sx + 76, sy - 38);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
 
         // Main Logo Word ("XBOX" — editable)
@@ -5470,7 +5527,9 @@
           mSize -= 4;
           ctx.font = `900 ${mSize}px "Cairo", "Tajawal", system-ui, sans-serif`;
         }
-        ctx.fillText(mainWord, W / 2, 505);
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 16;
+        ctx.fillText(mainWord, W / 2, 468);
 
         // Subtitle ("GAME PASS" — editable)
         const subWord = (postState.gpSubLogoText || 'GAME PASS').toUpperCase();
@@ -5481,18 +5540,19 @@
           ctx.font = `800 ${sSize}px "Cairo", "Tajawal", system-ui, sans-serif`;
         }
         ctx.fillStyle = '#f8fafc';
-        ctx.fillText(subWord, W / 2, 578);
+        ctx.fillText(subWord, W / 2, 540);
+        ctx.shadowBlur = 0;
 
         // Boxed Plan Badge ("ULTIMATE" / "PREMIUM" / "ESSENTIAL" / "PC" / "NOTICE")
         const badgeWord = (postState.gpBadgeText || 'ULTIMATE').toUpperCase();
         ctx.font = '800 34px "Cairo", "Tajawal", system-ui, sans-serif';
         const bw = Math.max(250, ctx.measureText(badgeWord).width + 68);
         const bh = 62;
-        const bx = W / 2 - bw / 2, by = 608;
-        ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+        const bx = W / 2 - bw / 2, by = 568;
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
         ctx.lineWidth = 3;
         drawRoundRect(ctx, bx, by, bw, bh, 6);
-        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = '#ffffff';
@@ -5503,11 +5563,11 @@
         ctx.direction = /[\u0600-\u06FF]/.test(durLbl) ? 'rtl' : 'ltr';
         ctx.font = '700 30px "Cairo", "Tajawal", system-ui, sans-serif';
         const dwText = ctx.measureText(durLbl).width;
-        const dy = 742;
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        const dy = 696;
+        ctx.fillStyle = 'rgba(255,255,255,0.94)';
         ctx.fillText(durLbl, W / 2, dy);
         ctx.direction = 'ltr';
-        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.32)';
         ctx.lineWidth = 2;
         const lineGap = dwText / 2 + 28;
         if (W / 2 - lineGap > 100) {
@@ -5519,25 +5579,47 @@
           ctx.stroke();
         }
 
-        // Optional clean Price pill (only if user typed a price)
+        // Editable Description / Note (auto RTL/LTR)
+        const descTxt = String(postState.gpDescription || '').trim();
+        let nextY = 768;
+        if (descTxt) {
+          ctx.direction = /[\u0600-\u06FF]/.test(descTxt) ? 'rtl' : 'ltr';
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.94)';
+          ctx.font = '700 30px "Cairo", "Tajawal", system-ui, sans-serif';
+          ctx.shadowColor = 'rgba(0,0,0,0.7)';
+          ctx.shadowBlur = 10;
+          ctx.fillText(descTxt.slice(0, 62), W / 2, 754);
+          ctx.shadowBlur = 0;
+          ctx.direction = 'ltr';
+          nextY = 804;
+        }
+
+        // Larger, Scalable Editable Price Pill
         const pTxt = String(postState.priceText || '').trim();
-        if (pTxt) {
+        if (postState.gpShowPrice !== false && pTxt) {
           const fullPrice = `${pTxt} ${postState.currency || 'د.ع'}`;
-          ctx.font = '900 54px "Cairo", "Tajawal", system-ui, sans-serif';
-          const pw = Math.max(300, ctx.measureText(fullPrice).width + 72);
-          const py = 804;
-          drawRoundRect(ctx, W / 2 - pw / 2, py, pw, 86, 22);
+          const pSize = Math.max(44, Math.min(96, Number(postState.gpPriceSize ?? 68)));
+          ctx.font = `900 ${pSize}px "Cairo", "Tajawal", system-ui, sans-serif`;
+          const pw = Math.min(W - 120, Math.max(340, ctx.measureText(fullPrice).width + 88));
+          const ph = Math.round(pSize * 1.48);
+          const py = nextY;
+          drawRoundRect(ctx, W / 2 - pw / 2, py, pw, ph, 26);
           ctx.fillStyle = accent;
+          ctx.shadowColor = accent + '66';
+          ctx.shadowBlur = 22;
           ctx.fill();
+          ctx.shadowBlur = 0;
           ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
-          ctx.fillText(fullPrice, W / 2, py + 60);
+          ctx.textBaseline = 'middle';
+          ctx.fillText(fullPrice, W / 2, py + ph / 2 + 2);
+          ctx.textBaseline = 'alphabetic';
         }
 
         // Optional subtle watermark at bottom
         if (postState.showWatermark) {
-          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.fillStyle = 'rgba(255,255,255,0.78)';
           ctx.font = '700 26px "Cairo", "Tajawal", system-ui, sans-serif';
-          ctx.fillText(state.settings.storeName || 'Muhamad Ahmad', W / 2, 1008);
+          ctx.fillText(state.settings.storeName || 'Muhamad Ahmad', W / 2, 1018);
         }
         return;
       }
