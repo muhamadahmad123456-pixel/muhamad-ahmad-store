@@ -170,7 +170,7 @@
   </div>
 
   <!-- MAIN CONTAINER -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-5 space-y-5 sm:space-y-6 overflow-x-hidden">
+  <main class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-5 space-y-5 sm:space-y-6 overflow-x-clip">
 
     <!-- ==================== VIEW: STORE ==================== -->
     <section id="view-store" class="space-y-6 animate-in">
@@ -4857,8 +4857,117 @@
       gpLineColor: '#ffffff',
       gpLineOpacity: 24,
       gpLogoTint: '#ffffff',
-      gpActiveTheme: 'obsidian'
+      gpActiveTheme: 'obsidian',
+      pmActiveTab: 'style',
+      pmPreviewLarge: false
     };
+
+    const GP_SAVED_BGS_KEY = 'muhamad_ahmad_gp_bgs_v1';
+
+    function loadSavedGpBgs() {
+      try {
+        const raw = localStorage.getItem(GP_SAVED_BGS_KEY);
+        if (!raw) return { activeId: '', items: [] };
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.items)) return { activeId: '', items: [] };
+        return { activeId: String(parsed.activeId || ''), items: parsed.items.filter(x => x && x.id && x.dataUrl) };
+      } catch {
+        return { activeId: '', items: [] };
+      }
+    }
+
+    function saveSavedGpBgs(store) {
+      try {
+        localStorage.setItem(GP_SAVED_BGS_KEY, JSON.stringify(store));
+        return true;
+      } catch {
+        showToast(isEn() ? 'Storage full — delete an old saved background first.' : 'شوێنی هەڵگرتن پڕە — سەرەتا وێنەیەکی کۆن بسڕەوە.');
+        return false;
+      }
+    }
+
+    function getActiveSavedGpBg() {
+      const store = loadSavedGpBgs();
+      if (!store.activeId) return null;
+      return store.items.find(x => x.id === store.activeId) || null;
+    }
+
+    function selectSavedGpBg(id) {
+      const store = loadSavedGpBgs();
+      const item = store.items.find(x => x.id === id);
+      if (!item) return;
+      store.activeId = id;
+      saveSavedGpBgs(store);
+      postState.gpCardImage = item.dataUrl;
+      postState.gpBgChoice = item.dataUrl;
+      renderPostMakerTab();
+    }
+
+    function clearActiveGpBgChoice(url) {
+      const store = loadSavedGpBgs();
+      if (store.activeId) {
+        store.activeId = '';
+        saveSavedGpBgs(store);
+      }
+      postState.gpCardImage = url;
+      postState.gpBgChoice = url;
+      renderPostMakerTab();
+    }
+
+    function deleteSavedGpBg(id) {
+      const ok = confirm(isEn() ? 'Delete this saved background image?' : 'ئەم وێنە هەڵگیراوە بسڕیتەوە؟');
+      if (!ok) return;
+      const store = loadSavedGpBgs();
+      const wasActive = store.activeId === id;
+      store.items = store.items.filter(x => x.id !== id);
+      if (wasActive) store.activeId = '';
+      saveSavedGpBgs(store);
+      if (wasActive) {
+        const nextItem = store.items[0];
+        if (nextItem) {
+          store.activeId = nextItem.id;
+          saveSavedGpBgs(store);
+          postState.gpCardImage = nextItem.dataUrl;
+          postState.gpBgChoice = nextItem.dataUrl;
+        } else {
+          postState.gpCardImage = '';
+          postState.gpBgChoice = '';
+        }
+      }
+      renderPostMakerTab();
+      showToast(isEn() ? 'Saved background deleted.' : 'وێنەی باکگراوند سڕایەوە.');
+    }
+
+    function compressImageFileToDataUrl(file, maxDim = 1440, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(reader.result);
+          img.onload = () => {
+            try {
+              const iw = img.naturalWidth || img.width;
+              const ih = img.naturalHeight || img.height;
+              const scale = Math.min(1, maxDim / Math.max(iw, ih));
+              const w = Math.max(1, Math.round(iw * scale));
+              const h = Math.max(1, Math.round(ih * scale));
+              const off = document.createElement('canvas');
+              off.width = w; off.height = h;
+              const ctx = off.getContext('2d');
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(off.toDataURL('image/jpeg', quality));
+            } catch {
+              resolve(reader.result);
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
     const PM_COLOR_SWATCHES = [
       { hex: '#ffffff', label: 'Pure White' },
@@ -5101,7 +5210,8 @@
       postState.gpLogoStyle = plan.logoStyle || 'neon';
       postState.gpDurationLabel = (dur.labelEn || getGpDurLabel(dur)).toUpperCase();
       postState.priceText = Math.round(pr.home).toLocaleString('en-US');
-      postState.gpCardImage = getGpCardImage(plan);
+      const savedBg = getActiveSavedGpBg();
+      postState.gpCardImage = savedBg ? savedBg.dataUrl : getGpCardImage(plan);
       postState.gpBgChoice = postState.gpCardImage || './assets/gp-ultimate.jpg';
       postState.gpBgDarkness = 68;
       postState.gpDescription = plan.tagline || '';
@@ -5278,23 +5388,41 @@
     function selectGpPostPreset(label, bgUrl) {
       postState.gpBadgeText = String(label || 'ULTIMATE').toUpperCase();
       postState.title = 'Xbox Game Pass ' + label;
-      if (bgUrl) {
+      const savedBg = getActiveSavedGpBg();
+      if (!savedBg && bgUrl) {
         postState.gpCardImage = bgUrl;
         postState.gpBgChoice = bgUrl;
       }
       renderPostMakerTab();
     }
 
-    function handleGpBgUpload(input) {
+    async function handleGpBgUpload(input) {
       const file = input.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        postState.gpCardImage = reader.result;
-        postState.gpBgChoice = reader.result;
+      input.value = '';
+      const store = loadSavedGpBgs();
+      if (store.items.length >= 6) {
+        showToast(isEn() ? 'Max 6 saved backgrounds — delete one (✕) first.' : 'زۆرترین ٦ وێنە هەڵدەگیرێت — سەرەتا دانەیەک بسڕەوە (✕).');
+        return;
+      }
+      try {
+        const dataUrl = await compressImageFileToDataUrl(file, 1440, 0.82);
+        const item = {
+          id: 'bg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          dataUrl,
+          name: (file.name || 'Custom BG').slice(0, 28),
+          savedAt: Date.now()
+        };
+        store.items.unshift(item);
+        store.activeId = item.id;
+        if (!saveSavedGpBgs(store)) return;
+        postState.gpCardImage = dataUrl;
+        postState.gpBgChoice = dataUrl;
         renderPostMakerTab();
-      };
-      reader.readAsDataURL(file);
+        showToast(isEn() ? 'Background saved! It stays until you delete it.' : 'وێنەی باکگراوند پاشەکەوتکرا! هەر دەمێنێت تا خۆت بیسڕیتەوە.');
+      } catch {
+        showToast(isEn() ? 'Could not read that image.' : 'نەتوانرا ئەم وێنەیە بخوێندرێتەوە.');
+      }
     }
 
     function openHsInPostMaker(hsId) {
@@ -5403,630 +5531,689 @@
         postState.covers = [{ url: state.products[0].image, label: 'Cover 1' }];
       }
 
-      wrap.innerHTML = `
-        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-            <div class="flex items-start gap-2.5">
-              <button type="button" onclick="goBackFromPostMaker()" class="h-9 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-extrabold cursor-pointer shrink-0">
-                ${en ? '← Back' : '→ گەڕانەوە'}
-              </button>
-              <div>
-              <h2 class="text-lg font-extrabold">${en ? 'Post Image Studio (2K HD 2160×2160)' : 'دروستکەری وێنەی پۆست (کوالێتی HD 2160×2160)'}</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Create Facebook, Instagram & WhatsApp posts with Xbox logos, custom prices, colors, and Game Pass art.' : 'وێنەی ئامادە بۆ فەیسبووک و ئینستاگرام و واتسئەپ دروست بکە — لۆگۆ، نرخ، ڕەنگ، ٤–٥ وێنە و دیزاینی گەیم پاس!'}</p>
-              </div>
+      const isGp = postState.mode === 'gp';
+      const validTabs = isGp ? ['style', 'text', 'font', 'color'] : ['style', 'text', 'color'];
+      let activeTab = postState.pmActiveTab || 'style';
+      if (!validTabs.includes(activeTab)) {
+        activeTab = 'style';
+        postState.pmActiveTab = 'style';
+      }
+      const savedStore = loadSavedGpBgs();
+      const previewLg = Boolean(postState.pmPreviewLarge);
+
+      const styleTabHtml = isGp ? `
+        <div class="space-y-3.5">
+          <!-- Design Style Picker -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'POSTER STYLE (2K HD)' : 'شێوازی پۆستەر (HD)'}</span>
+              ${(postState.gpTemplate || 'editorial') === 'editorial' ? `
+                <label class="inline-flex items-center gap-1 font-bold text-[11px] cursor-pointer">
+                  <input type="checkbox" ${postState.gpShowCorners !== false ? 'checked' : ''} onchange="postState.gpShowCorners=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-3.5 h-3.5" />
+                  <span>${en ? 'Corner Ticks' : 'گۆشەکان'}</span>
+                </label>
+              ` : ''}
             </div>
-            <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1">
-              <button type="button" onclick="switchPostMakerMode('game');" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='game' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game' : 'یاری'}</button>
-              <button type="button" onclick="switchPostMakerMode('gp');" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='gp' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game Pass' : 'گەیم پاس'}</button>
-              <button type="button" onclick="switchPostMakerMode('hs');" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${postState.mode==='hs' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Home & Switch' : 'هۆم و سویچ'}</button>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="postState.gpTemplate='editorial'; renderPostMakerTab();"
+                class="py-2 px-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${(postState.gpTemplate || 'editorial') === 'editorial' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">
+                ✦ ${en ? 'Minimal Spotlight HD' : 'مینیماڵ HD (نوێ)'}
+              </button>
+              <button type="button" onclick="postState.gpTemplate='strips'; renderPostMakerTab();"
+                class="py-2 px-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${postState.gpTemplate === 'strips' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">
+                ▦ ${en ? 'Side Art Strips' : 'شریتی یاری'}
+              </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Controls -->
-            <div class="lg:col-span-6 space-y-4">
-              <!-- Platform Badge -->
-              <div class="space-y-1.5">
-                <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'Platform Badge' : 'لۆگۆی سەر وێنە'}</div>
-                <div class="grid grid-cols-4 gap-2">
-                  ${[['xbox','Xbox'],['pc','PC'],['custom', en ? 'Custom' : 'لۆگۆی خۆم'],['none', en ? 'None' : 'بێ لۆگۆ']].map(([k,lbl]) => `
-                    <button type="button" onclick="postState.platformBadge='${k}'; renderPostMakerTab();"
-                      class="py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer ${postState.platformBadge===k ? 'xbox-btn border-[#107C10]' : 'border-[var(--border)] bg-[var(--background)]'}">${lbl}</button>
+          <!-- Plan Preset Buttons -->
+          <div class="space-y-1.5">
+            <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'QUICK PLAN PRESET' : 'هەڵبژاردنی پاکێج'}</span>
+            <div class="grid grid-cols-5 gap-1.5">
+              ${[
+                ['Essential', './assets/gp-essential.jpg'],
+                ['Premium', './assets/gp-premium.jpg'],
+                ['Ultimate', './assets/gp-ultimate.jpg'],
+                ['PC', './assets/gp-ultimate.jpg'],
+                ['Notice', '']
+              ].map(([lbl, bg]) => {
+                const active = (postState.gpBadgeText || 'ULTIMATE').toUpperCase() === lbl.toUpperCase();
+                return `<button type="button" onclick="selectGpPostPreset('${lbl}', '${bg}')"
+                  class="py-2 px-1 rounded-xl border text-[11px] font-bold cursor-pointer transition ${active ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">${lbl}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Background Art Picker + Saved Uploaded Backgrounds -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'BACKGROUND' : 'باکگراوند'}</span>
+                ${savedStore.items.length ? `<div class="text-[10px] font-bold text-[#16a34a]">${en ? `${savedStore.items.length}/6 uploaded saved` : `${savedStore.items.length}/6 وێنەت پاشەکەوتکراوە (تا خۆت بیسڕیتەوە)`}</div>` : ''}
+              </div>
+              <label class="px-3 py-1.5 rounded-xl border border-[#107C10]/50 xbox-soft-bg text-[#16a34a] hover:border-[#107C10] text-xs font-extrabold cursor-pointer shrink-0">
+                ↑ ${en ? 'Upload BG' : 'وێنەی خۆت'}
+                <input type="file" accept="image/*" class="hidden" onchange="handleGpBgUpload(this)" />
+              </label>
+            </div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 pt-1">
+              ${savedStore.items.map((bg) => {
+                const act = savedStore.activeId === bg.id && postState.gpCardImage === bg.dataUrl;
+                return `
+                  <div class="relative w-16 h-16 shrink-0">
+                    <button type="button" title="${esc(bg.name || 'Saved BG')}" onclick="selectSavedGpBg('${bg.id}')"
+                      class="w-full h-full rounded-xl overflow-hidden border-2 ${act ? 'border-[#16a34a] ring-2 ring-[#16a34a]/40' : 'border-[var(--border)]'} cursor-pointer block">
+                      <img src="${bg.dataUrl}" class="w-full h-full object-cover" />
+                      <span class="absolute bottom-0 inset-x-0 bg-[#16a34a]/90 text-[8px] font-extrabold text-white text-center">${en ? 'Saved' : 'هەڵگیراو'}</span>
+                    </button>
+                    <button type="button" title="${en ? 'Delete saved BG' : 'سڕینەوەی وێنە'}"
+                      onclick="event.stopPropagation(); deleteSavedGpBg('${bg.id}')"
+                      class="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-red-600 hover:bg-red-700 text-white text-[10px] font-black leading-none flex items-center justify-center shadow cursor-pointer border border-white">✕</button>
+                  </div>
+                `;
+              }).join('')}
+              <button type="button" onclick="clearActiveGpBgChoice('')"
+                class="w-16 h-16 shrink-0 rounded-xl border-2 ${!postState.gpCardImage && !savedStore.activeId ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[#0a0f12] text-[10px] font-bold text-slate-300 cursor-pointer">
+                ${en ? 'Dark' : 'تاریک'}
+              </button>
+              ${[
+                ['Ultimate', './assets/gp-ultimate.jpg'],
+                ['Premium', './assets/gp-premium.jpg'],
+                ['Essential', './assets/gp-essential.jpg']
+              ].map(([lbl, url]) => {
+                const act = !savedStore.activeId && postState.gpCardImage === url;
+                return `
+                  <button type="button" title="${lbl}" onclick="clearActiveGpBgChoice('${url}')"
+                    class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border-2 ${act ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} cursor-pointer">
+                    <img src="${url}" class="w-full h-full object-cover" />
+                    <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] font-bold text-white text-center">${lbl.slice(0,3)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Background Darkness / Brightness Slider -->
+          <label class="block space-y-1 text-xs p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="flex items-center justify-between font-bold text-[var(--muted-foreground)]">
+              <span>${en ? 'BG BRIGHTNESS / DARKNESS' : 'ڕووناکی / تاریکی باکگراوند'}</span>
+              <span id="pmGpDarkReadout" class="tabular-nums text-[#16a34a]">${postState.gpBgDarkness ?? 68}%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs">☀️</span>
+              <input type="range" min="0" max="95" value="${postState.gpBgDarkness ?? 68}"
+                oninput="postState.gpBgDarkness=Number(this.value); document.getElementById('pmGpDarkReadout').textContent=this.value+'%'; drawPostCanvas();"
+                class="flex-1 accent-[#107C10]" />
+              <span class="text-xs">🌙</span>
+            </div>
+          </label>
+        </div>
+      ` : `
+        <div class="space-y-3.5">
+          <!-- Platform Badge -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'Platform Badge' : 'لۆگۆی سەر وێنە'}</div>
+            <div class="grid grid-cols-4 gap-2">
+              ${[['xbox','Xbox'],['pc','PC'],['custom', en ? 'Custom' : 'لۆگۆی خۆم'],['none', en ? 'None' : 'بێ لۆگۆ']].map(([k,lbl]) => `
+                <button type="button" onclick="postState.platformBadge='${k}'; renderPostMakerTab();"
+                  class="py-2 px-2 rounded-xl border text-xs font-bold cursor-pointer ${postState.platformBadge===k ? 'xbox-btn border-[#107C10]' : 'border-[var(--border)] bg-[var(--background)]'}">${lbl}</button>
+              `).join('')}
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                ↑ ${en ? 'Upload Logo (PNG)' : 'بارکردنی لۆگۆی خۆت (PNG)'}
+                <input type="file" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(this)" />
+              </label>
+              <span class="text-xs text-[var(--muted-foreground)]">${state.customPostLogo ? (en ? 'Using saved logo ✓' : 'لۆگۆ پاشەکەوتکراوە ✓') : ''}</span>
+            </div>
+          </div>
+
+          <!-- Cover Search & 4-5 Covers Strip -->
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'Cover Art (4–5 options)' : 'هەڵبژاردنی وێنە (٤–٥ دانە)'}</div>
+            <div class="flex gap-1.5">
+              <input id="pmSearchInput" dir="ltr" value="${esc(postState.title)}" placeholder="Search game on Xbox.com..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault();searchPostCovers(null,false);}"
+                class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs" />
+              <button type="button" onclick="searchPostCovers(null, false)" class="h-10 px-4 rounded-xl xbox-btn text-xs font-bold cursor-pointer">🔎</button>
+            </div>
+            <div id="pmCoverStatus" class="text-xs text-[var(--muted-foreground)]"></div>
+            <div id="pmCoverStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+
+          <!-- Image Position Slider -->
+          <label class="block space-y-1 text-xs p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="flex justify-between font-bold text-[var(--muted-foreground)]">
+              <span>${en ? 'IMAGE POSITION' : 'شوێنی وێنە (چەپ ↔ ڕاست)'}</span>
+              <span id="pmPosReadout" class="tabular-nums text-[#16a34a]">${postState.posX}%</span>
+            </div>
+            <input type="range" min="0" max="100" value="${postState.posX}" oninput="postState.posX=Number(this.value); document.getElementById('pmPosReadout').textContent=this.value+'%'; drawPostCanvas();"
+              class="w-full accent-[#107C10]" />
+          </label>
+        </div>
+      `;
+
+      const textTabHtml = isGp ? `
+        <div class="space-y-3">
+          <!-- Custom Logo Name & Badge -->
+          <div class="grid grid-cols-3 gap-2">
+            <label class="block space-y-1 text-xs">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Main Logo' : 'ناوی سەرەکی'}</span>
+              <input value="${esc(postState.gpMainLogoText || 'XBOX')}" dir="ltr" oninput="postState.gpMainLogoText=this.value; drawPostCanvas();"
+                class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-extrabold" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Subtitle' : 'ژێرناو'}</span>
+              <input value="${esc(postState.gpSubLogoText || 'GAME PASS')}" dir="ltr" oninput="postState.gpSubLogoText=this.value; drawPostCanvas();"
+                class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Plan Text' : 'جۆری پاکێج'}</span>
+              <input value="${esc(postState.gpBadgeText || 'ULTIMATE')}" dir="ltr" oninput="postState.gpBadgeText=this.value; drawPostCanvas();"
+                class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-extrabold" />
+            </label>
+          </div>
+
+          <!-- Duration dropdown + editable text -->
+          <div class="space-y-1.5 text-xs">
+            <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'DURATION' : 'ماوە'}</span>
+            <div class="grid grid-cols-2 gap-2">
+              <select onchange="postState.gpDurationLabel=this.value; renderPostMakerTab();"
+                class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold">
+                ${getGpDurations().map(d => {
+                  const lbl = (d.labelEn || getGpDurLabel(d)).toUpperCase();
+                  return `<option value="${esc(lbl)}" ${(postState.gpDurationLabel || '').toUpperCase() === lbl ? 'selected' : ''}>${esc(getGpDurLabel(d))}</option>`;
+                }).join('')}
+              </select>
+              <input value="${esc(postState.gpDurationLabel || '1 MONTH')}" dir="ltr" oninput="postState.gpDurationLabel=this.value; drawPostCanvas();"
+                class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold" />
+            </div>
+          </div>
+
+          <!-- Price Card -->
+          <div class="space-y-2.5 p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+                <input type="checkbox" ${postState.gpShowPrice !== false ? 'checked' : ''} onchange="postState.gpShowPrice=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
+                <span>${en ? 'Show Price' : 'نیشاندانی نرخ'}</span>
+              </label>
+              <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Size:' : 'قەبارە:'} <strong id="pmGpPriceSizeReadout" class="tabular-nums text-[#16a34a]">${postState.gpPriceSize ?? 84}px</strong></span>
+            </div>
+            <div class="flex rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)]">
+              <input value="${esc(postState.priceText)}" dir="ltr" placeholder="25,000" oninput="postState.priceText=this.value; drawPostCanvas();"
+                class="flex-1 h-11 px-3 bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+              <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; this.textContent=postState.currency; drawPostCanvas();"
+                class="px-4 h-11 bg-[#16a34a] text-white font-extrabold text-sm cursor-pointer">${esc(postState.currency)}</button>
+            </div>
+            <input type="range" min="44" max="108" value="${postState.gpPriceSize ?? 84}"
+              oninput="postState.gpPriceSize=Number(this.value); document.getElementById('pmGpPriceSizeReadout').textContent=this.value+'px'; drawPostCanvas();"
+              class="w-full accent-[#107C10]" />
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+              ${[['plain', en ? 'Plain' : 'سادە'], ['outline', en ? 'Outline' : 'چوارچێوە'], ['solid', en ? 'Solid' : 'پڕ']].map(([k, lbl]) => {
+                const act = (postState.gpPriceStyle || 'plain') === k;
+                return `<button type="button" onclick="postState.gpPriceStyle='${k}'; renderPostMakerTab();"
+                  class="py-1.5 rounded-lg border cursor-pointer ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Editable Bottom Description / Note -->
+          <label class="block space-y-1 text-xs">
+            <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'BOTTOM DESCRIPTION' : 'وەسف لە خوارەوە (Description)'}</span>
+            <textarea rows="2" placeholder="${en ? 'e.g. 400+ games + Online + EA Play' : 'بۆ نموونە: ٤٠٠+ یاری + ئۆنلاین + EA Play'}"
+              oninput="postState.gpDescription=this.value; drawPostCanvas();"
+              class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold resize-none">${esc(postState.gpDescription || '')}</textarea>
+          </label>
+        </div>
+      ` : `
+        <div class="space-y-3">
+          <!-- Title -->
+          <label class="block space-y-1 text-xs">
+            <span class="font-bold text-[var(--muted-foreground)]">${en ? 'TITLE TO SHOW' : 'ناوی یاری / پاکێج'}</span>
+            <input value="${esc(postState.title)}" dir="ltr" oninput="postState.title=this.value; drawPostCanvas();"
+              class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-bold" />
+          </label>
+
+          ${postState.mode === 'hs' ? `
+            <div class="grid grid-cols-3 gap-2">
+              <label class="block space-y-1 text-xs">
+                <span class="font-bold text-[#16a34a]">HOME</span>
+                <input value="${esc(postState.homePriceText)}" dir="ltr" oninput="postState.homePriceText=this.value; drawPostCanvas();" class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[#107C10]/50 text-sm font-extrabold tabular-nums" />
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-bold">SWITCH</span>
+                <input value="${esc(postState.switchPriceText)}" dir="ltr" oninput="postState.switchPriceText=this.value; drawPostCanvas();" class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-extrabold tabular-nums" />
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Full' : 'ئاسایی'}</span>
+                <input value="${esc(postState.oldPriceText)}" dir="ltr" oninput="postState.oldPriceText=this.value; drawPostCanvas();" class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" />
+              </label>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Currency:' : 'دراو:'}</span>
+              <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; renderPostMakerTab();"
+                class="px-3 py-1 rounded-lg bg-[#16a34a] text-white font-extrabold cursor-pointer">${esc(postState.currency)}</button>
+            </div>
+          ` : `
+            <div class="space-y-1.5">
+              <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'PRICE TO SHOW' : 'نرخی سەر وێنەکە'}</span>
+              <div class="flex rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--background)]">
+                <input value="${esc(postState.priceText)}" dir="ltr" oninput="postState.priceText=this.value; drawPostCanvas();"
+                  class="flex-1 h-11 px-3 bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
+                <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; this.textContent=postState.currency; drawPostCanvas();"
+                  class="px-4 h-11 bg-[#16a34a] text-white font-extrabold text-sm cursor-pointer">${esc(postState.currency)}</button>
+              </div>
+            </div>
+          `}
+
+          <!-- Toggles -->
+          <div class="space-y-2 text-xs font-bold p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" ${postState.showDiscount ? 'checked' : ''} onchange="postState.showDiscount=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
+              <span>${en ? 'SHOW "DISCOUNT" TAG (%)' : 'نیشاندانی تاگی داشکاندن (%)'}</span>
+              <input type="number" min="1" max="99" value="${esc(postState.discountPctText || '')}" placeholder="%"
+                oninput="postState.discountPctText=this.value.replace(/[^0-9]/g,'').slice(0,2); drawPostCanvas();"
+                class="ms-auto w-16 h-7 px-2 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums text-center" dir="ltr" />
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" ${postState.showEndDate ? 'checked' : ''} onchange="postState.showEndDate=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
+              <span>${en ? 'SHOW OFFER END DATE' : 'نیشاندانی بەرواری تەواوبوون'}</span>
+              <input type="date" value="${esc(postState.endDateText)}" onchange="postState.endDateText=this.value; drawPostCanvas();" class="ms-auto h-7 px-2 rounded bg-[var(--card)] border border-[var(--border)] text-xs" dir="ltr" />
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" ${postState.showWatermark ? 'checked' : ''} onchange="postState.showWatermark=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
+              <span>${en ? 'Show Store Name Watermark' : 'نیشاندانی ناوی فرۆشگا (Muhamad Ahmad)'}</span>
+            </label>
+          </div>
+
+          ${postState.mode === 'game' ? `
+            <!-- Auto-publish to Homepage Xbox Games on Download -->
+            <div class="rounded-2xl border border-[#107C10]/40 xbox-soft-bg p-3 space-y-2 text-xs">
+              <label class="flex items-center gap-2 font-extrabold text-[#16a34a] cursor-pointer">
+                <input type="checkbox" ${postState.publishOnSave ? 'checked' : ''} onchange="postState.publishOnSave=this.checked;" class="accent-[#16a34a] w-4 h-4" />
+                <span>${en ? 'Auto-add to Homepage Xbox Games on Save' : 'لە کاتی داگرتن بیخە بەشی یارییەکان لە سەرەتا'}</span>
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="block space-y-1">
+                  <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Regular Price' : 'نرخی ئاسایی'}</span>
+                  <input value="${esc(postState.oldPriceText || '')}" dir="ltr" placeholder="55,000"
+                    oninput="postState.oldPriceText=this.value;"
+                    class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums" />
+                </label>
+                <label class="block space-y-1">
+                  <span class="font-bold text-[var(--muted-foreground)]">${en ? 'When sale ends' : 'دوای داشکاندن'}</span>
+                  <select onchange="postState.onSaleEnd=this.value;" class="w-full h-9 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
+                    <option value="regular" ${postState.onSaleEnd !== 'remove' ? 'selected' : ''}>${en ? 'Regular price' : 'نرخی ئاسایی'}</option>
+                    <option value="remove" ${postState.onSaleEnd === 'remove' ? 'selected' : ''}>${en ? 'Remove' : 'ڕەش ببێتەوە'}</option>
+                  </select>
+                </label>
+                <label class="block space-y-1">
+                  <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Start Date' : 'دەستپێک'}</span>
+                  <input type="date" value="${esc(postState.startDateText || '')}" dir="ltr"
+                    onchange="postState.startDateText=this.value;"
+                    class="w-full h-9 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold" />
+                </label>
+                <label class="block space-y-1">
+                  <span class="font-bold text-[var(--muted-foreground)]">${en ? 'End Date' : 'کۆتایی'}</span>
+                  <input type="date" value="${esc(postState.endDateText || '')}" dir="ltr"
+                    onchange="postState.endDateText=this.value; drawPostCanvas();"
+                    class="w-full h-9 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold" />
+                </label>
+              </div>
+              <div class="flex justify-end">
+                <button type="button" onclick="publishPostGameToCatalog(true)" class="px-3 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold cursor-pointer">
+                  ✓ ${en ? 'Publish to Store Now' : 'دانان لە فرۆشگا ئێستا'}
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      const fontTabHtml = isGp ? `
+        <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'TEXT STYLE & SIZE' : 'شێواز و قەبارەی نووسین (TEXT STYLE & SIZE)'}</span>
+            <div class="flex items-center gap-2">
+              <span class="tabular-nums font-bold text-[#16a34a]" id="pmGpTextScaleReadout">${postState.gpTextScale ?? 100}%</span>
+              <button type="button" onclick="resetGpTextStyle()" title="${en ? 'Reset Text' : 'گەڕاندنەوە'}"
+                class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-[10px] font-bold cursor-pointer">↺</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 items-center">
+            <select onchange="postState.gpFontFamily=this.value; drawPostCanvas();"
+              class="col-span-2 h-10 px-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
+              <optgroup label="${en ? 'Gaming & Minimal (English)' : 'گەیمینگ و مینیماڵ (ئینگلیزی)'}">
+                ${[
+                  ['Montserrat', 'Montserrat (Bold Wide)'],
+                  ['Oswald', 'Oswald (Esports Tall)'],
+                  ['Bebas Neue', 'Bebas Neue (Poster)'],
+                  ['Anton', 'Anton (Impact Heavy)'],
+                  ['Orbitron', 'Orbitron (Sci-Fi)'],
+                  ['Rajdhani', 'Rajdhani (Tactical)'],
+                  ['Space Grotesk', 'Space Grotesk (Modern)'],
+                  ['Inter', 'Inter (Clean Minimal)'],
+                  ['Cinzel', 'Cinzel (Luxury Serif)']
+                ].map(([val, lbl]) => `<option value="${val}" ${(postState.gpFontFamily || 'Cairo') === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </optgroup>
+              <optgroup label="${en ? 'Kurdish / Arabic Clean' : 'کوردی / عەرەبی ڕوون'}">
+                ${[
+                  ['Cairo', 'Cairo (Modern)'],
+                  ['Tajawal', 'Tajawal (Rounded)'],
+                  ['Vazirmatn', 'Vazirmatn (Kurdish Clean)'],
+                  ['Readex Pro', 'Readex Pro (Gaming)'],
+                  ['Noto Kufi Arabic', 'Noto Kufi (Strong)'],
+                  ['IBM Plex Sans Arabic', 'IBM Plex (Sharp)'],
+                  ['Almarai', 'Almarai (Minimal)']
+                ].map(([val, lbl]) => `<option value="${val}" ${(postState.gpFontFamily || 'Cairo') === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </optgroup>
+            </select>
+            <select onchange="postState.gpFontWeight=this.value; drawPostCanvas();"
+              class="h-10 px-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
+              ${[
+                ['500', en ? 'Medium' : 'مامناوەند'],
+                ['700', en ? 'Bold' : 'تۆخ'],
+                ['800', en ? 'X-Bold' : 'زۆر تۆخ'],
+                ['900', en ? 'Black' : 'بڵاک']
+              ].map(([w, lbl]) => `<option value="${w}" ${String(postState.gpFontWeight || '900') === w ? 'selected' : ''}>${lbl}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Text Effect' : 'ئیفێکتی نووسین'}</span>
+            <div class="grid grid-cols-5 gap-1 text-[10px] font-extrabold">
+              ${[
+                ['none', en ? 'Plain' : 'سادە'],
+                ['shadow', en ? 'Shadow' : 'سێبەر'],
+                ['glow', en ? 'Glow' : 'درەوشاوە'],
+                ['outline', en ? 'Stroke' : 'چوارچێوە'],
+                ['3d', '3D']
+              ].map(([k, lbl]) => {
+                const eff = postState.gpTextEffect || (postState.gpTextShadow === false ? 'none' : 'shadow');
+                const act = eff === k;
+                return `<button type="button" onclick="postState.gpTextEffect='${k}'; postState.gpTextShadow=(${k !== 'none'}); renderPostMakerTab();"
+                  class="py-1.5 rounded-lg border cursor-pointer transition ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="grid grid-cols-3 gap-1 shrink-0 text-[10px] font-extrabold">
+              ${[['upper', 'AA'], ['normal', 'Aa'], ['lower', 'aa']].map(([k, lbl]) => {
+                const act = (postState.gpTextCase || 'upper') === k;
+                return `<button type="button" onclick="postState.gpTextCase='${k}'; renderPostMakerTab();"
+                  class="px-2 py-1.5 rounded-lg border cursor-pointer ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`;
+              }).join('')}
+            </div>
+            <input type="range" min="65" max="140" value="${postState.gpTextScale ?? 100}"
+              oninput="postState.gpTextScale=Number(this.value); document.getElementById('pmGpTextScaleReadout').textContent=this.value+'%'; drawPostCanvas();"
+              class="flex-1 accent-[#107C10]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="space-y-1">
+              <div class="flex justify-between text-[10px] font-bold text-[var(--muted-foreground)]">
+                <span>${en ? 'Letter Space' : 'دووری پیت'}</span>
+                <span id="pmGpTrackReadout" class="tabular-nums">${postState.gpLetterSpacing ?? 0}px</span>
+              </div>
+              <input type="range" min="-2" max="20" value="${postState.gpLetterSpacing ?? 0}"
+                oninput="postState.gpLetterSpacing=Number(this.value); document.getElementById('pmGpTrackReadout').textContent=this.value+'px'; drawPostCanvas();"
+                class="w-full accent-[#107C10]" />
+            </label>
+            <label class="space-y-1">
+              <div class="flex justify-between text-[10px] font-bold text-[var(--muted-foreground)]">
+                <span>${en ? 'Line Space' : 'دووری دێڕ'}</span>
+                <span id="pmGpLineReadout" class="tabular-nums">${postState.gpLineSpacing ?? 100}%</span>
+              </div>
+              <input type="range" min="80" max="125" value="${postState.gpLineSpacing ?? 100}"
+                oninput="postState.gpLineSpacing=Number(this.value); document.getElementById('pmGpLineReadout').textContent=this.value+'%'; drawPostCanvas();"
+                class="w-full accent-[#107C10]" />
+            </label>
+          </div>
+
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--card)]/60 p-2.5 space-y-2">
+            <div class="text-[11px] font-bold text-[var(--muted-foreground)]">
+              ${en ? 'Individual Line Sizes' : 'قەبارەی هەر دێڕێک بە جیا'}
+            </div>
+            <div class="grid grid-cols-2 gap-x-3 gap-y-2">
+              ${[
+                ['gpTitleScale', 'pmGpTitleScR', en ? 'Main Title' : 'ناوی سەرەکی', 50, 150],
+                ['gpSubScale', 'pmGpSubScR', en ? 'Subtitle' : 'ژێرناو', 50, 150],
+                ['gpBadgeScale', 'pmGpBadgeScR', en ? 'Plan Text' : 'جۆری پاکێج', 50, 160],
+                ['gpDurScale', 'pmGpDurScR', en ? 'Duration' : 'ماوە', 50, 160],
+                ['gpDescScale', 'pmGpDescScR', en ? 'Description' : 'وەسف', 60, 150]
+              ].map(([key, rid, lbl, mn, mx]) => `
+                <label class="space-y-0.5 ${key === 'gpDescScale' ? 'col-span-2' : ''}">
+                  <div class="flex justify-between text-[10px] font-bold text-[var(--muted-foreground)]">
+                    <span>${lbl}</span>
+                    <span id="${rid}" class="tabular-nums">${postState[key] ?? 100}%</span>
+                  </div>
+                  <input type="range" min="${mn}" max="${mx}" value="${postState[key] ?? 100}"
+                    oninput="postState.${key}=Number(this.value); document.getElementById('${rid}').textContent=this.value+'%'; drawPostCanvas();"
+                    class="w-full accent-[#107C10]" />
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      const colorTabHtml = `
+        <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'COLOR & THEMES' : 'ڕەنگ و ثیمەکان (Color & Themes)'}</span>
+            ${isGp ? `
+              <button type="button" onclick="resetGpColors()" title="${en ? 'Reset Colors' : 'گەڕاندنەوەی ڕەنگەکان'}"
+                class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-[10px] font-bold cursor-pointer">↺</button>
+            ` : ''}
+          </div>
+
+          ${isGp ? `
+            <div class="grid grid-cols-4 gap-1.5">
+              ${PM_GP_THEMES.map(t => {
+                const act = postState.gpActiveTheme === t.id;
+                return `<button type="button" onclick="applyGpColorTheme('${t.id}')"
+                  class="flex items-center justify-center gap-1.5 py-1.5 px-1.5 rounded-lg border text-[10px] font-extrabold cursor-pointer transition ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]/60'}">
+                  <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/25" style="background: linear-gradient(135deg, ${t.accent}, ${t.bg})"></span>
+                  <span class="truncate">${t.name}</span>
+                </button>`;
+              }).join('')}
+            </div>
+
+            <div class="flex flex-wrap gap-1">
+              ${[
+                ['price', en ? 'Price' : 'نرخ', postState.gpAccent || '#f8fafc'],
+                ['title', en ? 'Title' : 'ناو', postState.gpTitleColor || '#ffffff'],
+                ['sub', en ? 'Subtitle' : 'ژێرناو', postState.gpSubColor || '#f8fafc'],
+                ['badge', en ? 'Plan' : 'پاکێج', postState.gpBadgeColor || '#f1f5f9'],
+                ['desc', en ? 'Desc' : 'وەسف', postState.gpDescColor || '#cbd5e1'],
+                ['bg', en ? 'BG' : 'باکگراوند', postState.gpBgColor || '#000000'],
+                ['glow', en ? 'Glow' : 'ڕووناکی', postState.gpGlowColor || (postState.gpTemplate === 'strips' ? '#107c38' : '#ffffff')],
+                ['line', en ? 'Lines' : 'هێڵ', postState.gpLineColor || '#ffffff'],
+                ['logo', en ? 'Logo' : 'لۆگۆ', postState.gpLogoTint || '#ffffff']
+              ].map(([k, lbl, dot]) => {
+                const act = (postState.gpColorTarget || 'price') === k || (k === 'price' && postState.gpColorTarget === 'price2');
+                return `<button type="button" onclick="postState.gpColorTarget='${k}'; renderPostMakerTab();"
+                  class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer transition ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">
+                  <span class="w-2.5 h-2.5 rounded-full border border-white/30" style="background-color:${dot}"></span>
+                  <span>${lbl}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          ${(() => {
+            const curVal = isGp ? getGpColorTargetValue() : (postState.colorHex || '#16a34a');
+            return `
+              <div class="grid grid-cols-10 gap-1.5">
+                ${PM_COLOR_SWATCHES.map(c => {
+                  const act = curVal.toLowerCase() === c.hex.toLowerCase();
+                  return `<button type="button" onclick="applyGpColorTarget('${c.hex}', true)"
+                    class="w-6 h-6 rounded-full border-2 cursor-pointer transition ${act ? 'border-[var(--foreground)] scale-110 ring-2 ring-[#107C10]/40' : 'border-white/20 hover:scale-105'}"
+                    style="background-color:${c.hex}" title="${c.label}"></button>`;
+                }).join('')}
+              </div>
+              <div class="flex items-center gap-2 pt-0.5">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[11px] font-bold cursor-pointer shrink-0">
+                  <input id="pmNativeColor" type="color" value="${esc(curVal)}"
+                    oninput="applyGpColorTarget(this.value, false)"
+                    class="w-5 h-5 rounded border-0 bg-transparent cursor-pointer" />
+                  <span>${en ? 'Custom' : 'ڕەنگی تر'}</span>
+                </label>
+                <input id="pmHexInput" dir="ltr" maxlength="7" value="${esc(curVal.toUpperCase())}" placeholder="#FFFFFF"
+                  oninput="if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(this.value.trim())) applyGpColorTarget(this.value.trim(), false);"
+                  onchange="applyGpColorTarget(this.value.trim(), true);"
+                  class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-mono font-bold uppercase" />
+              </div>
+            `;
+          })()}
+
+          ${isGp && ((postState.gpColorTarget || 'price') === 'price' || postState.gpColorTarget === 'price2') ? `
+            <div class="pt-2 border-t border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Price Fill Mode' : 'شێوازی ڕەنگی نرخ'}</span>
+                <div class="flex items-center gap-1 text-[10px] font-extrabold">
+                  <button type="button" onclick="postState.gpPriceGrad=false; postState.gpColorTarget='price'; renderPostMakerTab();"
+                    class="px-2 py-1 rounded-md border cursor-pointer ${!postState.gpPriceGrad ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${en ? 'Solid' : 'تەخت'}</button>
+                  <button type="button" onclick="postState.gpPriceGrad=true; renderPostMakerTab();"
+                    class="px-2 py-1 rounded-md border cursor-pointer ${postState.gpPriceGrad ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${en ? 'Gradient' : 'تێکەڵ (Gradient)'}</button>
+                </div>
+              </div>
+              ${postState.gpPriceGrad ? `
+                <div class="flex items-center gap-2 text-[10px] font-bold">
+                  <button type="button" onclick="postState.gpColorTarget='price'; renderPostMakerTab();"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 py-1 rounded-lg border cursor-pointer ${(postState.gpColorTarget || 'price') === 'price' ? 'border-[#107C10] xbox-soft-bg' : 'border-[var(--border)] bg-[var(--card)]'}">
+                    <span class="w-3 h-3 rounded-full border border-white/25" style="background:${postState.gpAccent || '#f8fafc'}"></span>${en ? 'Start' : 'سەرەتا'}
+                  </button>
+                  <button type="button" onclick="postState.gpColorTarget='price2'; renderPostMakerTab();"
+                    class="flex-1 inline-flex items-center justify-center gap-1.5 py-1 rounded-lg border cursor-pointer ${postState.gpColorTarget === 'price2' ? 'border-[#107C10] xbox-soft-bg' : 'border-[var(--border)] bg-[var(--card)]'}">
+                    <span class="w-3 h-3 rounded-full border border-white/25" style="background:${postState.gpPriceGradEnd || '#94a3b8'}"></span>${en ? 'End' : 'کۆتایی'}
+                  </button>
+                  ${[['h', '↔'], ['v', '↕'], ['d', '↘']].map(([ang, sym]) => `
+                    <button type="button" onclick="postState.gpPriceGradAngle='${ang}'; renderPostMakerTab();"
+                      class="w-7 h-7 rounded-lg border cursor-pointer font-extrabold ${(postState.gpPriceGradAngle || 'h') === ang ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${sym}</button>
                   `).join('')}
                 </div>
-                <div class="flex items-center gap-2 pt-1">
-                  <label class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
-                    ↑ ${en ? 'Upload Logo (PNG)' : 'بارکردنی لۆگۆی خۆت (PNG)'}
-                    <input type="file" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(this)" />
-                  </label>
-                  <span class="text-xs text-[var(--muted-foreground)]">${state.customPostLogo ? (en ? 'Using saved logo ✓' : 'لۆگۆ پاشەکەوتکراوە ✓') : ''}</span>
+                <div class="grid grid-cols-4 gap-1">
+                  ${PM_GRAD_PRESETS.map(g => `
+                    <button type="button" onclick="postState.gpAccent='${g.c1}'; postState.gpPriceGradEnd='${g.c2}'; postState.gpPriceGrad=true; postState.colorHex='${g.c1}'; postState.colorFg=isLightHex('${g.c1}')?'#0f172a':'#ffffff'; postState.gpActiveTheme='custom'; renderPostMakerTab();"
+                      class="py-1 px-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] text-[9px] font-extrabold text-white cursor-pointer"
+                      style="background: linear-gradient(90deg, ${g.c1}, ${g.c2}); text-shadow: 0 1px 2px rgba(0,0,0,0.8);">${g.label}</button>
+                  `).join('')}
                 </div>
+              ` : ''}
+            </div>
+          ` : isGp && postState.gpColorTarget === 'bg' ? `
+            <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+              <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Dark Studio Base Colors' : 'ڕەنگی باکگراوندی تاریک'}</span>
+              <div class="grid grid-cols-4 gap-1">
+                ${PM_BG_PRESETS.map(b => `
+                  <button type="button" onclick="postState.gpBgColor='${b.hex}'; postState.gpActiveTheme='custom'; renderPostMakerTab();"
+                    class="flex items-center gap-1 py-1 px-1.5 rounded-lg border text-[9px] font-bold cursor-pointer ${(postState.gpBgColor || '#000000').toLowerCase() === b.hex ? 'border-[#107C10] ring-1 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[var(--card)]">
+                    <span class="w-3 h-3 rounded-full shrink-0 border border-white/25" style="background:${b.hex}"></span>
+                    <span class="truncate">${b.label.replace('Pure ','').replace('Dark ','').replace('Deep ','').replace('Midnight ','')}</span>
+                  </button>
+                `).join('')}
               </div>
+            </div>
+          ` : isGp && postState.gpColorTarget === 'glow' ? `
+            <label class="block pt-2 border-t border-[var(--border)] space-y-1">
+              <div class="flex justify-between text-[11px] font-bold text-[var(--muted-foreground)]">
+                <span>${en ? 'Spotlight / Glow Intensity' : 'توندی ڕووناکی / گڵۆو'}</span>
+                <span id="pmGpGlowOpR" class="tabular-nums">${postState.gpGlowOpacity ?? (postState.gpTemplate === 'strips' ? 34 : 11)}%</span>
+              </div>
+              <input type="range" min="0" max="80" value="${postState.gpGlowOpacity ?? (postState.gpTemplate === 'strips' ? 34 : 11)}"
+                oninput="postState.gpGlowOpacity=Number(this.value); document.getElementById('pmGpGlowOpR').textContent=this.value+'%'; drawPostCanvas();"
+                class="w-full accent-[#107C10]" />
+            </label>
+          ` : isGp && postState.gpColorTarget === 'line' ? `
+            <label class="block pt-2 border-t border-[var(--border)] space-y-1">
+              <div class="flex justify-between text-[11px] font-bold text-[var(--muted-foreground)]">
+                <span>${en ? 'Lines & Corner Opacity' : 'ڕوونی هێڵ و گۆشەکان'}</span>
+                <span id="pmGpLineOpR" class="tabular-nums">${postState.gpLineOpacity ?? 24}%</span>
+              </div>
+              <input type="range" min="0" max="100" value="${postState.gpLineOpacity ?? 24}"
+                oninput="postState.gpLineOpacity=Number(this.value); document.getElementById('pmGpLineOpR').textContent=this.value+'%'; drawPostCanvas();"
+                class="w-full accent-[#107C10]" />
+            </label>
+          ` : ''}
+        </div>
+      `;
 
-              ${postState.mode !== 'gp' ? `
-                <!-- Cover Search & 4-5 Covers Strip -->
-                <div class="space-y-2">
-                  <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'Cover Art (4–5 options)' : 'هەڵبژاردنی وێنە (٤–٥ دانە)'}</div>
-                  <div class="flex gap-1.5">
-                    <input id="pmSearchInput" dir="ltr" value="${esc(postState.title)}" placeholder="Search game on Xbox.com..."
-                      onkeydown="if(event.key==='Enter'){event.preventDefault();searchPostCovers(null,false);}"
-                      class="flex-1 min-w-0 h-9 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs" />
-                    <button type="button" onclick="searchPostCovers(null, false)" class="h-9 px-3 rounded-xl xbox-btn text-xs font-bold cursor-pointer">🔎</button>
-                  </div>
-                  <div id="pmCoverStatus" class="text-xs text-[var(--muted-foreground)]"></div>
-                  <div id="pmCoverStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-                </div>
+      const activeTabBody = activeTab === 'text' ? textTabHtml
+        : activeTab === 'font' ? fontTabHtml
+        : activeTab === 'color' ? colorTabHtml
+        : styleTabHtml;
 
-                <!-- Image Position Slider -->
-                <label class="block space-y-1 text-xs">
-                  <div class="flex justify-between font-bold text-[var(--muted-foreground)]">
-                    <span>${en ? 'IMAGE POSITION' : 'شوێنی وێنە (چەپ ↔ ڕاست)'}</span>
-                    <span id="pmPosReadout" class="tabular-nums">${postState.posX}%</span>
-                  </div>
-                  <input type="range" min="0" max="100" value="${postState.posX}" oninput="postState.posX=Number(this.value); document.getElementById('pmPosReadout').textContent=this.value+'%'; drawPostCanvas();"
-                    class="w-full accent-[#107C10]" />
-                </label>
-              ` : `
-                <!-- Simple Game Pass Controls (2 selectable HD minimal styles) -->
-                <div class="space-y-3">
-                  <!-- Design Style Picker -->
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between gap-2 text-xs">
-                      <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'POSTER STYLE (2K HD)' : 'شێوازی پۆستەر (HD)'}</span>
-                      ${(postState.gpTemplate || 'editorial') === 'editorial' ? `
-                        <label class="inline-flex items-center gap-1 font-bold text-[11px] cursor-pointer">
-                          <input type="checkbox" ${postState.gpShowCorners !== false ? 'checked' : ''} onchange="postState.gpShowCorners=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-3.5 h-3.5" />
-                          <span>${en ? 'Corner Ticks' : 'گۆشەکان'}</span>
-                        </label>
-                      ` : ''}
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5">
-                      <button type="button" onclick="postState.gpTemplate='editorial'; renderPostMakerTab();"
-                        class="py-2 px-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${(postState.gpTemplate || 'editorial') === 'editorial' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">
-                        ✦ ${en ? 'Minimal Spotlight HD' : 'مینیماڵ HD (نوێ)'}
-                      </button>
-                      <button type="button" onclick="postState.gpTemplate='strips'; renderPostMakerTab();"
-                        class="py-2 px-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${postState.gpTemplate === 'strips' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">
-                        ▦ ${en ? 'Side Art Strips' : 'شریتی یاری'}
-                      </button>
-                    </div>
-                  </div>
+      const tabDefs = isGp
+        ? [['style', en ? '🎨 Style' : '🎨 ستایل'], ['text', en ? '✏️ Text & Price' : '✏️ دەق و نرخ'], ['font', en ? 'Aa Font' : 'Aa فۆنت'], ['color', en ? '🌈 Color' : '🌈 ڕەنگ']]
+        : [['style', en ? '🎨 Cover' : '🎨 وێنە'], ['text', en ? '✏️ Text & Price' : '✏️ دەق و نرخ'], ['color', en ? '🌈 Color' : '🌈 ڕەنگ']];
 
-                  <!-- Plan Preset Buttons -->
-                  <div class="grid grid-cols-5 gap-1.5">
-                    ${[
-                      ['Essential', './assets/gp-essential.jpg'],
-                      ['Premium', './assets/gp-premium.jpg'],
-                      ['Ultimate', './assets/gp-ultimate.jpg'],
-                      ['PC', './assets/gp-ultimate.jpg'],
-                      ['Notice', '']
-                    ].map(([lbl, bg]) => {
-                      const active = (postState.gpBadgeText || 'ULTIMATE').toUpperCase() === lbl.toUpperCase();
-                      return `<button type="button" onclick="selectGpPostPreset('${lbl}', '${bg}')"
-                        class="py-2 px-1 rounded-xl border text-[11px] font-bold cursor-pointer transition ${active ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">${lbl}</button>`;
-                    }).join('')}
-                  </div>
+      wrap.innerHTML = `
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 sm:p-5 space-y-3 sm:space-y-4">
+          <!-- Compact Studio Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" onclick="goBackFromPostMaker()" class="h-8 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-extrabold cursor-pointer shrink-0">
+                ${en ? '← Back' : '→ گەڕانەوە'}
+              </button>
+              <div class="min-w-0">
+                <h2 class="text-sm sm:text-lg font-extrabold truncate">${en ? 'Post Studio (2K HD)' : 'پۆست مەیکەر (2K HD)'}</h2>
+                <p class="hidden sm:block text-xs text-[var(--muted-foreground)]">${en ? 'Create HD posts for Facebook, Instagram & WhatsApp.' : 'وێنەی HD ئامادە بۆ فەیسبووک، ئینستاگرام و واتسئەپ.'}</p>
+              </div>
+            </div>
+            <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-0.5 gap-0.5 shrink-0">
+              <button type="button" onclick="switchPostMakerMode('game');" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold cursor-pointer ${postState.mode==='game' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game' : 'یاری'}</button>
+              <button type="button" onclick="switchPostMakerMode('gp');" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold cursor-pointer ${postState.mode==='gp' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game Pass' : 'گەیم پاس'}</button>
+              <button type="button" onclick="switchPostMakerMode('hs');" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold cursor-pointer ${postState.mode==='hs' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Home & Switch' : 'هۆم و سویچ'}</button>
+            </div>
+          </div>
 
-                  <!-- Background Art Picker + Upload -->
-                  <div class="space-y-1.5">
-                    <div class="flex items-center justify-between">
-                      <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'BACKGROUND' : 'باکگراوند'}</span>
-                      <label class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-[11px] font-bold cursor-pointer">
-                        ↑ ${en ? 'Upload BG' : 'وێنەی خۆت'}
-                        <input type="file" accept="image/*" class="hidden" onchange="handleGpBgUpload(this)" />
-                      </label>
-                    </div>
-                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
-                      <button type="button" onclick="postState.gpCardImage=''; postState.gpBgChoice=''; renderPostMakerTab();"
-                        class="w-14 h-14 shrink-0 rounded-xl border-2 ${!postState.gpCardImage ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[#0a0f12] text-[10px] font-bold text-slate-300 cursor-pointer">
-                        ${en ? 'Dark' : 'تاریک'}
-                      </button>
-                      ${[
-                        ['Ultimate', './assets/gp-ultimate.jpg'],
-                        ['Premium', './assets/gp-premium.jpg'],
-                        ['Essential', './assets/gp-essential.jpg']
-                      ].map(([lbl, url]) => `
-                        <button type="button" title="${lbl}" onclick="postState.gpCardImage='${url}'; postState.gpBgChoice='${url}'; renderPostMakerTab();"
-                          class="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden border-2 ${postState.gpCardImage === url ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} cursor-pointer">
-                          <img src="${url}" class="w-full h-full object-cover" />
-                          <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] font-bold text-white text-center">${lbl.slice(0,3)}</span>
-                        </button>
-                      `).join('')}
-                    </div>
-                  </div>
-
-                  <!-- Background Darkness / Brightness Slider -->
-                  <label class="block space-y-1 text-xs">
-                    <div class="flex items-center justify-between font-bold text-[var(--muted-foreground)]">
-                      <span>${en ? 'BG BRIGHTNESS / DARKNESS' : 'ڕووناکی / تاریکی باکگراوند'}</span>
-                      <span id="pmGpDarkReadout" class="tabular-nums">${postState.gpBgDarkness ?? 72}%</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <span class="text-[10px]">☀️</span>
-                      <input type="range" min="0" max="95" value="${postState.gpBgDarkness ?? 72}"
-                        oninput="postState.gpBgDarkness=Number(this.value); document.getElementById('pmGpDarkReadout').textContent=this.value+'%'; drawPostCanvas();"
-                        class="flex-1 accent-[#107C10]" />
-                      <span class="text-[10px]">🌙</span>
-                    </div>
-                  </label>
-
-                  <!-- Custom Logo Name & Badge -->
-                  <div class="grid grid-cols-3 gap-2">
-                    <label class="block space-y-1 text-xs">
-                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Main Logo' : 'ناوی سەرەکی'}</span>
-                      <input value="${esc(postState.gpMainLogoText || 'XBOX')}" dir="ltr" oninput="postState.gpMainLogoText=this.value; drawPostCanvas();"
-                        class="w-full h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-extrabold" />
-                    </label>
-                    <label class="block space-y-1 text-xs">
-                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Subtitle' : 'ژێرناو'}</span>
-                      <input value="${esc(postState.gpSubLogoText || 'GAME PASS')}" dir="ltr" oninput="postState.gpSubLogoText=this.value; drawPostCanvas();"
-                        class="w-full h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold" />
-                    </label>
-                    <label class="block space-y-1 text-xs">
-                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Plan Text' : 'جۆری پاکێج'}</span>
-                      <input value="${esc(postState.gpBadgeText || 'ULTIMATE')}" dir="ltr" oninput="postState.gpBadgeText=this.value; drawPostCanvas();"
-                        class="w-full h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-extrabold" />
-                    </label>
-                  </div>
-
-                  <!-- Duration dropdown + editable text -->
-                  <div class="space-y-1.5 text-xs">
-                    <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'DURATION' : 'ماوە'}</span>
-                    <select onchange="postState.gpDurationLabel=this.value; renderPostMakerTab();"
-                      class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold">
-                      ${getGpDurations().map(d => {
-                        const lbl = (d.labelEn || getGpDurLabel(d)).toUpperCase();
-                        return `<option value="${esc(lbl)}" ${(postState.gpDurationLabel || '').toUpperCase() === lbl ? 'selected' : ''}>${esc(getGpDurLabel(d))} (${esc(lbl)})</option>`;
-                      }).join('')}
-                    </select>
-                    <input value="${esc(postState.gpDurationLabel || '1 MONTH')}" dir="ltr" oninput="postState.gpDurationLabel=this.value; drawPostCanvas();"
-                      class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold" />
-                  </div>
-
-                  <!-- Editable Bottom Description / Note -->
-                  <label class="block space-y-1 text-xs">
-                    <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'BOTTOM DESCRIPTION' : 'وەسف لە خوارەوە (Description)'}</span>
-                    <textarea rows="2" placeholder="${en ? 'e.g. 400+ games + Online + EA Play' : 'بۆ نموونە: ٤٠٠+ یاری + ئۆنلاین + EA Play'}"
-                      oninput="postState.gpDescription=this.value; drawPostCanvas();"
-                      class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold resize-none">${esc(postState.gpDescription || '')}</textarea>
-                  </label>
-
-                  <!-- Customize Text Style & Size (16 Fonts, Weight, Effect, Case, Spacing, Per-Line Sizes) -->
-                  <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5 text-xs">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'TEXT STYLE & SIZE' : 'شێواز و قەبارەی نووسین (TEXT STYLE & SIZE)'}</span>
-                      <div class="flex items-center gap-2">
-                        <span class="tabular-nums font-bold text-[#16a34a]" id="pmGpTextScaleReadout">${postState.gpTextScale ?? 100}%</span>
-                        <button type="button" onclick="resetGpTextStyle()" title="${en ? 'Reset Text' : 'گەڕاندنەوە'}"
-                          class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-[10px] font-bold cursor-pointer">↺</button>
-                      </div>
-                    </div>
-
-                    <!-- Font Family (16 Fonts) + Weight -->
-                    <div class="grid grid-cols-3 gap-2 items-center">
-                      <select onchange="postState.gpFontFamily=this.value; drawPostCanvas();"
-                        class="col-span-2 h-9 px-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
-                        <optgroup label="${en ? 'Gaming & Minimal (English)' : 'گەیمینگ و مینیماڵ (ئینگلیزی)'}">
-                          ${[
-                            ['Montserrat', 'Montserrat (Bold Wide)'],
-                            ['Oswald', 'Oswald (Esports Tall)'],
-                            ['Bebas Neue', 'Bebas Neue (Poster)'],
-                            ['Anton', 'Anton (Impact Heavy)'],
-                            ['Orbitron', 'Orbitron (Sci-Fi)'],
-                            ['Rajdhani', 'Rajdhani (Tactical)'],
-                            ['Space Grotesk', 'Space Grotesk (Modern)'],
-                            ['Inter', 'Inter (Clean Minimal)'],
-                            ['Cinzel', 'Cinzel (Luxury Serif)']
-                          ].map(([val, lbl]) => `<option value="${val}" ${(postState.gpFontFamily || 'Cairo') === val ? 'selected' : ''}>${lbl}</option>`).join('')}
-                        </optgroup>
-                        <optgroup label="${en ? 'Kurdish / Arabic Clean' : 'کوردی / عەرەبی ڕوون'}">
-                          ${[
-                            ['Cairo', 'Cairo (Modern)'],
-                            ['Tajawal', 'Tajawal (Rounded)'],
-                            ['Vazirmatn', 'Vazirmatn (Kurdish Clean)'],
-                            ['Readex Pro', 'Readex Pro (Gaming)'],
-                            ['Noto Kufi Arabic', 'Noto Kufi (Strong)'],
-                            ['IBM Plex Sans Arabic', 'IBM Plex (Sharp)'],
-                            ['Almarai', 'Almarai (Minimal)']
-                          ].map(([val, lbl]) => `<option value="${val}" ${(postState.gpFontFamily || 'Cairo') === val ? 'selected' : ''}>${lbl}</option>`).join('')}
-                        </optgroup>
-                      </select>
-                      <select onchange="postState.gpFontWeight=this.value; drawPostCanvas();"
-                        class="h-9 px-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
-                        ${[
-                          ['500', en ? 'Medium' : 'مامناوەند'],
-                          ['700', en ? 'Bold' : 'تۆخ'],
-                          ['800', en ? 'X-Bold' : 'زۆر تۆخ'],
-                          ['900', en ? 'Black' : 'بڵاک']
-                        ].map(([w, lbl]) => `<option value="${w}" ${String(postState.gpFontWeight || '900') === w ? 'selected' : ''}>${lbl}</option>`).join('')}
-                      </select>
-                    </div>
-
-                    <!-- Text Effect (5 styles) -->
-                    <div class="space-y-1">
-                      <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Text Effect' : 'ئیفێکتی نووسین'}</span>
-                      <div class="grid grid-cols-5 gap-1 text-[10px] font-extrabold">
-                        ${[
-                          ['none', en ? 'Plain' : 'سادە'],
-                          ['shadow', en ? 'Shadow' : 'سێبەر'],
-                          ['glow', en ? 'Glow' : 'درەوشاوە'],
-                          ['outline', en ? 'Stroke' : 'چوارچێوە'],
-                          ['3d', '3D']
-                        ].map(([k, lbl]) => {
-                          const eff = postState.gpTextEffect || (postState.gpTextShadow === false ? 'none' : 'shadow');
-                          const act = eff === k;
-                          return `<button type="button" onclick="postState.gpTextEffect='${k}'; postState.gpTextShadow=(${k !== 'none'}); renderPostMakerTab();"
-                            class="py-1.5 rounded-lg border cursor-pointer transition ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`;
-                        }).join('')}
-                      </div>
-                    </div>
-
-                    <!-- Case Toggle + Global Size -->
-                    <div class="flex items-center gap-2">
-                      <div class="grid grid-cols-3 gap-1 shrink-0 text-[10px] font-extrabold">
-                        ${[['upper', 'AA'], ['normal', 'Aa'], ['lower', 'aa']].map(([k, lbl]) => {
-                          const act = (postState.gpTextCase || 'upper') === k;
-                          return `<button type="button" onclick="postState.gpTextCase='${k}'; renderPostMakerTab();"
-                            class="px-2 py-1.5 rounded-lg border cursor-pointer ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`;
-                        }).join('')}
-                      </div>
-                      <input type="range" min="65" max="140" value="${postState.gpTextScale ?? 100}"
-                        oninput="postState.gpTextScale=Number(this.value); document.getElementById('pmGpTextScaleReadout').textContent=this.value+'%'; drawPostCanvas();"
-                        class="flex-1 accent-[#107C10]" />
-                    </div>
-
-                    <!-- Letter Spacing & Vertical Line Spacing -->
-                    <div class="grid grid-cols-2 gap-2.5">
-                      <label class="space-y-1">
-                        <div class="flex justify-between text-[10px] font-bold text-[var(--muted-foreground)]">
-                          <span>${en ? 'Letter Space' : 'دووری پیت'}</span>
-                          <span id="pmGpTrackReadout" class="tabular-nums">${postState.gpLetterSpacing ?? 0}px</span>
-                        </div>
-                        <input type="range" min="-2" max="20" value="${postState.gpLetterSpacing ?? 0}"
-                          oninput="postState.gpLetterSpacing=Number(this.value); document.getElementById('pmGpTrackReadout').textContent=this.value+'px'; drawPostCanvas();"
-                          class="w-full accent-[#107C10]" />
-                      </label>
-                      <label class="space-y-1">
-                        <div class="flex justify-between text-[10px] font-bold text-[var(--muted-foreground)]">
-                          <span>${en ? 'Line Space' : 'دووری دێڕ'}</span>
-                          <span id="pmGpLineReadout" class="tabular-nums">${postState.gpLineSpacing ?? 100}%</span>
-                        </div>
-                        <input type="range" min="80" max="125" value="${postState.gpLineSpacing ?? 100}"
-                          oninput="postState.gpLineSpacing=Number(this.value); document.getElementById('pmGpLineReadout').textContent=this.value+'%'; drawPostCanvas();"
-                          class="w-full accent-[#107C10]" />
-                      </label>
-                    </div>
-
-                    <!-- Individual Per-Line Sizes -->
-                    <details class="rounded-lg border border-[var(--border)] bg-[var(--card)]/60 p-2">
-                      <summary class="text-[11px] font-bold text-[var(--muted-foreground)] cursor-pointer select-none">
-                        ${en ? 'Individual Line Sizes (Title / Sub / Plan / Duration / Desc)' : 'قەبارەی هەر دێڕێک بە جیا (ناو / ژێرناو / پاکێج / ماوە / وەسف)'}
-                      </summary>
-                      <div class="grid grid-cols-2 gap-x-3 gap-y-2 mt-2">
-                        ${[
-                          ['gpTitleScale', 'pmGpTitleScR', en ? 'Main Title' : 'ناوی سەرەکی', 50, 150],
-                          ['gpSubScale', 'pmGpSubScR', en ? 'Subtitle' : 'ژێرناو', 50, 150],
-                          ['gpBadgeScale', 'pmGpBadgeScR', en ? 'Plan Text' : 'جۆری پاکێج', 50, 160],
-                          ['gpDurScale', 'pmGpDurScR', en ? 'Duration' : 'ماوە', 50, 160],
-                          ['gpDescScale', 'pmGpDescScR', en ? 'Description' : 'وەسف', 60, 150]
-                        ].map(([key, rid, lbl, mn, mx]) => `
-                          <label class="space-y-0.5 ${key === 'gpDescScale' ? 'col-span-2' : ''}">
-                            <div class="flex justify-between text-[10px] font-bold text-[var(--muted-foreground)]">
-                              <span>${lbl}</span>
-                              <span id="${rid}" class="tabular-nums">${postState[key] ?? 100}%</span>
-                            </div>
-                            <input type="range" min="${mn}" max="${mx}" value="${postState[key] ?? 100}"
-                              oninput="postState.${key}=Number(this.value); document.getElementById('${rid}').textContent=this.value+'%'; drawPostCanvas();"
-                              class="w-full accent-[#107C10]" />
-                          </label>
-                        `).join('')}
-                      </div>
-                    </details>
-                  </div>
-
-                  <!-- Publish Game Pass Poster directly to Homepage -->
-                  <button type="button" onclick="publishGpPosterToHome()"
-                    class="w-full py-2.5 px-3 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold cursor-pointer shadow-sm">
-                    🚀 ${en ? 'Publish Poster to Homepage' : 'دانانی ئەم پۆستەرە لە پەڕەی سەرەتا'}
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-6 items-start">
+            <!-- Live Sticky Preview: ALWAYS AT TOP on mobile (zero scrolling needed!), sticky side-panel on desktop -->
+            <div class="order-1 lg:order-2 lg:col-span-5 sticky top-[57px] lg:top-20 z-20 -mx-3 px-3 py-2.5 lg:mx-0 lg:p-0 bg-[var(--card)]/95 lg:bg-transparent backdrop-blur lg:backdrop-blur-0 border-b border-[var(--border)] lg:border-0 shadow-sm lg:shadow-none">
+              <div class="${previewLg ? 'flex flex-col gap-2.5' : 'flex items-center gap-3'} lg:flex-col lg:items-stretch lg:gap-3">
+                <div class="relative aspect-square ${previewLg ? 'w-full max-w-[300px] mx-auto' : 'w-[168px] sm:w-[204px] shrink-0'} lg:w-full lg:max-w-[440px] lg:mx-auto rounded-xl lg:rounded-2xl overflow-hidden border border-[var(--border)] shadow-md lg:shadow-lg bg-[#000000]">
+                  <canvas id="postMakerCanvas" dir="ltr" width="2160" height="2160" class="w-full h-full block"></canvas>
+                  <button type="button" onclick="postState.pmPreviewLarge=!postState.pmPreviewLarge; renderPostMakerTab();"
+                    title="${previewLg ? (en ? 'Compact preview' : 'بچووککردنەوە') : (en ? 'Enlarge preview' : 'گەورەکردن')}"
+                    class="lg:hidden absolute top-1.5 end-1.5 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-bold backdrop-blur cursor-pointer">
+                    ${previewLg ? '⤡' : '⤢'}
                   </button>
                 </div>
-              `}
 
-              ${postState.mode !== 'gp' ? `
-              <!-- Title -->
-              <label class="block space-y-1 text-xs">
-                <span class="font-bold text-[var(--muted-foreground)]">${en ? 'TITLE TO SHOW' : 'ناوی یاری / پاکێج'}</span>
-                <input value="${esc(postState.title)}" dir="ltr" oninput="postState.title=this.value; drawPostCanvas();"
-                  class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-bold" />
-              </label>
-              ` : ''}
-
-              ${postState.mode === 'hs' ? `
-                <div class="grid grid-cols-3 gap-2">
-                  <label class="block space-y-1 text-xs">
-                    <span class="font-bold text-[#16a34a]">HOME</span>
-                    <input value="${esc(postState.homePriceText)}" dir="ltr" oninput="postState.homePriceText=this.value; drawPostCanvas();" class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[#107C10]/50 text-sm font-extrabold tabular-nums" />
-                  </label>
-                  <label class="block space-y-1 text-xs">
-                    <span class="font-bold">SWITCH</span>
-                    <input value="${esc(postState.switchPriceText)}" dir="ltr" oninput="postState.switchPriceText=this.value; drawPostCanvas();" class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-extrabold tabular-nums" />
-                  </label>
-                  <label class="block space-y-1 text-xs">
-                    <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Full' : 'ئاسایی'}</span>
-                    <input value="${esc(postState.oldPriceText)}" dir="ltr" oninput="postState.oldPriceText=this.value; drawPostCanvas();" class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm tabular-nums" />
-                  </label>
-                </div>
-              ` : postState.mode === 'gp' ? `
-                <div class="space-y-2.5 p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-                  <div class="flex items-center justify-between gap-2 text-xs">
-                    <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
-                      <input type="checkbox" ${postState.gpShowPrice !== false ? 'checked' : ''} onchange="postState.gpShowPrice=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
-                      <span>${en ? 'Show Price' : 'نیشاندانی نرخ'}</span>
-                    </label>
-                    <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Size:' : 'قەبارە:'} <strong id="pmGpPriceSizeReadout" class="tabular-nums">${postState.gpPriceSize ?? 72}px</strong></span>
-                  </div>
-                  <div class="flex rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)]">
-                    <input value="${esc(postState.priceText)}" dir="ltr" placeholder="25,000" oninput="postState.priceText=this.value; drawPostCanvas();"
-                      class="flex-1 h-11 px-3 bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
-                    <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; this.textContent=postState.currency; drawPostCanvas();"
-                      class="px-4 h-11 bg-[#16a34a] text-white font-extrabold text-sm cursor-pointer">${esc(postState.currency)}</button>
-                  </div>
-                  <input type="range" min="44" max="108" value="${postState.gpPriceSize ?? 72}"
-                    oninput="postState.gpPriceSize=Number(this.value); document.getElementById('pmGpPriceSizeReadout').textContent=this.value+'px'; drawPostCanvas();"
-                    class="w-full accent-[#107C10]" />
-                  <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
-                    ${[['plain', en ? 'Plain' : 'سادە'], ['outline', en ? 'Outline' : 'چوارچێوە'], ['solid', en ? 'Solid' : 'پڕ']].map(([k, lbl]) => {
-                      const act = (postState.gpPriceStyle || 'plain') === k;
-                      return `<button type="button" onclick="postState.gpPriceStyle='${k}'; renderPostMakerTab();"
-                        class="py-1.5 rounded-lg border cursor-pointer ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`;
-                    }).join('')}
-                  </div>
-                </div>
-              ` : `
-                <div class="space-y-1.5">
-                  <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'PRICE TO SHOW' : 'نرخی سەر وێنەکە'}</span>
-                  <div class="flex rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--background)]">
-                    <input value="${esc(postState.priceText)}" dir="ltr" oninput="postState.priceText=this.value; drawPostCanvas();"
-                      class="flex-1 h-11 px-3 bg-transparent text-base font-extrabold tabular-nums focus:outline-none" />
-                    <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; this.textContent=postState.currency; drawPostCanvas();"
-                      class="px-4 h-11 bg-[#16a34a] text-white font-extrabold text-sm cursor-pointer">${esc(postState.currency)}</button>
-                  </div>
-                </div>
-              `}
-
-              ${postState.mode !== 'game' ? `
-                <div class="flex items-center gap-2 text-xs">
-                  <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Currency:' : 'دراو:'}</span>
-                  <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; renderPostMakerTab();"
-                    class="px-3 py-1 rounded-lg bg-[#16a34a] text-white font-extrabold cursor-pointer">${esc(postState.currency)}</button>
-                </div>
-              ` : ''}
-
-              <!-- Customize Colors, Themes, Gradients & Per-Element Color Targets -->
-              <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5 text-xs">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'COLOR & THEMES' : 'ڕەنگ و ثیمەکان (Color & Themes)'}</span>
-                  ${postState.mode === 'gp' ? `
-                    <button type="button" onclick="resetGpColors()" title="${en ? 'Reset Colors' : 'گەڕاندنەوەی ڕەنگەکان'}"
-                      class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-[10px] font-bold cursor-pointer">↺</button>
+                <!-- Always-reachable Quick Actions -->
+                <div class="${previewLg ? 'grid grid-cols-3 gap-1.5 w-full max-w-[300px] mx-auto' : 'flex-1 min-w-0 flex flex-col gap-1.5'} lg:grid lg:grid-cols-3 lg:gap-2 lg:w-full lg:max-w-[440px] lg:mx-auto">
+                  <button type="button" onclick="savePostImage()" class="py-2 px-2.5 rounded-xl xbox-btn text-[11px] sm:text-xs font-extrabold cursor-pointer truncate">
+                    ⬇ ${en ? 'Save HD' : 'داگرتن HD'}
+                  </button>
+                  <button type="button" onclick="copyPostImage()" class="py-2 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-[11px] sm:text-xs font-bold cursor-pointer truncate">
+                    📋 ${en ? 'Copy Img' : 'کۆپی وێنە'}
+                  </button>
+                  <button type="button" onclick="copyText(buildPostCaptionText(), isEn() ? 'Caption copied!' : 'کاپشن کۆپیکرا!')" class="py-2 px-2.5 rounded-xl xbox-soft-bg text-[#16a34a] text-[11px] sm:text-xs font-bold cursor-pointer truncate">
+                    📝 ${en ? 'Caption' : 'کاپشن'}
+                  </button>
+                  ${isGp ? `
+                    <button type="button" onclick="publishGpPosterToHome()"
+                      class="col-span-3 py-2 px-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] sm:text-xs font-extrabold cursor-pointer shadow-sm truncate">
+                      🚀 ${en ? 'Publish to Homepage' : 'دانان لە پەڕەی سەرەتا'}
+                    </button>
                   ` : ''}
                 </div>
-
-                ${postState.mode === 'gp' ? `
-                  <!-- 8 One-Tap Color Themes -->
-                  <div class="grid grid-cols-4 gap-1.5">
-                    ${PM_GP_THEMES.map(t => {
-                      const act = postState.gpActiveTheme === t.id;
-                      return `<button type="button" onclick="applyGpColorTheme('${t.id}')"
-                        class="flex items-center justify-center gap-1.5 py-1.5 px-1.5 rounded-lg border text-[10px] font-extrabold cursor-pointer transition ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--card)] hover:border-[#107C10]/60'}">
-                        <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/25" style="background: linear-gradient(135deg, ${t.accent}, ${t.bg})"></span>
-                        <span class="truncate">${t.name}</span>
-                      </button>`;
-                    }).join('')}
-                  </div>
-
-                  <!-- 9 Color Target Chips -->
-                  <div class="flex flex-wrap gap-1">
-                    ${[
-                      ['price', en ? 'Price' : 'نرخ', postState.gpAccent || '#f8fafc'],
-                      ['title', en ? 'Title' : 'ناو', postState.gpTitleColor || '#ffffff'],
-                      ['sub', en ? 'Subtitle' : 'ژێرناو', postState.gpSubColor || '#f8fafc'],
-                      ['badge', en ? 'Plan' : 'پاکێج', postState.gpBadgeColor || '#f1f5f9'],
-                      ['desc', en ? 'Desc' : 'وەسف', postState.gpDescColor || '#cbd5e1'],
-                      ['bg', en ? 'BG' : 'باکگراوند', postState.gpBgColor || '#000000'],
-                      ['glow', en ? 'Glow' : 'ڕووناکی', postState.gpGlowColor || (postState.gpTemplate === 'strips' ? '#107c38' : '#ffffff')],
-                      ['line', en ? 'Lines' : 'هێڵ', postState.gpLineColor || '#ffffff'],
-                      ['logo', en ? 'Logo' : 'لۆگۆ', postState.gpLogoTint || '#ffffff']
-                    ].map(([k, lbl, dot]) => {
-                      const act = (postState.gpColorTarget || 'price') === k || (k === 'price' && postState.gpColorTarget === 'price2');
-                      return `<button type="button" onclick="postState.gpColorTarget='${k}'; renderPostMakerTab();"
-                        class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer transition ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">
-                        <span class="w-2.5 h-2.5 rounded-full border border-white/30" style="background-color:${dot}"></span>
-                        <span>${lbl}</span>
-                      </button>`;
-                    }).join('')}
-                  </div>
-                ` : ''}
-
-                <!-- 30 Expanded Color Swatches -->
-                ${(() => {
-                  const curVal = postState.mode === 'gp' ? getGpColorTargetValue() : (postState.colorHex || '#16a34a');
-                  return `
-                    <div class="grid grid-cols-10 gap-1.5">
-                      ${PM_COLOR_SWATCHES.map(c => {
-                        const act = curVal.toLowerCase() === c.hex.toLowerCase();
-                        return `<button type="button" onclick="applyGpColorTarget('${c.hex}', true)"
-                          class="w-6 h-6 rounded-full border-2 cursor-pointer transition ${act ? 'border-[var(--foreground)] scale-110 ring-2 ring-[#107C10]/40' : 'border-white/20 hover:scale-105'}"
-                          style="background-color:${c.hex}" title="${c.label}"></button>`;
-                      }).join('')}
-                    </div>
-                    <!-- Native Color Picker + Live HEX Code -->
-                    <div class="flex items-center gap-2 pt-0.5">
-                      <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[11px] font-bold cursor-pointer shrink-0">
-                        <input id="pmNativeColor" type="color" value="${esc(curVal)}"
-                          oninput="applyGpColorTarget(this.value, false)"
-                          class="w-5 h-5 rounded border-0 bg-transparent cursor-pointer" />
-                        <span>${en ? 'Custom' : 'ڕەنگی تر'}</span>
-                      </label>
-                      <input id="pmHexInput" dir="ltr" maxlength="7" value="${esc(curVal.toUpperCase())}" placeholder="#FFFFFF"
-                        oninput="if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(this.value.trim())) applyGpColorTarget(this.value.trim(), false);"
-                        onchange="applyGpColorTarget(this.value.trim(), true);"
-                        class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-mono font-bold uppercase" />
-                    </div>
-                  `;
-                })()}
-
-                <!-- Contextual Sub-Controls for Active Target -->
-                ${postState.mode === 'gp' && ((postState.gpColorTarget || 'price') === 'price' || postState.gpColorTarget === 'price2') ? `
-                  <div class="pt-2 border-t border-[var(--border)] space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Price Fill Mode' : 'شێوازی ڕەنگی نرخ'}</span>
-                      <div class="flex items-center gap-1 text-[10px] font-extrabold">
-                        <button type="button" onclick="postState.gpPriceGrad=false; postState.gpColorTarget='price'; renderPostMakerTab();"
-                          class="px-2 py-1 rounded-md border cursor-pointer ${!postState.gpPriceGrad ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${en ? 'Solid' : 'تەخت'}</button>
-                        <button type="button" onclick="postState.gpPriceGrad=true; renderPostMakerTab();"
-                          class="px-2 py-1 rounded-md border cursor-pointer ${postState.gpPriceGrad ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${en ? 'Gradient' : 'تێکەڵ (Gradient)'}</button>
-                      </div>
-                    </div>
-                    ${postState.gpPriceGrad ? `
-                      <div class="flex items-center gap-2 text-[10px] font-bold">
-                        <button type="button" onclick="postState.gpColorTarget='price'; renderPostMakerTab();"
-                          class="flex-1 inline-flex items-center justify-center gap-1.5 py-1 rounded-lg border cursor-pointer ${(postState.gpColorTarget || 'price') === 'price' ? 'border-[#107C10] xbox-soft-bg' : 'border-[var(--border)] bg-[var(--card)]'}">
-                          <span class="w-3 h-3 rounded-full border border-white/25" style="background:${postState.gpAccent || '#f8fafc'}"></span>${en ? 'Start' : 'سەرەتا'}
-                        </button>
-                        <button type="button" onclick="postState.gpColorTarget='price2'; renderPostMakerTab();"
-                          class="flex-1 inline-flex items-center justify-center gap-1.5 py-1 rounded-lg border cursor-pointer ${postState.gpColorTarget === 'price2' ? 'border-[#107C10] xbox-soft-bg' : 'border-[var(--border)] bg-[var(--card)]'}">
-                          <span class="w-3 h-3 rounded-full border border-white/25" style="background:${postState.gpPriceGradEnd || '#94a3b8'}"></span>${en ? 'End' : 'کۆتایی'}
-                        </button>
-                        ${[['h', '↔'], ['v', '↕'], ['d', '↘']].map(([ang, sym]) => `
-                          <button type="button" onclick="postState.gpPriceGradAngle='${ang}'; renderPostMakerTab();"
-                            class="w-7 h-7 rounded-lg border cursor-pointer font-extrabold ${(postState.gpPriceGradAngle || 'h') === ang ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${sym}</button>
-                        `).join('')}
-                      </div>
-                      <div class="grid grid-cols-4 gap-1">
-                        ${PM_GRAD_PRESETS.map(g => `
-                          <button type="button" onclick="postState.gpAccent='${g.c1}'; postState.gpPriceGradEnd='${g.c2}'; postState.gpPriceGrad=true; postState.colorHex='${g.c1}'; postState.colorFg=isLightHex('${g.c1}')?'#0f172a':'#ffffff'; postState.gpActiveTheme='custom'; renderPostMakerTab();"
-                            class="py-1 px-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] text-[9px] font-extrabold text-white cursor-pointer"
-                            style="background: linear-gradient(90deg, ${g.c1}, ${g.c2}); text-shadow: 0 1px 2px rgba(0,0,0,0.8);">${g.label}</button>
-                        `).join('')}
-                      </div>
-                    ` : ''}
-                  </div>
-                ` : postState.mode === 'gp' && postState.gpColorTarget === 'bg' ? `
-                  <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
-                    <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Dark Studio Base Colors' : 'ڕەنگی باکگراوندی تاریک'}</span>
-                    <div class="grid grid-cols-4 gap-1">
-                      ${PM_BG_PRESETS.map(b => `
-                        <button type="button" onclick="postState.gpBgColor='${b.hex}'; postState.gpActiveTheme='custom'; renderPostMakerTab();"
-                          class="flex items-center gap-1 py-1 px-1.5 rounded-lg border text-[9px] font-bold cursor-pointer ${(postState.gpBgColor || '#000000').toLowerCase() === b.hex ? 'border-[#107C10] ring-1 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[var(--card)]">
-                          <span class="w-3 h-3 rounded-full shrink-0 border border-white/25" style="background:${b.hex}"></span>
-                          <span class="truncate">${b.label.replace('Pure ','').replace('Dark ','').replace('Deep ','').replace('Midnight ','')}</span>
-                        </button>
-                      `).join('')}
-                    </div>
-                  </div>
-                ` : postState.mode === 'gp' && postState.gpColorTarget === 'glow' ? `
-                  <label class="block pt-2 border-t border-[var(--border)] space-y-1">
-                    <div class="flex justify-between text-[11px] font-bold text-[var(--muted-foreground)]">
-                      <span>${en ? 'Spotlight / Glow Intensity' : 'توندی ڕووناکی / گڵۆو'}</span>
-                      <span id="pmGpGlowOpR" class="tabular-nums">${postState.gpGlowOpacity ?? (postState.gpTemplate === 'strips' ? 34 : 11)}%</span>
-                    </div>
-                    <input type="range" min="0" max="80" value="${postState.gpGlowOpacity ?? (postState.gpTemplate === 'strips' ? 34 : 11)}"
-                      oninput="postState.gpGlowOpacity=Number(this.value); document.getElementById('pmGpGlowOpR').textContent=this.value+'%'; drawPostCanvas();"
-                      class="w-full accent-[#107C10]" />
-                  </label>
-                ` : postState.mode === 'gp' && postState.gpColorTarget === 'line' ? `
-                  <label class="block pt-2 border-t border-[var(--border)] space-y-1">
-                    <div class="flex justify-between text-[11px] font-bold text-[var(--muted-foreground)]">
-                      <span>${en ? 'Lines & Corner Opacity' : 'ڕوونی هێڵ و گۆشەکان'}</span>
-                      <span id="pmGpLineOpR" class="tabular-nums">${postState.gpLineOpacity ?? 24}%</span>
-                    </div>
-                    <input type="range" min="0" max="100" value="${postState.gpLineOpacity ?? 24}"
-                      oninput="postState.gpLineOpacity=Number(this.value); document.getElementById('pmGpLineOpR').textContent=this.value+'%'; drawPostCanvas();"
-                      class="w-full accent-[#107C10]" />
-                  </label>
-                ` : ''}
-              </div>
-
-              ${postState.mode === 'game' ? `
-                <!-- Auto-publish to Homepage Xbox Games on Download -->
-                <div class="rounded-2xl border border-[#107C10]/40 xbox-soft-bg p-3.5 space-y-2.5 text-xs">
-                  <label class="flex items-center gap-2 font-extrabold text-[#16a34a] cursor-pointer">
-                    <input type="checkbox" ${postState.publishOnSave ? 'checked' : ''} onchange="postState.publishOnSave=this.checked;" class="accent-[#16a34a] w-4 h-4" />
-                    <span>${en ? 'Auto-add to Homepage Xbox Games on Save/Download' : 'لە کاتی داگرتندا ڕاستەوخۆ بیخە بەشی یارییەکانی Xbox لە پەڕەی سەرەتا'}</span>
-                  </label>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <label class="block space-y-1">
-                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Regular Price (after sale)' : 'نرخی ئاسایی (دوای داشکاندن)'}</span>
-                      <input value="${esc(postState.oldPriceText || '')}" dir="ltr" placeholder="55,000"
-                        oninput="postState.oldPriceText=this.value;"
-                        class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold tabular-nums" />
-                    </label>
-                    <label class="block space-y-1">
-                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'When discount ends' : 'کاتێک داشکاندن تەواو دەبێت'}</span>
-                      <select onchange="postState.onSaleEnd=this.value;" class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
-                        <option value="regular" ${postState.onSaleEnd !== 'remove' ? 'selected' : ''}>${en ? 'Change to regular price' : 'بگۆڕە بۆ نرخی ئاسایی'}</option>
-                        <option value="remove" ${postState.onSaleEnd === 'remove' ? 'selected' : ''}>${en ? 'Remove from homepage' : 'ڕەش ببێتەوە لە پەڕەی سەرەتا'}</option>
-                      </select>
-                    </label>
-                    <label class="block space-y-1">
-                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Discount Start Date' : 'بەرواری دەستپێکردنی داشکاندن'}</span>
-                      <input type="date" value="${esc(postState.startDateText || '')}" dir="ltr"
-                        onchange="postState.startDateText=this.value;"
-                        class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold" />
-                    </label>
-                    <label class="block space-y-1">
-                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Discount End Date' : 'بەرواری تەواوبوونی داشکاندن'}</span>
-                      <input type="date" value="${esc(postState.endDateText || '')}" dir="ltr"
-                        onchange="postState.endDateText=this.value; drawPostCanvas();"
-                        class="w-full h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-semibold" />
-                    </label>
-                  </div>
-                  <div class="flex justify-end">
-                    <button type="button" onclick="publishPostGameToCatalog(true)" class="px-3 py-1.5 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold cursor-pointer">
-                      ✓ ${en ? 'Publish to Store Now' : 'دانان لە فرۆشگا ئێستا'}
-                    </button>
-                  </div>
-                </div>
-              ` : ''}
-
-              <!-- Toggles -->
-              <div class="space-y-2 text-xs font-bold">
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" ${postState.showDiscount ? 'checked' : ''} onchange="postState.showDiscount=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
-                  <span>${en ? 'SHOW "DISCOUNT" TAG (%)' : 'نیشاندانی تاگی داشکاندن (%)'}</span>
-                  <input type="number" min="1" max="99" value="${esc(postState.discountPctText || '')}" placeholder="%"
-                    oninput="postState.discountPctText=this.value.replace(/[^0-9]/g,'').slice(0,2); drawPostCanvas();"
-                    class="ms-auto w-16 h-7 px-2 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-bold tabular-nums text-center" dir="ltr" />
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" ${postState.showEndDate ? 'checked' : ''} onchange="postState.showEndDate=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
-                  <span>${en ? 'SHOW OFFER END DATE' : 'نیشاندانی بەرواری تەواوبوونی داشکاندن'}</span>
-                  <input type="date" value="${esc(postState.endDateText)}" onchange="postState.endDateText=this.value; drawPostCanvas();" class="ms-auto h-7 px-2 rounded bg-[var(--background)] border border-[var(--border)] text-xs" dir="ltr" />
-                </label>
-                ${postState.mode !== 'gp' ? `
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" ${postState.showWatermark ? 'checked' : ''} onchange="postState.showWatermark=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
-                  <span>${en ? 'Show Store Name Watermark' : 'نیشاندانی ناوی فرۆشگا (Muhamad Ahmad)'}</span>
-                </label>` : ''}
               </div>
             </div>
 
-            <!-- Live 2K HD (2160x2160) Canvas Preview + Copy/Save/Caption -->
-            <div class="lg:col-span-6 space-y-3">
-              <div class="aspect-square w-full max-w-[440px] mx-auto rounded-2xl overflow-hidden border border-[var(--border)] shadow-lg bg-[#0b110d]">
-                <canvas id="postMakerCanvas" dir="ltr" width="2160" height="2160" class="w-full h-full block"></canvas>
+            <!-- Clean Segmented Editor Tabs (right below sticky preview on mobile!) -->
+            <div class="order-2 lg:order-1 lg:col-span-7 space-y-3 min-w-0">
+              <div class="grid ${isGp ? 'grid-cols-4' : 'grid-cols-3'} gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                ${tabDefs.map(([k, lbl]) => `
+                  <button type="button" onclick="postState.pmActiveTab='${k}'; renderPostMakerTab();"
+                    class="py-2 px-1 rounded-lg text-[11px] sm:text-xs font-extrabold cursor-pointer transition truncate ${activeTab === k ? 'xbox-btn shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${lbl}</button>
+                `).join('')}
               </div>
-              <div class="grid grid-cols-3 gap-2 max-w-[440px] mx-auto">
-                <button type="button" onclick="copyPostImage()" class="py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
-                  📋 ${en ? 'Copy Img' : 'کۆپی وێنە'}
-                </button>
-                <button type="button" onclick="savePostImage()" class="py-2.5 px-3 rounded-xl xbox-btn text-xs font-bold cursor-pointer">
-                  ⬇ ${en ? 'Save HD PNG' : 'داگرتن HD'}
-                </button>
-                <button type="button" onclick="copyText(buildPostCaptionText(), isEn() ? 'Caption copied!' : 'کاپشن کۆپیکرا!')" class="py-2.5 px-3 rounded-xl xbox-soft-bg text-[#16a34a] text-xs font-bold cursor-pointer">
-                  📝 ${en ? 'Caption' : 'کاپشن'}
-                </button>
+              <div class="min-w-0">
+                ${activeTabBody}
               </div>
             </div>
           </div>
