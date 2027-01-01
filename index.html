@@ -4938,21 +4938,22 @@
       postState.gpSubLogoText = 'GAME PASS';
       postState.gpBadgeText = badge;
       postState.gpLogoStyle = plan.logoStyle || 'neon';
-      postState.gpAccent = plan.accentColor || '#107C10';
+      postState.gpAccent = '#f8fafc';
       postState.gpDurationLabel = (dur.labelEn || getGpDurLabel(dur)).toUpperCase();
       postState.priceText = Math.round(pr.home).toLocaleString('en-US');
       postState.gpCardImage = getGpCardImage(plan);
       postState.gpBgChoice = postState.gpCardImage || './assets/gp-ultimate.jpg';
-      postState.gpBgDarkness = 72;
+      postState.gpBgDarkness = 68;
       postState.gpDescription = plan.tagline || '';
       postState.gpShowPrice = true;
-      postState.gpPriceSize = 72;
+      postState.gpPriceSize = 84;
       postState.gpPriceStyle = 'plain';
       postState.gpFontFamily = 'Cairo';
       postState.gpTextScale = 100;
       postState.gpTextShadow = true;
       postState.showDiscount = false;
       postState.showEndDate = false;
+      postState.showWatermark = false;
       setAdminTab('postmaker');
     }
 
@@ -5295,7 +5296,7 @@
                         class="w-full h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold" />
                     </label>
                     <label class="block space-y-1 text-xs">
-                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Box Text' : 'ناو بۆکس'}</span>
+                      <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Plan Text' : 'جۆری پاکێج'}</span>
                       <input value="${esc(postState.gpBadgeText || 'ULTIMATE')}" dir="ltr" oninput="postState.gpBadgeText=this.value; drawPostCanvas();"
                         class="w-full h-9 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-extrabold" />
                     </label>
@@ -5315,12 +5316,12 @@
                       class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold" />
                   </div>
 
-                  <!-- Editable Description / Note -->
+                  <!-- Editable Bottom Description / Note -->
                   <label class="block space-y-1 text-xs">
-                    <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'DESCRIPTION (OPTIONAL)' : 'وەسف / تێبینی (ئارەزوومەندانە)'}</span>
-                    <input value="${esc(postState.gpDescription || '')}" placeholder="${en ? 'e.g. 400+ games + Online + EA Play' : 'بۆ نموونە: ٤٠٠+ یاری + ئۆنلاین + EA Play'}"
+                    <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'BOTTOM DESCRIPTION' : 'وەسف لە خوارەوە (Description)'}</span>
+                    <textarea rows="2" placeholder="${en ? 'e.g. 400+ games + Online + EA Play' : 'بۆ نموونە: ٤٠٠+ یاری + ئۆنلاین + EA Play'}"
                       oninput="postState.gpDescription=this.value; drawPostCanvas();"
-                      class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold" />
+                      class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold resize-none">${esc(postState.gpDescription || '')}</textarea>
                   </label>
 
                   <!-- Customize Text (Font Family + Size Scale + Shadow) -->
@@ -5516,10 +5517,11 @@
                   <span>${en ? 'SHOW OFFER END DATE' : 'نیشاندانی بەرواری تەواوبوونی داشکاندن'}</span>
                   <input type="date" value="${esc(postState.endDateText)}" onchange="postState.endDateText=this.value; drawPostCanvas();" class="ms-auto h-7 px-2 rounded bg-[var(--background)] border border-[var(--border)] text-xs" dir="ltr" />
                 </label>
+                ${postState.mode !== 'gp' ? `
                 <label class="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" ${postState.showWatermark ? 'checked' : ''} onchange="postState.showWatermark=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
                   <span>${en ? 'Show Store Name Watermark' : 'نیشاندانی ناوی فرۆشگا (Muhamad Ahmad)'}</span>
-                </label>
+                </label>` : ''}
               </div>
             </div>
 
@@ -5580,54 +5582,79 @@
       ctx.clearRect(0, 0, W, H);
 
       if (postState.mode === 'gp') {
-        const accent = postState.gpAccent || '#16a34a';
+        const accent = postState.gpAccent || '#f8fafc';
         const bgUrl = postState.gpCardImage || '';
 
-        // Base dark moody gradient
-        const baseGrad = ctx.createLinearGradient(0, 0, 0, H);
-        baseGrad.addColorStop(0, '#0a120f');
-        baseGrad.addColorStop(1, '#040706');
-        ctx.fillStyle = baseGrad;
+        // Pure pitch-black obsidian base (Design 1)
+        ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, W, H);
 
-        // Selected background art (collage or uploaded custom BG)
+        // Darkened desaturated vertical game-art strips on left & right edges
         const gpBgImg = bgUrl ? await loadCanvasImg(bgUrl) : null;
         if (gen !== _pmDrawGen) return;
-        if (gpBgImg) {
+        const darkPct = Math.max(0, Math.min(95, Number(postState.gpBgDarkness ?? 68))) / 100;
+        const stripAlpha = Math.max(0, Math.min(0.95, 1 - darkPct * 0.8));
+
+        if (gpBgImg && stripAlpha > 0.01) {
           const iw = gpBgImg.naturalWidth || gpBgImg.width;
           const ih = gpBgImg.naturalHeight || gpBgImg.height;
           const sc = Math.max(W / iw, H / ih);
           const dw = iw * sc, dh = ih * sc;
-          ctx.drawImage(gpBgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          const dx = (W - dw) / 2, dyImg = (H - dh) / 2;
+
+          ctx.save();
+          ctx.globalAlpha = stripAlpha;
+          try { ctx.filter = 'grayscale(82%) contrast(1.12)'; } catch (_) {}
+          ctx.drawImage(gpBgImg, dx, dyImg, dw, dh);
+          try { ctx.filter = 'none'; } catch (_) {}
+          ctx.restore();
+
+          // Pitch-black center column & crisp vertical panel gaps (Design 1 look)
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(106, 0, 18, H);     // left gap divider
+          ctx.fillRect(236, 0, 608, H);    // clean pitch-black center column
+          ctx.fillRect(956, 0, 18, H);     // right gap divider
+
+          // Subtle soft feather along inner edges of side strips
+          const fLeft = ctx.createLinearGradient(124, 0, 236, 0);
+          fLeft.addColorStop(0, 'rgba(0,0,0,0)');
+          fLeft.addColorStop(1, 'rgba(0,0,0,0.88)');
+          ctx.fillStyle = fLeft;
+          ctx.fillRect(124, 0, 112, H);
+
+          const fRight = ctx.createLinearGradient(844, 0, 956, 0);
+          fRight.addColorStop(0, 'rgba(0,0,0,0.88)');
+          fRight.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = fRight;
+          ctx.fillRect(844, 0, 112, H);
+
+          // Smooth top & bottom obsidian fade so side strips emerge softly around center
+          const tbFade = ctx.createLinearGradient(0, 0, 0, H);
+          tbFade.addColorStop(0, 'rgba(0,0,0,0.96)');
+          tbFade.addColorStop(0.24, 'rgba(0,0,0,0.35)');
+          tbFade.addColorStop(0.55, 'rgba(0,0,0,0.28)');
+          tbFade.addColorStop(0.84, 'rgba(0,0,0,0.88)');
+          tbFade.addColorStop(1, 'rgba(0,0,0,0.99)');
+          ctx.fillStyle = tbFade;
+          ctx.fillRect(0, 0, W, H);
         }
 
-        // Dynamic dark/light overlay controlled by user's Brightness/Darkness slider (0..95)
-        const darkPct = Math.max(0, Math.min(95, Number(postState.gpBgDarkness ?? 72))) / 100;
-        const a0 = (darkPct * 0.88).toFixed(3);
-        const a1 = (Math.min(0.98, darkPct * 1.04)).toFixed(3);
-        const a2 = (Math.min(0.99, darkPct * 1.18)).toFixed(3);
-        const ov = ctx.createRadialGradient(W / 2, H * 0.45, 70, W / 2, H * 0.45, 650);
-        ov.addColorStop(0, `rgba(6, 12, 10, ${a0})`);
-        ov.addColorStop(0.55, `rgba(4, 8, 7, ${a1})`);
-        ov.addColorStop(1, `rgba(2, 5, 4, ${a2})`);
-        ctx.fillStyle = ov;
-        ctx.fillRect(0, 0, W, H);
-
-        // Subtle green ambient glow behind logo
-        const rg = ctx.createRadialGradient(W / 2, 290, 20, W / 2, 290, 320);
-        rg.addColorStop(0, accent + '2e');
-        rg.addColorStop(1, accent + '00');
+        // Restrained dark-emerald halo directly behind the white Xbox sphere
+        const rg = ctx.createRadialGradient(W / 2, 268, 18, W / 2, 268, 250);
+        rg.addColorStop(0, 'rgba(16, 124, 56, 0.34)');
+        rg.addColorStop(0.55, 'rgba(10, 74, 34, 0.14)');
+        rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = rg;
         ctx.fillRect(0, 0, W, H);
 
         // Official Crisp White Xbox Sphere Logo (from user-provided PNG)
         const xboxLogoImg = await loadCanvasImg('./assets/xbox-logo-white.png');
         if (gen !== _pmDrawGen) return;
-        const sx = W / 2, sy = 270, sr = 84;
+        const sx = W / 2, sy = 264, sr = 86;
         if (xboxLogoImg) {
           ctx.save();
-          ctx.shadowColor = 'rgba(0,0,0,0.45)';
-          ctx.shadowBlur = 18;
+          ctx.shadowColor = 'rgba(0,0,0,0.5)';
+          ctx.shadowBlur = 20;
           ctx.drawImage(xboxLogoImg, sx - sr, sy - sr, sr * 2, sr * 2);
           ctx.restore();
         }
@@ -5641,21 +5668,21 @@
         const mainWord = (postState.gpMainLogoText || 'XBOX').toUpperCase();
         ctx.textAlign = 'center';
         ctx.fillStyle = '#ffffff';
-        let mSize = Math.round(112 * gpScale);
+        let mSize = Math.round(118 * gpScale);
         ctx.font = `900 ${mSize}px ${gpFont}`;
-        while (mSize > 48 && ctx.measureText(mainWord).width > W - 140) {
+        while (mSize > 50 && ctx.measureText(mainWord).width > W - 260) {
           mSize -= 4;
           ctx.font = `900 ${mSize}px ${gpFont}`;
         }
-        ctx.shadowColor = gpUseShadow ? 'rgba(0,0,0,0.75)' : 'transparent';
+        ctx.shadowColor = gpUseShadow ? 'rgba(0,0,0,0.8)' : 'transparent';
         ctx.shadowBlur = gpUseShadow ? 18 : 0;
-        ctx.fillText(mainWord, W / 2, 468);
+        ctx.fillText(mainWord, W / 2, 466);
 
         // Subtitle ("GAME PASS" — editable)
         const subWord = (postState.gpSubLogoText || 'GAME PASS').toUpperCase();
-        let sSize = Math.round(54 * gpScale);
+        let sSize = Math.round(56 * gpScale);
         ctx.font = `800 ${sSize}px ${gpFont}`;
-        while (sSize > 26 && ctx.measureText(subWord).width > W - 160) {
+        while (sSize > 28 && ctx.measureText(subWord).width > W - 260) {
           sSize -= 2;
           ctx.font = `800 ${sSize}px ${gpFont}`;
         }
@@ -5663,65 +5690,46 @@
         ctx.fillText(subWord, W / 2, 540);
         ctx.shadowBlur = 0;
 
-        // Boxed Plan Badge ("ULTIMATE" / "PREMIUM" / "ESSENTIAL" / "PC" / "NOTICE")
+        // Frameless wide-tracked Plan Label ("ULTIMATE" / "PREMIUM" / "ESSENTIAL" / "PC" — NO border box)
         const badgeWord = (postState.gpBadgeText || 'ULTIMATE').toUpperCase();
-        const bFontSize = Math.round(34 * gpScale);
+        const bFontSize = Math.round(36 * gpScale);
         ctx.font = `800 ${bFontSize}px ${gpFont}`;
-        const bw = Math.min(W - 140, Math.max(250, ctx.measureText(badgeWord).width + 68));
-        const bh = Math.round(62 * Math.max(0.9, gpScale));
-        const bx = W / 2 - bw / 2, by = 568;
-        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-        ctx.lineWidth = 3;
-        drawRoundRect(ctx, bx, by, bw, bh, 6);
-        ctx.fillStyle = 'rgba(0,0,0,0.34)';
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(badgeWord, W / 2, by + bh / 2 + 1);
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        const trackedBadge = badgeWord.split('').join('\u2009');
         ctx.textBaseline = 'alphabetic';
+        if (ctx.measureText(trackedBadge).width < W - 280) {
+          ctx.fillText(trackedBadge, W / 2, 608);
+        } else {
+          ctx.fillText(badgeWord, W / 2, 608);
+        }
 
-        // Flanking Horizontal Lines + Duration ("── 1 MONTH ──")
+        // Flanking Hairline Lines + Duration ("── 1 MONTH ──")
         const durLbl = (postState.gpDurationLabel || '1 MONTH').toUpperCase();
         ctx.direction = /[\u0600-\u06FF]/.test(durLbl) ? 'rtl' : 'ltr';
         ctx.font = `700 ${Math.round(30 * gpScale)}px ${gpFont}`;
         const dwText = ctx.measureText(durLbl).width;
-        const dy = by + bh + 66;
-        ctx.fillStyle = 'rgba(255,255,255,0.94)';
+        const dy = 700;
+        ctx.fillStyle = 'rgba(203,213,225,0.92)';
         ctx.fillText(durLbl, W / 2, dy);
         ctx.direction = 'ltr';
-        ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+        ctx.strokeStyle = 'rgba(148,163,184,0.34)';
         ctx.lineWidth = 2;
         const lineGap = dwText / 2 + 28;
-        if (W / 2 - lineGap > 100) {
+        if (W / 2 - lineGap > 240) {
           ctx.beginPath();
-          ctx.moveTo(140, dy - 10);
+          ctx.moveTo(252, dy - 10);
           ctx.lineTo(W / 2 - lineGap, dy - 10);
           ctx.moveTo(W / 2 + lineGap, dy - 10);
-          ctx.lineTo(W - 140, dy - 10);
+          ctx.lineTo(W - 252, dy - 10);
           ctx.stroke();
         }
 
-        // Editable Description / Note (auto RTL/LTR)
-        const descTxt = String(postState.gpDescription || '').trim();
-        let nextY = dy + 62;
-        if (descTxt) {
-          ctx.direction = /[\u0600-\u06FF]/.test(descTxt) ? 'rtl' : 'ltr';
-          ctx.fillStyle = 'rgba(226, 232, 240, 0.94)';
-          ctx.font = `700 ${Math.round(30 * gpScale)}px ${gpFont}`;
-          ctx.shadowColor = gpUseShadow ? 'rgba(0,0,0,0.7)' : 'transparent';
-          ctx.shadowBlur = gpUseShadow ? 10 : 0;
-          ctx.fillText(descTxt.slice(0, 62), W / 2, dy + 54);
-          ctx.shadowBlur = 0;
-          ctx.direction = 'ltr';
-          nextY = dy + 98;
-        }
-
-        // Clean Scalable Price (default: plain clean text with zero clunky box)
+        // Clean Big Price (default: pure white, NO box)
         const pTxt = String(postState.priceText || '').trim();
+        const priceY = 746;
         if (postState.gpShowPrice !== false && pTxt) {
           const fullPrice = `${pTxt} ${postState.currency || 'د.ع'}`;
-          const pSize = Math.max(44, Math.min(108, Number(postState.gpPriceSize ?? 72)));
+          const pSize = Math.max(44, Math.min(108, Number(postState.gpPriceSize ?? 84)));
           const pStyle = postState.gpPriceStyle || 'plain';
           ctx.font = `900 ${pSize}px ${gpFont}`;
           if (pStyle === 'plain') {
@@ -5729,13 +5737,13 @@
             ctx.shadowColor = gpUseShadow ? 'rgba(0,0,0,0.85)' : 'transparent';
             ctx.shadowBlur = gpUseShadow ? 18 : 0;
             ctx.textBaseline = 'middle';
-            ctx.fillText(fullPrice, W / 2, nextY + pSize * 0.56);
+            ctx.fillText(fullPrice, W / 2, priceY + pSize * 0.68);
             ctx.textBaseline = 'alphabetic';
             ctx.shadowBlur = 0;
           } else if (pStyle === 'outline') {
-            const pw = Math.min(W - 120, Math.max(320, ctx.measureText(fullPrice).width + 76));
+            const pw = Math.min(W - 240, Math.max(320, ctx.measureText(fullPrice).width + 76));
             const ph = Math.round(pSize * 1.42);
-            drawRoundRect(ctx, W / 2 - pw / 2, nextY, pw, ph, 18);
+            drawRoundRect(ctx, W / 2 - pw / 2, priceY, pw, ph, 18);
             ctx.fillStyle = 'rgba(0,0,0,0.28)';
             ctx.fill();
             ctx.strokeStyle = accent;
@@ -5743,26 +5751,57 @@
             ctx.stroke();
             ctx.fillStyle = '#ffffff';
             ctx.textBaseline = 'middle';
-            ctx.fillText(fullPrice, W / 2, nextY + ph / 2 + 2);
+            ctx.fillText(fullPrice, W / 2, priceY + ph / 2 + 2);
             ctx.textBaseline = 'alphabetic';
           } else {
-            const pw = Math.min(W - 120, Math.max(320, ctx.measureText(fullPrice).width + 76));
+            const pw = Math.min(W - 240, Math.max(320, ctx.measureText(fullPrice).width + 76));
             const ph = Math.round(pSize * 1.42);
-            drawRoundRect(ctx, W / 2 - pw / 2, nextY, pw, ph, 20);
+            drawRoundRect(ctx, W / 2 - pw / 2, priceY, pw, ph, 20);
             ctx.fillStyle = accent;
             ctx.fill();
             ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
             ctx.textBaseline = 'middle';
-            ctx.fillText(fullPrice, W / 2, nextY + ph / 2 + 2);
+            ctx.fillText(fullPrice, W / 2, priceY + ph / 2 + 2);
             ctx.textBaseline = 'alphabetic';
           }
         }
 
-        // Optional subtle watermark at bottom
-        if (postState.showWatermark) {
-          ctx.fillStyle = 'rgba(255,255,255,0.78)';
-          ctx.font = `700 26px ${gpFont}`;
-          ctx.fillText(state.settings.storeName || 'Muhamad Ahmad', W / 2, 1018);
+        // Bottom Description (replaces Muhamad Ahmad watermark completely)
+        const descRaw = String(postState.gpDescription || '').trim();
+        if (descRaw) {
+          const isRtlDesc = /[\u0600-\u06FF]/.test(descRaw);
+          ctx.direction = isRtlDesc ? 'rtl' : 'ltr';
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.9)';
+          const dSize = Math.round(28 * Math.min(1.15, Math.max(0.8, gpScale)));
+          ctx.font = `700 ${dSize}px ${gpFont}`;
+          ctx.shadowColor = gpUseShadow ? 'rgba(0,0,0,0.8)' : 'transparent';
+          ctx.shadowBlur = gpUseShadow ? 10 : 0;
+
+          // Wrap neatly into up to 2 centered lines at the bottom
+          const maxLineW = 580;
+          const explicitLines = descRaw.split('\n').map(l => l.trim()).filter(Boolean);
+          const wrapped = [];
+          explicitLines.forEach(line => {
+            const words = line.split(/\s+/);
+            let cur = '';
+            words.forEach(w => {
+              const test = cur ? `${cur} ${w}` : w;
+              if (ctx.measureText(test).width > maxLineW && cur) {
+                wrapped.push(cur);
+                cur = w;
+              } else {
+                cur = test;
+              }
+            });
+            if (cur) wrapped.push(cur);
+          });
+          const linesToDraw = wrapped.slice(0, 2);
+          const baseBottomY = linesToDraw.length === 2 ? 934 : 960;
+          linesToDraw.forEach((ln, idx) => {
+            ctx.fillText(ln, W / 2, baseBottomY + idx * (dSize + 12));
+          });
+          ctx.shadowBlur = 0;
+          ctx.direction = 'ltr';
         }
         return;
       }
