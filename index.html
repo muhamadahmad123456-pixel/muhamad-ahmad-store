@@ -185,20 +185,27 @@
             <p class="text-sm sm:text-base text-[var(--muted-foreground)] max-w-2xl leading-relaxed" data-i18n="heroDesc">
               لە فەیسبووکەوە بەرەو ئەپی تایبەتی خۆمان! چیتر پێویست ناکات چاوەڕێی جواب بیت — یارییەکەت هەڵبژێرە، جۆری ئەکاونت یان کۆد دیاری بکە، و ڕاستەوخۆ بە دیناری عێراقی داوای بکە.
             </p>
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-2.5 pt-1">
-              <button type="button" onclick="navigate('gamepass')" class="xbox-btn px-3 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5">
-                <span data-i18n="heroGpBtn">گەیم پاس</span>
-                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 rtl-flip shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
-              </button>
-              <button type="button" onclick="openStoreCategory('deals')" class="px-3 sm:px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm transition cursor-pointer shadow-sm flex items-center justify-center">
-                🔥 Hot Sell
-              </button>
-              <button type="button" onclick="openStoreDlcCategory()" class="px-3 sm:px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:text-sm transition cursor-pointer shadow-sm flex items-center justify-center">
-                💎 DLC
-              </button>
-              <button type="button" onclick="document.getElementById('catalogAnchor').scrollIntoView({behavior:'smooth'})" class="px-3 sm:px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center text-center" data-i18n="heroBrowseBtn">
-                هەموو یارییەکان
-              </button>
+            <div class="space-y-2.5 pt-1">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="navigate('gamepass')" class="xbox-btn px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5">
+                  <span data-i18n="heroGpBtn">گەیم پاس</span>
+                  <svg class="w-4 h-4 rtl-flip shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
+                </button>
+                <button type="button" onclick="document.getElementById('catalogAnchor').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold text-sm transition cursor-pointer" data-i18n="heroBrowseBtn">
+                  هەموو یارییەکان
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openStoreCategory('deals')" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-rose-500/60 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1">
+                  <span>🔥</span><span>Hot Sell</span>
+                </button>
+                <button type="button" onclick="openStoreDlcCategory()" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-purple-500/60 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1">
+                  <span>💎</span><span>DLC</span>
+                </button>
+                <button type="button" onclick="navigate('homeswitch')" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10]/60 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1">
+                  <span>⇄</span><span data-i18n="hsBannerShort">هۆم و سویچ</span>
+                </button>
+              </div>
             </div>
             <!-- Trust Stats -->
             <div class="grid grid-cols-3 gap-3 pt-3 border-t border-[var(--border)] max-w-lg">
@@ -256,42 +263,27 @@
         </div>
       </div>
 
-      <!-- Home & Switch Promo Strip (visible on mobile & desktop) -->
-      <button type="button" onclick="navigate('homeswitch')"
-        class="w-full p-4 rounded-2xl border border-[#107C10]/35 xbox-soft-bg hover:border-[#107C10] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-start transition cursor-pointer">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl xbox-btn flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-          </div>
-          <div class="min-w-0">
-            <div class="font-extrabold text-sm text-[var(--foreground)]" data-i18n="hsBannerTitle">هۆم و سویچ چییە؟ نزیکەی نیوەی پارەکەت بۆ دەگەڕێتەوە!</div>
-            <div class="text-xs text-[var(--muted-foreground)] mt-0.5" data-i18n="hsBannerSub">بۆ نموونە MW4 لە جیاتی 95,000 د.ع بە نزیکەی نیوەی نرخەکەی — بە گەرەنتی ٧ ساڵ ئەزموون.</div>
-          </div>
-        </div>
-        <span class="px-3.5 py-2 rounded-xl xbox-btn text-xs font-bold shrink-0 self-start sm:self-center" data-i18n="hsBannerBtn">زیاتر بزانە</span>
-      </button>
-
-      <!-- Search + Filter Bar -->
       <!-- Ending Soon (<24h) Live Deals Banner -->
-      <div id="endingSoonStrip" class="hidden rounded-2xl border border-rose-500/40 bg-gradient-to-r from-rose-500/15 via-amber-500/10 to-rose-500/10 p-3.5 space-y-2.5"></div>
+      <div id="endingSoonStrip" class="hidden rounded-2xl border border-rose-500/35 bg-gradient-to-r from-rose-500/12 via-amber-500/8 to-rose-500/8 p-3.5 space-y-2.5"></div>
 
-      <div id="catalogAnchor" class="space-y-3 scroll-mt-20">
+      <!-- Unified Search + Filters + Categories Card -->
+      <div id="catalogAnchor" class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5 sm:p-4 space-y-3 scroll-mt-20">
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="relative flex-1 min-w-0">
             <svg class="w-4 h-4 text-[var(--muted-foreground)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
             <input id="searchInput" type="search" oninput="renderCatalog()" data-i18n-placeholder="searchPh" placeholder="گەڕان بەدوای یاری، FC 25، GTA، گەیم پاس..."
-              class="w-full h-11 ps-10 pe-4 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
+              class="w-full h-11 ps-10 pe-4 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm" />
           </div>
           <div class="flex gap-2">
             <select id="consoleFilter" onchange="renderCatalog()" aria-label="Console"
-              class="h-11 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm flex-1 sm:flex-none">
+              class="h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm flex-1 sm:flex-none">
               <option value="all" data-i18n="allConsoles">هەموو ئامێرەکان</option>
               <option value="Series X|S">Xbox Series X|S</option>
               <option value="Xbox One">Xbox One</option>
               <option value="PC + Xbox">PC + Xbox</option>
             </select>
             <select id="sortFilter" onchange="renderCatalog()" aria-label="Sort"
-              class="h-11 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm flex-1 sm:flex-none">
+              class="h-11 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm flex-1 sm:flex-none">
               <option value="popular" data-i18n="sortPopular">بەناوبانگترین</option>
               <option value="price-asc" data-i18n="sortAsc">هەرزانترین بۆ گرانترین</option>
               <option value="price-desc" data-i18n="sortDesc">گرانترین بۆ هەرزانترین</option>
@@ -301,7 +293,7 @@
         </div>
 
         <!-- Category Chips -->
-        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 whitespace-nowrap"></div>
+        <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 whitespace-nowrap"></div>
       </div>
 
       <!-- Wishlist Banner when active -->
@@ -311,7 +303,7 @@
       </div>
 
       <!-- Results Count -->
-      <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-1">
         <span id="catalogCountText">پیشاندانی یارییەکان...</span>
         <button type="button" onclick="resetFilters()" id="resetFiltersBtn" class="hidden text-[#16a34a] font-semibold hover:underline cursor-pointer" data-i18n="clearFilters">سڕینەوەی فلتەرەکان</button>
       </div>
@@ -325,6 +317,21 @@
         <p class="text-sm text-[var(--muted-foreground)]" data-i18n="noGamesDesc">تکایە وشەیەکی تر بنووسە یان فلتەرەکان پاک بکەوە.</p>
         <button type="button" onclick="resetFilters()" class="xbox-btn px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer" data-i18n="showAllGames">پیشاندانی هەموو یارییەکان</button>
       </div>
+
+      <!-- Home & Switch Promo Strip (cleanly placed below games) -->
+      <button type="button" onclick="navigate('homeswitch')"
+        class="w-full p-4 rounded-2xl border border-[#107C10]/30 xbox-soft-bg hover:border-[#107C10] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-start transition cursor-pointer">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl xbox-btn flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-sm text-[var(--foreground)]" data-i18n="hsBannerTitle">هۆم و سویچ چییە؟ نزیکەی نیوەی پارەکەت بۆ دەگەڕێتەوە!</div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5" data-i18n="hsBannerSub">بۆ نموونە MW4 لە جیاتی 95,000 د.ع بە نزیکەی نیوەی نرخەکەی — بە گەرەنتی ٧ ساڵ ئەزموون.</div>
+          </div>
+        </div>
+        <span class="px-3.5 py-2 rounded-xl xbox-btn text-xs font-bold shrink-0 self-start sm:self-center" data-i18n="hsBannerBtn">زیاتر بزانە</span>
+      </button>
 
       <!-- Why Buy From Muhamad Ahmad -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
@@ -1652,6 +1659,7 @@
         hsBannerTitle: 'What is Home & Switch? Save nearly half the price!',
         hsBannerSub: 'Example: instead of 95,000 IQD for MW4, get it for ~half price with our 7-year guarantee.',
         hsBannerBtn: 'Learn More',
+        hsBannerShort: 'Home & Switch',
         newProdNewAccPriceLabel: 'New Account Price (Optional - IQD)',
         navGamePass: 'Game Pass',
         navGiftCards: 'Gift Cards',
@@ -9790,3 +9798,4 @@
   </div>
 </body>
 </html>
+tml>
