@@ -4942,7 +4942,8 @@
       postState.gpBgDarkness = 72;
       postState.gpDescription = plan.tagline || '';
       postState.gpShowPrice = true;
-      postState.gpPriceSize = 68;
+      postState.gpPriceSize = 72;
+      postState.gpPriceStyle = 'plain';
       postState.showDiscount = false;
       postState.showEndDate = false;
       setAdminTab('postmaker');
@@ -5268,13 +5269,13 @@
                   </label>
                 </div>
               ` : postState.mode === 'gp' ? `
-                <div class="space-y-2 p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                <div class="space-y-2.5 p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
                   <div class="flex items-center justify-between gap-2 text-xs">
                     <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
                       <input type="checkbox" ${postState.gpShowPrice !== false ? 'checked' : ''} onchange="postState.gpShowPrice=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
                       <span>${en ? 'Show Price' : 'نیشاندانی نرخ'}</span>
                     </label>
-                    <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Size:' : 'قەبارە:'} <strong id="pmGpPriceSizeReadout" class="tabular-nums">${postState.gpPriceSize ?? 68}px</strong></span>
+                    <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Size:' : 'قەبارە:'} <strong id="pmGpPriceSizeReadout" class="tabular-nums">${postState.gpPriceSize ?? 72}px</strong></span>
                   </div>
                   <div class="flex rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)]">
                     <input value="${esc(postState.priceText)}" dir="ltr" placeholder="25,000" oninput="postState.priceText=this.value; drawPostCanvas();"
@@ -5282,9 +5283,16 @@
                     <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; this.textContent=postState.currency; drawPostCanvas();"
                       class="px-4 h-11 bg-[#16a34a] text-white font-extrabold text-sm cursor-pointer">${esc(postState.currency)}</button>
                   </div>
-                  <input type="range" min="44" max="96" value="${postState.gpPriceSize ?? 68}"
+                  <input type="range" min="44" max="108" value="${postState.gpPriceSize ?? 72}"
                     oninput="postState.gpPriceSize=Number(this.value); document.getElementById('pmGpPriceSizeReadout').textContent=this.value+'px'; drawPostCanvas();"
                     class="w-full accent-[#107C10]" />
+                  <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+                    ${[['plain', en ? 'Plain' : 'سادە'], ['outline', en ? 'Outline' : 'چوارچێوە'], ['solid', en ? 'Solid' : 'پڕ']].map(([k, lbl]) => {
+                      const act = (postState.gpPriceStyle || 'plain') === k;
+                      return `<button type="button" onclick="postState.gpPriceStyle='${k}'; renderPostMakerTab();"
+                        class="py-1.5 rounded-lg border cursor-pointer ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`;
+                    }).join('')}
+                  </div>
                 </div>
               ` : `
                 <div class="space-y-1.5">
@@ -5306,15 +5314,36 @@
                 </div>
               ` : ''}
 
-              <!-- Price Label Color Circles -->
+              <!-- Customize Price / Accent Color (12 swatches + custom picker) -->
               <div class="space-y-1.5">
-                <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'PRICE LABEL COLOR' : 'ڕەنگی نرخی سەر وێنە'}</span>
-                <div class="flex flex-wrap items-center gap-2.5">
-                  ${POST_COLORS.map(c => `
-                    <button type="button" onclick="postState.colorHex='${c.hex}'; postState.colorFg='${c.fg}'; renderPostMakerTab();"
-                      class="w-9 h-9 rounded-full border-2 cursor-pointer transition ${postState.colorHex===c.hex ? 'border-[var(--foreground)] scale-110 ring-2 ring-[#107C10]/30' : 'border-transparent'}"
-                      style="background-color:${c.hex}" title="${c.label}"></button>
-                  `).join('')}
+                <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'CUSTOMIZE COLOR' : 'ڕەنگی نرخ و دیزاین (Customize)'}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${[
+                    { hex: '#f8fafc', fg: '#0f172a', label: 'White' },
+                    { hex: '#16a34a', fg: '#ffffff', label: 'Xbox Green' },
+                    { hex: '#22c55e', fg: '#0f172a', label: 'Bright Green' },
+                    { hex: '#f5b800', fg: '#0f172a', label: 'Gold' },
+                    { hex: '#f97316', fg: '#ffffff', label: 'Orange' },
+                    { hex: '#ef4444', fg: '#ffffff', label: 'Red' },
+                    { hex: '#ec4899', fg: '#ffffff', label: 'Pink' },
+                    { hex: '#a855f7', fg: '#ffffff', label: 'Purple' },
+                    { hex: '#8b5cf6', fg: '#ffffff', label: 'Violet' },
+                    { hex: '#06b6d4', fg: '#0f172a', label: 'Cyan' },
+                    { hex: '#38bdf8', fg: '#0f172a', label: 'Sky Blue' },
+                    { hex: '#2563eb', fg: '#ffffff', label: 'Blue' }
+                  ].map(c => {
+                    const cur = (postState.mode === 'gp' ? (postState.gpAccent || postState.colorHex) : postState.colorHex) || '#f8fafc';
+                    const act = cur.toLowerCase() === c.hex.toLowerCase();
+                    return `<button type="button" onclick="postState.colorHex='${c.hex}'; postState.colorFg='${c.fg}'; postState.gpAccent='${c.hex}'; renderPostMakerTab();"
+                      class="w-7 h-7 rounded-full border-2 cursor-pointer transition ${act ? 'border-[var(--foreground)] scale-110 ring-2 ring-[#107C10]/40' : 'border-white/25'}"
+                      style="background-color:${c.hex}" title="${c.label}"></button>`;
+                  }).join('')}
+                  <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[11px] font-bold cursor-pointer">
+                    <input type="color" value="${esc(postState.mode === 'gp' ? (postState.gpAccent || '#f8fafc') : (postState.colorHex || '#16a34a'))}"
+                      oninput="postState.colorHex=this.value; postState.gpAccent=this.value; postState.colorFg=isLightHex(this.value)?'#0f172a':'#ffffff'; drawPostCanvas();"
+                      class="w-5 h-5 rounded border-0 bg-transparent cursor-pointer" />
+                    <span>${en ? 'Custom' : 'ڕەنگی تر'}</span>
+                  </label>
                 </div>
               </div>
 
@@ -5478,44 +5507,17 @@
         ctx.fillStyle = rg;
         ctx.fillRect(0, 0, W, H);
 
-        // Crisp Clipped Official-Style Xbox Sphere Logo (zero stroke overflow)
-        const sx = W / 2, sy = 270, sr = 80;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
-        // Upper dark X-arc wedge
-        ctx.fillStyle = 'rgba(6, 12, 10, 0.96)';
-        ctx.beginPath();
-        ctx.moveTo(sx - 58, sy - 66);
-        ctx.quadraticCurveTo(sx, sy - 20, sx + 58, sy - 66);
-        ctx.lineTo(sx + 68, sy - 54);
-        ctx.quadraticCurveTo(sx, sy - 2, sx - 68, sy - 54);
-        ctx.closePath();
-        ctx.fill();
-        // Left curved diagonal cutout
-        ctx.beginPath();
-        ctx.moveTo(sx - 66, sy - 52);
-        ctx.quadraticCurveTo(sx - 12, sy - 6, sx - 4, sy + 20);
-        ctx.quadraticCurveTo(sx + 4, sy + 44, sx + 60, sy + 56);
-        ctx.lineTo(sx + 48, sy + 72);
-        ctx.quadraticCurveTo(sx - 10, sy + 56, sx - 24, sy + 20);
-        ctx.quadraticCurveTo(sx - 34, sy - 6, sx - 76, sy - 38);
-        ctx.closePath();
-        ctx.fill();
-        // Right curved diagonal cutout
-        ctx.beginPath();
-        ctx.moveTo(sx + 66, sy - 52);
-        ctx.quadraticCurveTo(sx + 12, sy - 6, sx + 4, sy + 20);
-        ctx.quadraticCurveTo(sx - 4, sy + 44, sx - 60, sy + 56);
-        ctx.lineTo(sx - 48, sy + 72);
-        ctx.quadraticCurveTo(sx + 10, sy + 56, sx + 24, sy + 20);
-        ctx.quadraticCurveTo(sx + 34, sy - 6, sx + 76, sy - 38);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+        // Official Crisp White Xbox Sphere Logo (from user-provided PNG)
+        const xboxLogoImg = await loadCanvasImg('./assets/xbox-logo-white.png');
+        if (gen !== _pmDrawGen) return;
+        const sx = W / 2, sy = 270, sr = 84;
+        if (xboxLogoImg) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.45)';
+          ctx.shadowBlur = 18;
+          ctx.drawImage(xboxLogoImg, sx - sr, sy - sr, sr * 2, sr * 2);
+          ctx.restore();
+        }
 
         // Main Logo Word ("XBOX" — editable)
         const mainWord = (postState.gpMainLogoText || 'XBOX').toUpperCase();
@@ -5581,38 +5583,58 @@
 
         // Editable Description / Note (auto RTL/LTR)
         const descTxt = String(postState.gpDescription || '').trim();
-        let nextY = 768;
+        let nextY = 780;
         if (descTxt) {
           ctx.direction = /[\u0600-\u06FF]/.test(descTxt) ? 'rtl' : 'ltr';
           ctx.fillStyle = 'rgba(226, 232, 240, 0.94)';
           ctx.font = '700 30px "Cairo", "Tajawal", system-ui, sans-serif';
           ctx.shadowColor = 'rgba(0,0,0,0.7)';
           ctx.shadowBlur = 10;
-          ctx.fillText(descTxt.slice(0, 62), W / 2, 754);
+          ctx.fillText(descTxt.slice(0, 62), W / 2, 756);
           ctx.shadowBlur = 0;
           ctx.direction = 'ltr';
-          nextY = 804;
+          nextY = 816;
         }
 
-        // Larger, Scalable Editable Price Pill
+        // Clean Scalable Price (default: plain clean text with zero clunky box)
         const pTxt = String(postState.priceText || '').trim();
         if (postState.gpShowPrice !== false && pTxt) {
           const fullPrice = `${pTxt} ${postState.currency || 'د.ع'}`;
-          const pSize = Math.max(44, Math.min(96, Number(postState.gpPriceSize ?? 68)));
+          const pSize = Math.max(44, Math.min(108, Number(postState.gpPriceSize ?? 72)));
+          const pStyle = postState.gpPriceStyle || 'plain';
           ctx.font = `900 ${pSize}px "Cairo", "Tajawal", system-ui, sans-serif`;
-          const pw = Math.min(W - 120, Math.max(340, ctx.measureText(fullPrice).width + 88));
-          const ph = Math.round(pSize * 1.48);
-          const py = nextY;
-          drawRoundRect(ctx, W / 2 - pw / 2, py, pw, ph, 26);
-          ctx.fillStyle = accent;
-          ctx.shadowColor = accent + '66';
-          ctx.shadowBlur = 22;
-          ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(fullPrice, W / 2, py + ph / 2 + 2);
-          ctx.textBaseline = 'alphabetic';
+          if (pStyle === 'plain') {
+            ctx.fillStyle = accent;
+            ctx.shadowColor = 'rgba(0,0,0,0.85)';
+            ctx.shadowBlur = 18;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(fullPrice, W / 2, nextY + pSize * 0.62);
+            ctx.textBaseline = 'alphabetic';
+            ctx.shadowBlur = 0;
+          } else if (pStyle === 'outline') {
+            const pw = Math.min(W - 120, Math.max(320, ctx.measureText(fullPrice).width + 76));
+            const ph = Math.round(pSize * 1.42);
+            drawRoundRect(ctx, W / 2 - pw / 2, nextY, pw, ph, 18);
+            ctx.fillStyle = 'rgba(0,0,0,0.28)';
+            ctx.fill();
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(fullPrice, W / 2, nextY + ph / 2 + 2);
+            ctx.textBaseline = 'alphabetic';
+          } else {
+            const pw = Math.min(W - 120, Math.max(320, ctx.measureText(fullPrice).width + 76));
+            const ph = Math.round(pSize * 1.42);
+            drawRoundRect(ctx, W / 2 - pw / 2, nextY, pw, ph, 20);
+            ctx.fillStyle = accent;
+            ctx.fill();
+            ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(fullPrice, W / 2, nextY + ph / 2 + 2);
+            ctx.textBaseline = 'alphabetic';
+          }
         }
 
         // Optional subtle watermark at bottom
