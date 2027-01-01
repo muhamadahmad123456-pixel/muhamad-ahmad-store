@@ -1892,8 +1892,29 @@
       };
     }
 
+    const OWNER_EMAIL = 'muhamadahmad123456@gmail.com';
+    let _fbVerifiedOwnerEmail = '';
+
+    function getVerifiedOwnerRecord() {
+      const existing = state.admins.find(x => x.id === 'adm-owner-email' || (x.role === 'owner' && (x.email || '').toLowerCase() === OWNER_EMAIL));
+      if (existing && existing.active !== false) return existing;
+      return {
+        id: 'adm-owner-email',
+        name: state.settings.storeName || 'Muhamad Ahmad',
+        username: 'muhamad',
+        email: OWNER_EMAIL,
+        role: 'owner',
+        active: true,
+        perms: { ...ROLE_PRESETS.owner },
+        createdAt: new Date().toISOString().slice(0, 10)
+      };
+    }
+
     function getCurrentAdmin() {
       try {
+        if (_fbVerifiedOwnerEmail && _fbVerifiedOwnerEmail === OWNER_EMAIL) {
+          return getVerifiedOwnerRecord();
+        }
         const id = sessionStorage.getItem(ADMIN_SESSION_KEY) || localStorage.getItem(ADMIN_SESSION_KEY);
         if (!id) return null;
         return state.admins.find(x => x.id === id && x.active !== false) || null;
@@ -3721,6 +3742,10 @@
                   : 'یەکەم جارە لەسەر ئەم ئامێرە پانێڵ دەکەیتەوە؟ ئەکاونتی خاوەن فرۆشگا دابنێ، دواتر دەتوانیت ٤ کارمەندەکەت بکەیتە ئەدمین.'}
               </p>
             </div>
+            <button type="button" onclick="openAuthModal('email')" class="w-full xbox-btn py-3 rounded-xl text-sm font-extrabold cursor-pointer flex items-center justify-center gap-2">
+              🔐 ${en ? 'Owner Sign In (Verified Email)' : 'چوونەژوورەوەی خاوەن فرۆشگا (ئیمەیڵی پشتڕاستکراو)'}
+            </button>
+            <div class="relative text-center"><span class="px-2 bg-[var(--card)] text-[11px] text-[var(--muted-foreground)]">${en ? 'or set up a local password' : 'یان دانانی وشەی نهێنی ناوخۆیی'}</span></div>
             <form onsubmit="handleOwnerSetup(event)" class="space-y-3">
               <label class="block space-y-1 text-xs">
                 <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Owner Name' : 'ناوی خاوەن فرۆشگا'}</span>
@@ -3856,7 +3881,12 @@
     }
 
     function adminSignOut() {
+      const wasOwnerEmail = Boolean(_fbVerifiedOwnerEmail);
+      _fbVerifiedOwnerEmail = '';
       setCurrentAdminSession(null);
+      if (wasOwnerEmail && window.firebase && window.firebase.auth) {
+        try { window.firebase.auth().signOut(); } catch (_) {}
+      }
       renderAdmin();
       showToast(isEn() ? 'Signed out of admin panel' : 'لە پانێڵی ئەدمین چوویتە دەرەوە');
     }
@@ -9017,6 +9047,12 @@
           state.users.push(user);
         }
         finishCustomerQuickSignIn(user);
+        if (verifiedEmail === OWNER_EMAIL) {
+          _fbVerifiedOwnerEmail = OWNER_EMAIL;
+          try { renderAdmin(); } catch (_) {}
+          try { renderCatalog(); } catch (_) {}
+          showToast(isEn() ? 'Owner Admin unlocked!' : 'پانێڵی ئەدمینی خاوەن فرۆشگا چالاک بوو!');
+        }
       } catch (err) {
         console.error('Email link verify error:', err);
         showToast(isEn() ? 'Verification link expired or invalid.' : 'بەستەری پشتڕاستکردنەوە بەسەرچووە یان هەڵەیە.');
@@ -9209,6 +9245,9 @@
     cleanupExpiredSales();
     loadPublicStoreData();
     checkFirebaseEmailLinkSignIn();
+    if (isFirebaseConfigured() && state.currentUser && (state.currentUser.email || '').toLowerCase() === OWNER_EMAIL) {
+      ensureFirebaseAuth().catch(() => {});
+    }
     setInterval(() => {
       const didClean = cleanupExpiredSales();
       if (didClean || currentView === 'store') renderCatalog();
