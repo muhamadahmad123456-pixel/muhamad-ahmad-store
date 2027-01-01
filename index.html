@@ -6,6 +6,9 @@
   <title>Muhamad Ahmad | فرۆشگای یاری ئێکس بۆکس و گەیم پاس</title>
   <meta name="description" content="هەرزانترین فرۆشگای یاری Xbox و Game Pass لە کوردستان بە دیناری عێراقی - ٧ ساڵ ئەزموون و گەرەنتی تەواو." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23107C10'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='16' cy='16' r='10'/%3E%3Cpath d='M9.8 11c2.4 2.2 4.7 5 6.2 8.2 1.5-3.2 3.8-6 6.2-8.2'/%3E%3Cpath d='M11.2 21.8c1.4-2.3 3.1-4.2 4.8-5.7 1.7 1.5 3.4 3.4 4.8 5.7'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -7511,22 +7514,33 @@
       const gInfo = detectDlcGameGroup(dlcProds[0].name);
       const preset = detectDlcPosterPreset(gInfo);
 
-      const covers = [];
-      const seen = new Set();
+      const covers = [
+        { url: './assets/dlc-bg-r6.jpg', label: 'R6 HD', isTemplate: true },
+        { url: './assets/dlc-bg-fortnite.jpg', label: 'FN HD', isTemplate: true },
+        { url: './assets/dlc-bg-cod.jpg', label: 'CoD HD', isTemplate: true }
+      ];
+      let defaultIdx = 0;
+      if (preset.coinStyle === 'vb') defaultIdx = 1;
+      else if (preset.coinStyle === 'cp') defaultIdx = 2;
+      else if (preset.coinStyle === 'r6') defaultIdx = 0;
+      else defaultIdx = 3; // fall back to game cover for other games
+
+      const seen = new Set(covers.map(c => c.url));
       dlcProds.forEach((p) => {
         if (p.image && !seen.has(p.image)) {
           seen.add(p.image);
-          covers.push({ url: p.image, label: `Cover ${covers.length + 1}` });
+          covers.push({ url: p.image, label: `Cover ${covers.length - 2}` });
         }
         if (Array.isArray(p.altImages)) {
           p.altImages.forEach(u => {
-            if (u && !seen.has(u) && covers.length < 8) {
+            if (u && !seen.has(u) && covers.length < 10) {
               seen.add(u);
-              covers.push({ url: u, label: `Cover ${covers.length + 1}` });
+              covers.push({ url: u, label: `Cover ${covers.length - 2}` });
             }
           });
         }
       });
+      if (defaultIdx >= covers.length) defaultIdx = 0;
 
       window._dlcComboState = {
         key: gInfo.key,
@@ -7538,8 +7552,8 @@
         coinStyle: preset.coinStyle,
         accent: preset.accent,
         covers,
-        selectedCoverIdx: covers.length ? 0 : -1,
-        rows: dlcProds.slice(0, 7).map(p => ({
+        selectedCoverIdx: defaultIdx,
+        rows: dlcProds.slice(0, 8).map(p => ({
           enabled: true,
           label: (p.name.replace(/^[^-–:]+[-–:]\s*/, '').trim() || p.name).replace(/V-Bucks/i, 'VB').replace(/Rainbow Six Siege/i, '').trim(),
           price: Math.round(effectivePrice(p)).toLocaleString('en-US')
@@ -7549,15 +7563,21 @@
         showFooter: true,
         showEmblem: true
       };
-      document.getElementById('dlcComboTitle').textContent = (isEn() ? 'DLC Poster Studio: ' : 'ستۆدیۆی پۆستەری DLC: ') + preset.title;
+      document.getElementById('dlcComboTitle').textContent = (isEn() ? 'DLC Poster Studio (2K HD): ' : 'ستۆدیۆی پۆستەری DLC (2K HD): ') + preset.title;
       document.getElementById('dlcComboModal').classList.remove('hidden');
       renderDlcComboEditor();
     }
 
     function addDlcComboRow() {
       if (!window._dlcComboState.rows) window._dlcComboState.rows = [];
-      if (window._dlcComboState.rows.length >= 8) return;
+      if (window._dlcComboState.rows.length >= 10) return;
       window._dlcComboState.rows.push({ enabled: true, label: '1,000 COINS', price: '10,000' });
+      renderDlcComboEditor();
+    }
+
+    function deleteDlcComboRow(idx) {
+      if (!Array.isArray(window._dlcComboState.rows)) return;
+      window._dlcComboState.rows.splice(idx, 1);
       renderDlcComboEditor();
     }
 
@@ -7566,7 +7586,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        window._dlcComboState.covers.unshift({ url: reader.result, label: 'Upload' });
+        window._dlcComboState.covers.unshift({ url: reader.result, label: 'Template', isTemplate: true });
         window._dlcComboState.selectedCoverIdx = 0;
         renderDlcComboEditor();
       };
@@ -7579,28 +7599,29 @@
       const s = window._dlcComboState;
       const en = isEn();
       window._dlcComboCaption = buildDlcComboCaption();
+      const swatches = ['#f5b800', '#f97316', '#a855f7', '#8b5cf6', '#ec4899', '#ef4444', '#16a34a', '#10b981', '#06b6d4', '#38bdf8', '#2563eb', '#f8fafc'];
 
       body.innerHTML = `
-        <!-- Live 1080x1080 Canvas Preview -->
+        <!-- Live 2K (2160x2160) Canvas Preview -->
         <div class="lg:col-span-6 space-y-3">
           <div class="aspect-square w-full max-w-[460px] mx-auto rounded-2xl overflow-hidden border border-slate-700 shadow-2xl bg-[#04060a]">
-            <canvas id="dlcComboCanvas" dir="ltr" width="1080" height="1080" class="w-full h-full block"></canvas>
+            <canvas id="dlcComboCanvas" dir="ltr" width="2160" height="2160" class="w-full h-full block"></canvas>
           </div>
           <div class="grid grid-cols-3 gap-2 max-w-[460px] mx-auto">
             <button type="button" onclick="copyDlcComboPoster()" class="py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-600 hover:border-[#16a34a] text-white text-xs font-extrabold cursor-pointer">📋 ${en ? 'Copy Img' : 'کۆپی وێنە'}</button>
-            <button type="button" onclick="saveDlcComboPoster()" class="py-2.5 px-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold cursor-pointer">⬇ ${en ? 'Save PNG' : 'داگرتن'}</button>
+            <button type="button" onclick="saveDlcComboPoster()" class="py-2.5 px-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold cursor-pointer">⬇ ${en ? 'Save 2K PNG' : 'داگرتن 2K'}</button>
             <button type="button" onclick="window._dlcComboCaption=buildDlcComboCaption(); copyText(window._dlcComboCaption, isEn() ? 'Caption copied!' : 'کاپشن کۆپیکرا!');" class="py-2.5 px-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold cursor-pointer">📝 ${en ? 'Caption' : 'کاپشن'}</button>
           </div>
         </div>
 
         <!-- Editor Controls -->
         <div class="lg:col-span-6 space-y-3 text-xs">
-          <!-- Choose Game Cover Background -->
+          <!-- Choose HD Template or Upload Blank Template -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-slate-300 uppercase">${en ? 'Background Art' : 'وێنەی باکگراوند'}</span>
+              <span class="font-extrabold text-slate-300 uppercase">${en ? 'HD Template / Background' : 'تێمپلێتی HD / باکگراوند'}</span>
               <label class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 hover:border-[#16a34a] text-[11px] font-bold cursor-pointer">
-                ↑ ${en ? 'Upload' : 'وێنەی خۆت'}
+                ↑ ${en ? 'My Template' : 'تێمپلێتی خۆت'}
                 <input type="file" accept="image/*" class="hidden" onchange="handleDlcComboCoverUpload(this)" />
               </label>
             </div>
@@ -7610,9 +7631,10 @@
                 ${en ? 'Dark' : 'تاریک'}
               </button>
               ${s.covers.map((c, i) => `
-                <button type="button" onclick="window._dlcComboState.selectedCoverIdx=${i}; renderDlcComboEditor();"
-                  class="w-12 h-12 shrink-0 rounded-xl overflow-hidden border-2 ${s.selectedCoverIdx === i ? 'border-[#16a34a] ring-2 ring-[#16a34a]/40' : 'border-slate-700'} cursor-pointer">
+                <button type="button" title="${esc(c.label)}" onclick="window._dlcComboState.selectedCoverIdx=${i}; renderDlcComboEditor();"
+                  class="relative w-12 h-12 shrink-0 rounded-xl overflow-hidden border-2 ${s.selectedCoverIdx === i ? 'border-[#16a34a] ring-2 ring-[#16a34a]/40' : 'border-slate-700'} cursor-pointer">
                   <img src="${esc(c.url)}" class="w-full h-full object-cover" />
+                  ${c.isTemplate ? `<span class="absolute bottom-0 inset-x-0 bg-black/75 text-[8px] font-black text-amber-300 text-center">${esc(c.label.replace(' HD',''))}</span>` : ''}
                 </button>
               `).join('')}
             </div>
@@ -7646,40 +7668,47 @@
             </label>
           </div>
 
-          <!-- Color & Coin Icon Style -->
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <span class="font-bold text-slate-400">${en ? 'Color:' : 'ڕەنگ:'}</span>
-              ${['#f5b800', '#a855f7', '#16a34a', '#2563eb', '#ef4444', '#06b6d4'].map(hex => `
+          <!-- Expanded 12 Esports Colors & Coin Icon Style -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-400 me-1">${en ? 'Color:' : 'ڕەنگ:'}</span>
+              ${swatches.map(hex => `
                 <button type="button" onclick="window._dlcComboState.accent='${hex}'; renderDlcComboEditor();"
-                  class="w-6 h-6 rounded-full border-2 cursor-pointer ${s.accent.toLowerCase() === hex ? 'border-white scale-110' : 'border-transparent'}"
+                  class="w-6 h-6 rounded-full border-2 cursor-pointer transition ${s.accent.toLowerCase() === hex ? 'border-white scale-110 ring-2 ring-white/30' : 'border-transparent'}"
                   style="background:${hex}"></button>
               `).join('')}
-              <input type="color" value="${esc(s.accent)}" onchange="window._dlcComboState.accent=this.value; drawDlcComboCanvas();" class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer" />
+              <input type="color" value="${esc(s.accent)}" onchange="window._dlcComboState.accent=this.value; drawDlcComboCanvas();" class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer" title="${en ? 'Custom color' : 'ڕەنگی تر'}" />
             </div>
-            <select onchange="window._dlcComboState.coinStyle=this.value; drawDlcComboCanvas();"
-              class="h-8 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold text-[11px]">
-              <option value="r6" ${s.coinStyle === 'r6' ? 'selected' : ''}>R6 Credits (6)</option>
-              <option value="vb" ${s.coinStyle === 'vb' ? 'selected' : ''}>Fortnite (V)</option>
-              <option value="cp" ${s.coinStyle === 'cp' ? 'selected' : ''}>Call of Duty (CP)</option>
-              <option value="generic" ${s.coinStyle === 'generic' ? 'selected' : ''}>Gold Coins (★)</option>
-            </select>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-400">${en ? 'Coin Style:' : 'شێوازی دراو:'}</span>
+              <select onchange="window._dlcComboState.coinStyle=this.value; drawDlcComboCanvas();"
+                class="h-8 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold text-[11px]">
+                <option value="r6" ${s.coinStyle === 'r6' ? 'selected' : ''}>R6 Credits (6)</option>
+                <option value="vb" ${s.coinStyle === 'vb' ? 'selected' : ''}>Fortnite (V)</option>
+                <option value="cp" ${s.coinStyle === 'cp' ? 'selected' : ''}>Call of Duty (CP)</option>
+                <option value="generic" ${s.coinStyle === 'generic' ? 'selected' : ''}>Gold Coins (★)</option>
+              </select>
+            </div>
           </div>
 
-          <!-- Editable Rows (Name & Price) -->
+          <!-- Editable Rows (Name, Price & Delete) -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="font-extrabold text-slate-300 uppercase">${en ? 'Edit Packs & Prices' : 'دەستکاریکردنی ناو و نرخەکان'}</span>
-              <button type="button" onclick="addDlcComboRow()" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-600 hover:border-[#16a34a] text-[11px] font-bold text-[#4ade80] cursor-pointer">+ ${en ? 'Row' : 'ڕیز'}</button>
+              <span class="font-extrabold text-slate-300 uppercase">${en ? 'Edit / Delete Packs & Prices' : 'دەستکاری و سڕینەوەی نرخەکان'}</span>
+              <button type="button" onclick="addDlcComboRow()" class="px-2.5 py-0.5 rounded-lg bg-slate-800 border border-slate-600 hover:border-[#16a34a] text-[11px] font-bold text-[#4ade80] cursor-pointer">+ ${en ? 'Add Row' : 'ڕیزی نوێ'}</button>
             </div>
-            <div class="space-y-1.5 max-h-44 overflow-y-auto pe-1">
+            <div class="space-y-1.5 max-h-48 overflow-y-auto pe-1">
               ${s.rows.map((r, i) => `
                 <div class="flex items-center gap-1.5">
                   <input type="checkbox" ${r.enabled ? 'checked' : ''} onchange="window._dlcComboState.rows[${i}].enabled=this.checked; drawDlcComboCanvas();" class="accent-[#16a34a] w-4 h-4 shrink-0" />
                   <input value="${esc(r.label)}" dir="ltr" oninput="window._dlcComboState.rows[${i}].label=this.value; drawDlcComboCanvas();"
+                    placeholder="1,200 CREDIT"
                     class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-semibold" />
                   <input value="${esc(r.price)}" dir="ltr" oninput="window._dlcComboState.rows[${i}].price=this.value; drawDlcComboCanvas();"
+                    placeholder="11,000"
                     class="w-24 h-8 px-2 rounded-lg bg-slate-900 border border-slate-700 text-[#f5b800] font-extrabold tabular-nums text-end" />
+                  <button type="button" onclick="deleteDlcComboRow(${i})" title="${en ? 'Delete row' : 'سڕینەوەی ڕیز'}"
+                    class="w-8 h-8 shrink-0 rounded-lg bg-rose-500/15 hover:bg-rose-600 border border-rose-500/40 text-rose-400 hover:text-white text-xs font-bold cursor-pointer">🗑</button>
                 </div>
               `).join('')}
             </div>
@@ -7752,7 +7781,7 @@
       ctx.fillStyle = txtColor;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `900 ${Math.round(r * (txt.length > 1 ? 0.62 : 0.88))}px system-ui, sans-serif`;
+      ctx.font = `900 ${Math.round(r * (txt.length > 1 ? 0.62 : 0.88))}px "Cairo", "Tajawal", system-ui, sans-serif`;
       ctx.fillText(txt, cx, cy + 1);
       ctx.textBaseline = 'alphabetic';
     }
@@ -7843,7 +7872,16 @@
       const canvas = document.getElementById('dlcComboCanvas');
       if (!canvas) return;
       const gen = ++_dlcComboGen;
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
+      if (gen !== _dlcComboGen) return;
       const ctx = canvas.getContext('2d');
+      if (canvas.width !== 2160 || canvas.height !== 2160) {
+        canvas.width = 2160;
+        canvas.height = 2160;
+      }
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.direction = 'ltr';
       const s = window._dlcComboState;
       const W = 1080, H = 1080;
@@ -7854,29 +7892,43 @@
       ctx.fillStyle = '#04060a';
       ctx.fillRect(0, 0, W, H);
 
-      // Selected game cover art blended smoothly into top half
-      const covUrl = s.selectedCoverIdx >= 0 ? s.covers[s.selectedCoverIdx]?.url : '';
+      // Selected HD template or game cover art
+      const selCover = s.selectedCoverIdx >= 0 ? s.covers[s.selectedCoverIdx] : null;
+      const covUrl = selCover?.url || '';
+      const isTpl = Boolean(selCover?.isTemplate);
       if (covUrl) {
         const img = await loadCanvasImg(covUrl);
         if (gen !== _dlcComboGen) return;
         if (img) {
           const iw = img.naturalWidth || img.width;
           const ih = img.naturalHeight || img.height;
-          const sc = Math.max(W / iw, (H * 0.65) / ih);
-          const dw = iw * sc, dh = ih * sc;
-          ctx.save();
-          ctx.globalAlpha = 0.62;
-          ctx.drawImage(img, (W - dw) / 2, -20, dw, dh);
-          ctx.restore();
+          if (isTpl) {
+            const sc = Math.max(W / iw, H / ih);
+            const dw = iw * sc, dh = ih * sc;
+            ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          } else {
+            const sc = Math.max(W / iw, (H * 0.65) / ih);
+            const dw = iw * sc, dh = ih * sc;
+            ctx.save();
+            ctx.globalAlpha = 0.62;
+            ctx.drawImage(img, (W - dw) / 2, -20, dw, dh);
+            ctx.restore();
+          }
         }
       }
 
-      // Vignette & vertical fade to pure dark at middle/bottom
+      // Vignette overlay (ultra-light for studio HD templates so characters shine crisply)
       const vGrad = ctx.createLinearGradient(0, 0, 0, H);
-      vGrad.addColorStop(0, 'rgba(4,6,10,0.45)');
-      vGrad.addColorStop(0.32, 'rgba(4,6,10,0.78)');
-      vGrad.addColorStop(0.55, 'rgba(4,6,10,0.96)');
-      vGrad.addColorStop(1, 'rgba(4,6,10,0.99)');
+      if (isTpl) {
+        vGrad.addColorStop(0, 'rgba(4,6,10,0.08)');
+        vGrad.addColorStop(0.45, 'rgba(4,6,10,0.12)');
+        vGrad.addColorStop(1, 'rgba(4,6,10,0.36)');
+      } else {
+        vGrad.addColorStop(0, 'rgba(4,6,10,0.45)');
+        vGrad.addColorStop(0.32, 'rgba(4,6,10,0.78)');
+        vGrad.addColorStop(0.55, 'rgba(4,6,10,0.96)');
+        vGrad.addColorStop(1, 'rgba(4,6,10,0.99)');
+      }
       ctx.fillStyle = vGrad;
       ctx.fillRect(0, 0, W, H);
 
@@ -7917,10 +7969,10 @@
       ctx.fillStyle = '#ffffff';
       let tSize = 78;
       const tStr = (s.title || 'DLC PACKS').toUpperCase();
-      ctx.font = `900 ${tSize}px system-ui, sans-serif`;
+      ctx.font = `900 ${tSize}px "Cairo", "Tajawal", system-ui, sans-serif`;
       while (tSize > 42 && ctx.measureText(tStr).width > W - 160) {
         tSize -= 2;
-        ctx.font = `900 ${tSize}px system-ui, sans-serif`;
+        ctx.font = `900 ${tSize}px "Cairo", "Tajawal", system-ui, sans-serif`;
       }
       ctx.shadowColor = 'rgba(0,0,0,0.85)';
       ctx.shadowBlur = 18;
@@ -7930,7 +7982,7 @@
       // Subheader: "── R6 CREDITS PRICE LIST ──"
       const wordA = (s.accentWord || 'DLC').toUpperCase();
       const wordB = ' PRICE LIST';
-      ctx.font = '900 44px system-ui, sans-serif';
+      ctx.font = '900 44px "Cairo", "Tajawal", system-ui, sans-serif';
       const wA = ctx.measureText(wordA).width;
       const wB = ctx.measureText(wordB).width;
       const totalSW = wA + wB;
@@ -7983,13 +8035,15 @@
 
         ctx.textAlign = 'center';
         ctx.fillStyle = accent;
-        ctx.font = '800 32px system-ui, sans-serif';
+        ctx.direction = 'rtl';
+        ctx.font = '800 32px "Cairo", "Tajawal", system-ui, sans-serif';
         ctx.fillText(s.subtitle, W / 2 + 16, py + 43);
+        ctx.direction = 'ltr';
         areaTop = 326;
       }
 
       // Price Rows Stack (Dark Metallic Glass)
-      const active = s.rows.filter(r => r.enabled && r.label.trim()).slice(0, 7);
+      const active = s.rows.filter(r => r.enabled && r.label.trim()).slice(0, 8);
       const areaBot = s.showFooter ? (s.showEmblem ? 878 : 940) : 1020;
       const gap = 14;
       const rowH = active.length ? Math.min(106, Math.floor((areaBot - areaTop - gap * (active.length - 1)) / active.length)) : 90;
@@ -8018,10 +8072,10 @@
         ctx.fillStyle = '#f8fafc';
         let lSize = Math.min(36, Math.max(24, Math.round(rowH * 0.36)));
         const lbl = r.label.toUpperCase();
-        ctx.font = `900 ${lSize}px system-ui, sans-serif`;
+        ctx.font = `900 ${lSize}px "Cairo", "Tajawal", system-ui, sans-serif`;
         while (lSize > 20 && ctx.measureText(lbl).width > 290) {
           lSize -= 2;
-          ctx.font = `900 ${lSize}px system-ui, sans-serif`;
+          ctx.font = `900 ${lSize}px "Cairo", "Tajawal", system-ui, sans-serif`;
         }
         ctx.fillText(lbl, textStartX, y + rowH / 2 + lSize * 0.34);
 
@@ -8055,12 +8109,12 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = accent;
         const pSize = Math.min(54, Math.max(34, Math.round(rowH * 0.52)));
-        ctx.font = `900 ${pSize}px system-ui, sans-serif`;
+        ctx.font = `900 ${pSize}px "Cairo", "Tajawal", system-ui, sans-serif`;
         ctx.fillText(String(r.price || ''), rightCx, y + rowH * 0.54);
 
         ctx.fillStyle = '#e2e8f0';
         ctx.direction = 'rtl';
-        ctx.font = '700 20px system-ui, sans-serif';
+        ctx.font = '700 20px "Cairo", "Tajawal", system-ui, sans-serif';
         ctx.fillText('دینار عێراقی', rightCx, y + rowH * 0.82);
         ctx.direction = 'ltr';
       });
@@ -8085,19 +8139,19 @@
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = '900 50px system-ui, sans-serif';
+        ctx.font = '900 50px "Cairo", "Tajawal", system-ui, sans-serif';
         ctx.fillText('f', fcx + 2, fcy + 5);
         ctx.textBaseline = 'alphabetic';
 
         ctx.textAlign = 'right';
         ctx.fillStyle = '#e2e8f0';
         ctx.direction = 'rtl';
-        ctx.font = '700 25px system-ui, sans-serif';
+        ctx.font = '700 25px "Cairo", "Tajawal", system-ui, sans-serif';
         ctx.fillText(s.footerNote || 'تەنها لە ڕێگای فەیسبووک دەفرۆشین', fx + fw - 36, fy + 38);
         ctx.direction = 'ltr';
         ctx.textAlign = 'left';
         ctx.fillStyle = '#ffffff';
-        ctx.font = '900 36px system-ui, sans-serif';
+        ctx.font = '900 36px "Cairo", "Tajawal", system-ui, sans-serif';
         ctx.fillText(state.settings.storeName || 'Muhamad Ahmad', fx + 116, fy + 76);
       }
 
@@ -8116,7 +8170,7 @@
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#ffffff';
         const em = String(s.emblem || '★');
-        ctx.font = `900 ${em.length > 1 ? 30 : 40}px system-ui, sans-serif`;
+        ctx.font = `900 ${em.length > 1 ? 30 : 40}px "Cairo", "Tajawal", system-ui, sans-serif`;
         ctx.fillText(em, ex, ey + 1);
         ctx.textBaseline = 'alphabetic';
       }
