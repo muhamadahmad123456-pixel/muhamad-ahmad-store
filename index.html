@@ -7593,6 +7593,58 @@
       reader.readAsDataURL(file);
     }
 
+    let _aiStyleCycleIdx = 0;
+    const AI_ESPORTS_STYLES = [
+      { accent: '#f5b800', name: 'Cinematic Gold' },
+      { accent: '#a855f7', name: 'Neon Purple' },
+      { accent: '#ef4444', name: 'Crimson Fire' },
+      { accent: '#06b6d4', name: 'Tactical Cyan' },
+      { accent: '#16a34a', name: 'Xbox Green' },
+      { accent: '#ec4899', name: 'Cyber Pink' }
+    ];
+
+    function applyAiDlcPosterDesign(cycle = false) {
+      const s = window._dlcComboState;
+      if (!s) return;
+      if (cycle) {
+        _aiStyleCycleIdx = (_aiStyleCycleIdx + 1) % AI_ESPORTS_STYLES.length;
+        const pick = AI_ESPORTS_STYLES[_aiStyleCycleIdx];
+        s.accent = pick.accent;
+        s.showTagline = true;
+        s.showCoins = true;
+        s.showFooter = true;
+        s.showEmblem = true;
+        renderDlcComboEditor();
+        showToast((isEn() ? 'AI Style: ' : 'ستایلی AI: ') + pick.name);
+        return;
+      }
+      const preset = detectDlcPosterPreset({ key: s.key || s.title, label: s.title });
+      s.title = preset.title;
+      s.accentWord = preset.accentWord;
+      s.accent = preset.accent;
+      s.coinStyle = preset.coinStyle;
+      s.emblem = preset.emblem;
+      s.subtitle = 'هەرزانترین نرخ و بە زەمان';
+      s.footerNote = 'تەنها لە ڕێگای فەیسبووک دەفرۆشین';
+      if (preset.coinStyle === 'r6' && s.covers[0]?.isTemplate) s.selectedCoverIdx = 0;
+      else if (preset.coinStyle === 'vb' && s.covers[1]?.isTemplate) s.selectedCoverIdx = 1;
+      else if (preset.coinStyle === 'cp' && s.covers[2]?.isTemplate) s.selectedCoverIdx = 2;
+      s.showTagline = true;
+      s.showCoins = true;
+      s.showFooter = true;
+      s.showEmblem = true;
+      renderDlcComboEditor();
+      showToast(isEn() ? 'AI Auto-Design applied!' : 'دیزاینی زیرەک (AI) بە سەرکەوتوویی دانرا!');
+    }
+
+    function copyAiDlcPrompt() {
+      const s = window._dlcComboState;
+      const game = (s?.title || 'Gaming').trim();
+      const color = s?.accent || '#f5b800';
+      const prompt = `Ultra high quality dark cinematic esports poster background for ${game}, square 1:1. Two iconic dark armored characters standing on the far left and far right upper edges facing slightly inward, dramatically rim-lit with ${color} light. Subtle drifting dark smoke along bottom corners and tiny glowing ember sparks along the edges. The entire center and middle-bottom 65% is very clean deep matte pitch-black (#05080d) empty space for overlaying price cards. Zero text, zero letters, zero numbers, zero logos, zero watermarks, zero UI boxes.`;
+      copyText(prompt, isEn() ? 'AI prompt copied! Paste into Gemini/ChatGPT.' : 'پرۆمپتی AI کۆپیکرا! بیبە لە Gemini یان ChatGPT دروستی بکە.');
+    }
+
     function renderDlcComboEditor() {
       const body = document.getElementById('dlcComboBody');
       if (!body) return;
@@ -7616,6 +7668,19 @@
 
         <!-- Editor Controls -->
         <div class="lg:col-span-6 space-y-3 text-xs">
+          <!-- AI Auto-Design Bar -->
+          <div class="p-2.5 rounded-xl bg-gradient-to-r from-purple-900/45 via-slate-900 to-amber-900/35 border border-purple-500/40 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-purple-200 flex items-center gap-1">✨ ${en ? 'AI Auto-Design' : 'دروستکردنی زیرەک (AI)'}</span>
+              <span class="text-[10px] text-slate-300">${en ? 'Just edit prices below' : 'بەس نرخەکان دابنێ'}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="applyAiDlcPosterDesign(false)" class="py-1.5 px-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-[11px] cursor-pointer">✨ ${en ? 'Auto Design' : 'ڕێکخستن'}</button>
+              <button type="button" onclick="applyAiDlcPosterDesign(true)" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-extrabold text-[11px] cursor-pointer">🎲 ${en ? 'New Style' : 'ستایلێکی تر'}</button>
+              <button type="button" onclick="copyAiDlcPrompt()" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 font-extrabold text-[11px] cursor-pointer">📋 ${en ? 'AI Prompt' : 'پرۆمپتی AI'}</button>
+            </div>
+          </div>
+
           <!-- Choose HD Template or Upload Blank Template -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
