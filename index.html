@@ -4848,18 +4848,36 @@
         const plan = getGpPlans()[0];
         const dur = getGpDurations().find(d => String(d.id) === '1') || getGpDurations()[0];
         if (plan && dur) {
-          const pr = plan.prices[dur.id] || { home: 12000, private: 18000, code: 24000, old: 26000 };
+          const pr = plan.prices[dur.id] || { home: 12000, private: 18000, old: 26000 };
+          const pName = (plan.name || '').toLowerCase();
+          const badge = pName.includes('essential') || pName.includes('core') ? 'ESSENTIAL'
+            : pName.includes('premium') || pName.includes('standard') ? 'PREMIUM'
+            : pName.includes('pc') ? 'PC'
+            : 'ULTIMATE';
           postState.mode = 'gp';
           postState.title = plan.name;
+          postState.gpMainLogoText = 'XBOX';
+          postState.gpSubLogoText = 'GAME PASS';
+          postState.gpBadgeText = badge;
           postState.gpLogoStyle = plan.logoStyle || 'neon';
-          postState.gpAccent = plan.accentColor || '#107C10';
-          postState.gpDurationLabel = getGpDurLabel(dur);
+          postState.gpAccent = '#f8fafc';
+          postState.gpDurationLabel = (dur.labelEn || getGpDurLabel(dur)).toUpperCase();
           postState.priceText = Math.round(pr.home).toLocaleString('en-US');
-          postState.gpOwnPrice = Math.round(pr.private).toLocaleString('en-US');
-          postState.gpCodePrice = Math.round(pr.code).toLocaleString('en-US');
-          postState.oldPriceText = pr.old > pr.home ? Math.round(pr.old).toLocaleString('en-US') : '';
-          postState.discountPctText = pr.old > pr.home ? String(discountPct(pr.old, pr.home)) : '';
           postState.gpCardImage = getGpCardImage(plan);
+          postState.gpBgChoice = postState.gpCardImage || './assets/gp-ultimate.jpg';
+          postState.gpBgDarkness = 68;
+          postState.gpDescription = plan.tagline || '';
+          postState.gpShowPrice = true;
+          postState.gpPriceSize = 84;
+          postState.gpPriceStyle = 'plain';
+          postState.gpFontFamily = 'Cairo';
+          postState.gpTextScale = 100;
+          postState.gpTextShadow = true;
+          postState.gpTemplate = postState.gpTemplate || 'editorial';
+          postState.gpShowCorners = true;
+          postState.showDiscount = false;
+          postState.showEndDate = false;
+          postState.showWatermark = false;
           renderPostMakerTab();
           return;
         }
@@ -4951,6 +4969,8 @@
       postState.gpFontFamily = 'Cairo';
       postState.gpTextScale = 100;
       postState.gpTextShadow = true;
+      postState.gpTemplate = postState.gpTemplate || 'editorial';
+      postState.gpShowCorners = true;
       postState.showDiscount = false;
       postState.showEndDate = false;
       postState.showWatermark = false;
@@ -4961,8 +4981,15 @@
       const canvas = document.getElementById('postMakerCanvas');
       if (!canvas) return;
       try {
-        // Export crisp JPEG dataURL for lightweight localStorage persistence
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+        // Export crisp 1080x1080 JPEG from the 2K (2160x2160) canvas to stay well inside localStorage limits
+        const off = document.createElement('canvas');
+        off.width = 1080;
+        off.height = 1080;
+        const octx = off.getContext('2d');
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = 'high';
+        octx.drawImage(canvas, 0, 0, 1080, 1080);
+        const dataUrl = off.toDataURL('image/jpeg', 0.85);
         state.settings.featuredGpPoster = {
           image: dataUrl,
           title: postState.gpBadgeText ? `Game Pass ${postState.gpBadgeText}` : (postState.title || 'Xbox Game Pass'),
@@ -5167,7 +5194,7 @@
                 ${en ? '← Back' : '→ گەڕانەوە'}
               </button>
               <div>
-              <h2 class="text-lg font-extrabold">${en ? 'Post Image Studio (1080×1080 Square)' : 'دروستکەری وێنەی پۆست (چوارگۆشە 1080×1080)'}</h2>
+              <h2 class="text-lg font-extrabold">${en ? 'Post Image Studio (2K HD 2160×2160)' : 'دروستکەری وێنەی پۆست (کوالێتی HD 2160×2160)'}</h2>
               <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Create Facebook, Instagram & WhatsApp posts with Xbox logos, custom prices, colors, and Game Pass art.' : 'وێنەی ئامادە بۆ فەیسبووک و ئینستاگرام و واتسئەپ دروست بکە — لۆگۆ، نرخ، ڕەنگ، ٤–٥ وێنە و دیزاینی گەیم پاس!'}</p>
               </div>
             </div>
@@ -5223,8 +5250,31 @@
                     class="w-full accent-[#107C10]" />
                 </label>
               ` : `
-                <!-- Simple Game Pass Controls (matches minimal reference screenshot) -->
+                <!-- Simple Game Pass Controls (2 selectable HD minimal styles) -->
                 <div class="space-y-3">
+                  <!-- Design Style Picker -->
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'POSTER STYLE (2K HD)' : 'شێوازی پۆستەر (HD)'}</span>
+                      ${(postState.gpTemplate || 'editorial') === 'editorial' ? `
+                        <label class="inline-flex items-center gap-1 font-bold text-[11px] cursor-pointer">
+                          <input type="checkbox" ${postState.gpShowCorners !== false ? 'checked' : ''} onchange="postState.gpShowCorners=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-3.5 h-3.5" />
+                          <span>${en ? 'Corner Ticks' : 'گۆشەکان'}</span>
+                        </label>
+                      ` : ''}
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button type="button" onclick="postState.gpTemplate='editorial'; renderPostMakerTab();"
+                        class="py-2 px-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${(postState.gpTemplate || 'editorial') === 'editorial' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">
+                        ✦ ${en ? 'Minimal Spotlight HD' : 'مینیماڵ HD (نوێ)'}
+                      </button>
+                      <button type="button" onclick="postState.gpTemplate='strips'; renderPostMakerTab();"
+                        class="py-2 px-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${postState.gpTemplate === 'strips' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">
+                        ▦ ${en ? 'Side Art Strips' : 'شریتی یاری'}
+                      </button>
+                    </div>
+                  </div>
+
                   <!-- Plan Preset Buttons -->
                   <div class="grid grid-cols-5 gap-1.5">
                     ${[
@@ -5525,17 +5575,17 @@
               </div>
             </div>
 
-            <!-- Live 1080x1080 Canvas Preview + Copy/Save/Caption -->
+            <!-- Live 2K HD (2160x2160) Canvas Preview + Copy/Save/Caption -->
             <div class="lg:col-span-6 space-y-3">
               <div class="aspect-square w-full max-w-[440px] mx-auto rounded-2xl overflow-hidden border border-[var(--border)] shadow-lg bg-[#0b110d]">
-                <canvas id="postMakerCanvas" dir="ltr" width="1080" height="1080" class="w-full h-full block"></canvas>
+                <canvas id="postMakerCanvas" dir="ltr" width="2160" height="2160" class="w-full h-full block"></canvas>
               </div>
               <div class="grid grid-cols-3 gap-2 max-w-[440px] mx-auto">
                 <button type="button" onclick="copyPostImage()" class="py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
                   📋 ${en ? 'Copy Img' : 'کۆپی وێنە'}
                 </button>
                 <button type="button" onclick="savePostImage()" class="py-2.5 px-3 rounded-xl xbox-btn text-xs font-bold cursor-pointer">
-                  ⬇ ${en ? 'Save PNG' : 'داگرتن'}
+                  ⬇ ${en ? 'Save HD PNG' : 'داگرتن HD'}
                 </button>
                 <button type="button" onclick="copyText(buildPostCaptionText(), isEn() ? 'Caption copied!' : 'کاپشن کۆپیکرا!')" class="py-2.5 px-3 rounded-xl xbox-soft-bg text-[#16a34a] text-xs font-bold cursor-pointer">
                   📝 ${en ? 'Caption' : 'کاپشن'}
@@ -5576,7 +5626,16 @@
       const canvas = document.getElementById('postMakerCanvas');
       if (!canvas) return;
       const gen = ++_pmDrawGen;
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
+      if (gen !== _pmDrawGen) return;
       const ctx = canvas.getContext('2d');
+      if (canvas.width !== 2160 || canvas.height !== 2160) {
+        canvas.width = 2160;
+        canvas.height = 2160;
+      }
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.direction = 'ltr';
       const W = 1080, H = 1080;
       ctx.clearRect(0, 0, W, H);
@@ -5584,68 +5643,114 @@
       if (postState.mode === 'gp') {
         const accent = postState.gpAccent || '#f8fafc';
         const bgUrl = postState.gpCardImage || '';
+        const tpl = postState.gpTemplate || 'editorial';
 
-        // Pure pitch-black obsidian base (Design 1)
+        // Pure pitch-black obsidian base
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, W, H);
 
-        // Darkened desaturated vertical game-art strips on left & right edges
+        // Load selected background art (if any)
         const gpBgImg = bgUrl ? await loadCanvasImg(bgUrl) : null;
         if (gen !== _pmDrawGen) return;
         const darkPct = Math.max(0, Math.min(95, Number(postState.gpBgDarkness ?? 68))) / 100;
-        const stripAlpha = Math.max(0, Math.min(0.95, 1 - darkPct * 0.8));
 
-        if (gpBgImg && stripAlpha > 0.01) {
-          const iw = gpBgImg.naturalWidth || gpBgImg.width;
-          const ih = gpBgImg.naturalHeight || gpBgImg.height;
-          const sc = Math.max(W / iw, H / ih);
-          const dw = iw * sc, dh = ih * sc;
-          const dx = (W - dw) / 2, dyImg = (H - dh) / 2;
+        if (tpl === 'editorial') {
+          // Minimal Editorial Spotlight HD (user's attached Design 4 — crisp matte black + soft radial white-grey spotlight)
+          if (gpBgImg && darkPct < 0.94) {
+            const iw = gpBgImg.naturalWidth || gpBgImg.width;
+            const ih = gpBgImg.naturalHeight || gpBgImg.height;
+            const sc = Math.max(W / iw, H / ih);
+            const dw = iw * sc, dh = ih * sc;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, (1 - darkPct) * 0.65);
+            try { ctx.filter = 'grayscale(85%) contrast(1.08)'; } catch (_) {}
+            ctx.drawImage(gpBgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+            try { ctx.filter = 'none'; } catch (_) {}
+            ctx.restore();
+          }
 
-          ctx.save();
-          ctx.globalAlpha = stripAlpha;
-          try { ctx.filter = 'grayscale(82%) contrast(1.12)'; } catch (_) {}
-          ctx.drawImage(gpBgImg, dx, dyImg, dw, dh);
-          try { ctx.filter = 'none'; } catch (_) {}
-          ctx.restore();
+          // Smooth soft matte white-grey radial spotlight fading seamlessly into pure black
+          const spot = ctx.createRadialGradient(W / 2, H * 0.44, 40, W / 2, H * 0.46, 560);
+          spot.addColorStop(0, 'rgba(255, 255, 255, 0.11)');
+          spot.addColorStop(0.42, 'rgba(255, 255, 255, 0.045)');
+          spot.addColorStop(0.76, 'rgba(10, 10, 12, 0.55)');
+          spot.addColorStop(1, 'rgba(0, 0, 0, 0.98)');
+          ctx.fillStyle = spot;
+          ctx.fillRect(0, 0, W, H);
 
-          // Pitch-black center column & crisp vertical panel gaps (Design 1 look)
-          ctx.fillStyle = '#000000';
-          ctx.fillRect(106, 0, 18, H);     // left gap divider
-          ctx.fillRect(236, 0, 608, H);    // clean pitch-black center column
-          ctx.fillRect(956, 0, 18, H);     // right gap divider
+          // Optional delicate editorial corner bracket ticks (┌ ┐ └ ┘)
+          if (postState.gpShowCorners !== false) {
+            const m = 58, len = 62;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'square';
+            ctx.beginPath();
+            // top-left
+            ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m);
+            // top-right
+            ctx.moveTo(W - m - len, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + len);
+            // bottom-left
+            ctx.moveTo(m, H - m - len); ctx.lineTo(m, H - m); ctx.lineTo(m + len, H - m);
+            // bottom-right
+            ctx.moveTo(W - m - len, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - len);
+            ctx.stroke();
+          }
+        } else {
+          // Side Art Strips (Design 1): darkened desaturated vertical game-art strips on left & right edges
+          const stripAlpha = Math.max(0, Math.min(0.95, 1 - darkPct * 0.8));
 
-          // Subtle soft feather along inner edges of side strips
-          const fLeft = ctx.createLinearGradient(124, 0, 236, 0);
-          fLeft.addColorStop(0, 'rgba(0,0,0,0)');
-          fLeft.addColorStop(1, 'rgba(0,0,0,0.88)');
-          ctx.fillStyle = fLeft;
-          ctx.fillRect(124, 0, 112, H);
+          if (gpBgImg && stripAlpha > 0.01) {
+            const iw = gpBgImg.naturalWidth || gpBgImg.width;
+            const ih = gpBgImg.naturalHeight || gpBgImg.height;
+            const sc = Math.max(W / iw, H / ih);
+            const dw = iw * sc, dh = ih * sc;
+            const dx = (W - dw) / 2, dyImg = (H - dh) / 2;
 
-          const fRight = ctx.createLinearGradient(844, 0, 956, 0);
-          fRight.addColorStop(0, 'rgba(0,0,0,0.88)');
-          fRight.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = fRight;
-          ctx.fillRect(844, 0, 112, H);
+            ctx.save();
+            ctx.globalAlpha = stripAlpha;
+            try { ctx.filter = 'grayscale(82%) contrast(1.12)'; } catch (_) {}
+            ctx.drawImage(gpBgImg, dx, dyImg, dw, dh);
+            try { ctx.filter = 'none'; } catch (_) {}
+            ctx.restore();
 
-          // Smooth top & bottom obsidian fade so side strips emerge softly around center
-          const tbFade = ctx.createLinearGradient(0, 0, 0, H);
-          tbFade.addColorStop(0, 'rgba(0,0,0,0.96)');
-          tbFade.addColorStop(0.24, 'rgba(0,0,0,0.35)');
-          tbFade.addColorStop(0.55, 'rgba(0,0,0,0.28)');
-          tbFade.addColorStop(0.84, 'rgba(0,0,0,0.88)');
-          tbFade.addColorStop(1, 'rgba(0,0,0,0.99)');
-          ctx.fillStyle = tbFade;
+            // Pitch-black center column & crisp vertical panel gaps
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(106, 0, 18, H);     // left gap divider
+            ctx.fillRect(236, 0, 608, H);    // clean pitch-black center column
+            ctx.fillRect(956, 0, 18, H);     // right gap divider
+
+            // Subtle soft feather along inner edges of side strips
+            const fLeft = ctx.createLinearGradient(124, 0, 236, 0);
+            fLeft.addColorStop(0, 'rgba(0,0,0,0)');
+            fLeft.addColorStop(1, 'rgba(0,0,0,0.88)');
+            ctx.fillStyle = fLeft;
+            ctx.fillRect(124, 0, 112, H);
+
+            const fRight = ctx.createLinearGradient(844, 0, 956, 0);
+            fRight.addColorStop(0, 'rgba(0,0,0,0.88)');
+            fRight.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = fRight;
+            ctx.fillRect(844, 0, 112, H);
+
+            // Smooth top & bottom obsidian fade so side strips emerge softly around center
+            const tbFade = ctx.createLinearGradient(0, 0, 0, H);
+            tbFade.addColorStop(0, 'rgba(0,0,0,0.96)');
+            tbFade.addColorStop(0.24, 'rgba(0,0,0,0.35)');
+            tbFade.addColorStop(0.55, 'rgba(0,0,0,0.28)');
+            tbFade.addColorStop(0.84, 'rgba(0,0,0,0.88)');
+            tbFade.addColorStop(1, 'rgba(0,0,0,0.99)');
+            ctx.fillStyle = tbFade;
+            ctx.fillRect(0, 0, W, H);
+          }
+
+          // Restrained dark-emerald halo directly behind the white Xbox sphere
+          const rg = ctx.createRadialGradient(W / 2, 268, 18, W / 2, 268, 250);
+          rg.addColorStop(0, 'rgba(16, 124, 56, 0.34)');
+          rg.addColorStop(0.55, 'rgba(10, 74, 34, 0.14)');
+          rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = rg;
           ctx.fillRect(0, 0, W, H);
         }
-
-        // Restrained dark-emerald halo directly behind the white Xbox sphere
-        const rg = ctx.createRadialGradient(W / 2, 268, 18, W / 2, 268, 250);
-        rg.addColorStop(0, 'rgba(16, 124, 56, 0.34)');
-        rg.addColorStop(0.55, 'rgba(10, 74, 34, 0.14)');
-        rg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = rg;
-        ctx.fillRect(0, 0, W, H);
 
         // Official Crisp White Xbox Sphere Logo (from user-provided PNG)
         const xboxLogoImg = await loadCanvasImg('./assets/xbox-logo-white.png');
@@ -6030,12 +6135,12 @@
       }
       try {
         const a = document.createElement('a');
-        a.download = `${xboxSlugify(postState.title || 'post')}-1080x1080.png`;
+        a.download = `${xboxSlugify(postState.title || 'post')}-2160x2160-HD.png`;
         a.href = canvas.toDataURL('image/png');
         a.click();
         showToast(published
-          ? (isEn() ? 'PNG saved & game published to Homepage!' : 'وێنە داگیرا و یارییەکەش خرایە پەڕەی سەرەتا!')
-          : (isEn() ? 'Post image saved (PNG)!' : 'وێنەی پۆستەکە داگیرا (PNG)!'));
+          ? (isEn() ? 'HD PNG saved & game published to Homepage!' : 'وێنەی HD داگیرا و یارییەکەش خرایە پەڕەی سەرەتا!')
+          : (isEn() ? 'Post image saved (2K HD PNG)!' : 'وێنەی پۆستەکە بە کوالێتی HD داگیرا (PNG)!'));
       } catch {
         showToast(published
           ? (isEn() ? 'Game added to Homepage (upload cover to export PNG).' : 'یارییەکە خرایە پەڕەی سەرەتا (بۆ داگرتنی PNG وێنە باربکە).')
