@@ -8817,23 +8817,89 @@
 
     const GOOGLE_SVG = `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.3 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/><path fill="#34A853" d="M3.5 7.4l3.2 2.3C7.6 7.5 9.6 6 12 6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.3 14.6 2.4 12 2.4 8.3 2.4 5.1 4.4 3.5 7.4z"/><path fill="#FBBC05" d="M12 21.6c2.5 0 4.6-.8 6.1-2.3l-2.8-2.3c-.8.5-1.9.9-3.3.9-2.5 0-4.6-1.7-5.4-4l-3.3 2.5c1.6 3.1 4.9 5.2 8.7 5.2z"/><path fill="#4285F4" d="M21.2 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.2-1 2.2-2.2 2.9l2.8 2.3c1.6-1.5 3.1-3.8 3.1-7.5z"/></svg>`;
 
+    // Real SMS OTP requires Firebase Phone Auth (never display fake OTP codes on screen).
+    // Paste your Firebase web config here once you create a project at console.firebase.google.com:
+    if (typeof window.FIREBASE_CONFIG === 'undefined') {
+      window.FIREBASE_CONFIG = null;
+    }
+
     let _smsPendingPhone = '';
-    let _smsDemoCode = '';
+    let _smsConfirmResult = null;
+    let _smsBusy = false;
+    let _fbRecaptchaVerifier = null;
+    let _fbAuthPromise = null;
+
+    function isFirebaseConfigured() {
+      return !!(window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey && window.FIREBASE_CONFIG.authDomain && window.FIREBASE_CONFIG.projectId);
+    }
+
+    function normalizeIraqPhone(input) {
+      const digits = String(input || '').replace(/[^\d]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('00964')) return '+' + digits.slice(2);
+      if (digits.startsWith('964')) return '+' + digits;
+      if (digits.startsWith('0') && digits.length === 11) return '+964' + digits.slice(1);
+      if (digits.length === 10 && digits.startsWith('7')) return '+964' + digits;
+      if (digits.length >= 10 && digits.length <= 15) return '+' + digits;
+      return '';
+    }
+
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Failed to load ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureFirebaseAuth() {
+      if (!isFirebaseConfigured()) {
+        throw new Error('FIREBASE_NOT_CONFIGURED');
+      }
+      if (!_fbAuthPromise) {
+        _fbAuthPromise = (async () => {
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
+          await loadScriptOnce('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js');
+          if (!window.firebase.apps.length) {
+            window.firebase.initializeApp(window.FIREBASE_CONFIG);
+          }
+          const auth = window.firebase.auth();
+          auth.languageCode = isEn() ? 'en' : 'ar';
+          return auth;
+        })();
+      }
+      return _fbAuthPromise;
+    }
+
+    function clearSmsFlow() {
+      _smsPendingPhone = '';
+      _smsConfirmResult = null;
+      _smsBusy = false;
+      if (_fbRecaptchaVerifier) {
+        try { _fbRecaptchaVerifier.clear(); } catch (_) {}
+        _fbRecaptchaVerifier = null;
+      }
+    }
 
     function renderAuthModal() {
       const wrap = document.getElementById('authModalContent');
       const en = isEn();
       if (authMode !== 'email' && authMode !== 'sms') authMode = 'email';
+      const fbReady = isFirebaseConfigured();
 
       wrap.innerHTML = `
         <div class="space-y-4">
           <div class="text-center space-y-1 pt-1">
             <h2 class="text-xl font-extrabold">${en ? 'Quick Sign In / Create Account' : 'چوونەژوورەوەی خێرا / ئەکاونتی نوێ'}</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Just enter your Email OR Phone (SMS) — no password needed!' : 'تەنها ئیمەیڵێک یان ژمارەی مۆبایل (SMS) بنووسە — پێویست بە وشەی نهێنی نییە!'}</p>
+            <p class="text-xs text-[var(--muted-foreground)]">${en ? 'Sign in safely with your Email or verified SMS.' : 'بە ئیمەیڵ یان SMS ـی پشتڕاستکراو بە سەلامەتی بچۆ ژوورەوە.'}</p>
           </div>
 
           <div class="grid grid-cols-2 gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <button type="button" onclick="_smsPendingPhone=''; openAuthModal('email')" class="py-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${authMode === 'email' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">📧 ${en ? 'Email' : 'ئیمەیڵ'}</button>
+            <button type="button" onclick="clearSmsFlow(); openAuthModal('email')" class="py-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${authMode === 'email' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">📧 ${en ? 'Email' : 'ئیمەیڵ'}</button>
             <button type="button" onclick="openAuthModal('sms')" class="py-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${authMode === 'sms' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">📱 ${en ? 'SMS (Phone)' : 'SMS (مۆبایل)'}</button>
           </div>
 
@@ -8847,32 +8913,56 @@
                   class="w-full h-11 px-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-end" />
               </label>
               <button type="submit" class="w-full xbox-btn py-3 rounded-xl text-sm font-extrabold cursor-pointer">${en ? 'Continue with Email' : 'چوونەژوورەوە بە ئیمەیڵ'}</button>
+              <p class="text-[11px] text-center text-[var(--muted-foreground)]">${en ? 'Saves your profile locally on this device. Connect Firebase for verified cloud login.' : 'پڕۆفایلت لەسەر ئەم مۆبایلە/ئامێرە پاشەکەوت دەکرێت. بۆ چوونەژوورەوەی هەوری پشتڕاستکراو Firebase پەیوەست بکە.'}</p>
             </form>
           ` : `
-            ${!_smsPendingPhone ? `
+            ${!fbReady ? `
+              <div class="space-y-3">
+                <div class="p-3.5 rounded-xl bg-amber-500/12 border border-amber-500/35 text-xs space-y-2">
+                  <div class="font-extrabold text-amber-600 flex items-center gap-1.5">🛡️ ${en ? 'Real SMS Security Protection' : 'پاراستنی سەلامەتی کۆدی SMS'}</div>
+                  <p class="text-[var(--foreground)]/90 leading-relaxed">
+                    ${en
+                      ? 'For customer safety, no verification code is ever shown on screen. Real SMS delivery to +964 numbers is temporarily paused until Firebase Phone Auth is connected.'
+                      : 'بۆ سەلامەتی کڕیاران، هیچ کۆدێکی تاقیکردنەوە لەسەر شاشە پیشان نادرێت. ناردنی کۆدی ڕاستەقینەی SMS بۆ ژمارەی عێراق (+964) کاتییەن ڕاگیراوە تا Firebase Phone Auth پەیوەست دەکرێت.'}
+                  </p>
+                </div>
+                <a href="https://wa.me/9647704741165" target="_blank" rel="noopener noreferrer"
+                  class="w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-extrabold bg-[#25D366] text-white hover:opacity-95 transition">
+                  💬 ${en ? 'Order Quickly on WhatsApp' : 'داواکردنی خێرا لە واتسئەپ'}
+                </a>
+                <button type="button" onclick="openAuthModal('email')" class="w-full py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold cursor-pointer">
+                  📧 ${en ? 'Continue with Email instead' : 'لەجیاتی ئەوە بە ئیمەیڵ بچۆ ژوورەوە'}
+                </button>
+              </div>
+            ` : !_smsPendingPhone ? `
               <form onsubmit="handleSendSmsOtp(event)" class="space-y-3">
                 <label class="block space-y-1.5 text-xs">
-                  <span class="font-bold">${en ? 'Mobile Number (Iraq)' : 'ژمارەی مۆبایل (SMS)'}</span>
+                  <span class="font-bold">${en ? 'Mobile Number (Iraq +964)' : 'ژمارەی مۆبایل (عێراق 964+)'}</span>
                   <input id="quickAuthPhone" type="tel" required dir="ltr" placeholder="0750 123 4567"
                     class="w-full h-11 px-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm font-semibold text-end" />
                 </label>
-                <button type="submit" class="w-full xbox-btn py-3 rounded-xl text-sm font-extrabold cursor-pointer">${en ? 'Send SMS Code' : 'ناردنی کۆدی SMS'}</button>
-                <p class="text-[11px] text-center text-[var(--muted-foreground)]">${en ? 'Note: live SMS delivery requires Firebase Auth; demo code appears on the next step.' : 'تێبینی: بۆ ناردنی کۆدی ڕاستەقینەی SMS پێویست بە Firebase هەیە؛ ئێستا کۆدەکە لە هەنگاوی داهاتوو پیشان دەدرێت.'}</p>
+                <div id="recaptcha-container"></div>
+                <button type="submit" ${ _smsBusy ? 'disabled' : '' } class="w-full xbox-btn py-3 rounded-xl text-sm font-extrabold cursor-pointer disabled:opacity-60">
+                  ${_smsBusy ? (en ? 'Sending SMS...' : 'کۆد دەنێردرێت...') : (en ? 'Send Real SMS Code' : 'ناردنی کۆدی ڕاستەقینەی SMS')}
+                </button>
+                <p class="text-[11px] text-center text-[var(--muted-foreground)]">${en ? 'A 6-digit verification code will be sent directly to your phone via SMS.' : 'کۆدێکی ٦ ژمارەیی ڕاستەوخۆ بە SMS دەنێردرێت بۆ ژمارەکەت.'}</p>
               </form>
             ` : `
               <form onsubmit="handleVerifySmsOtp(event)" class="space-y-3">
-                <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs text-center space-y-1">
-                  <div class="font-semibold text-[var(--foreground)]">${en ? 'Code sent to' : 'کۆد نێردرا بۆ'} <strong dir="ltr">${esc(_smsPendingPhone)}</strong></div>
-                  <div class="text-amber-600 font-extrabold">${en ? 'Demo SMS Code:' : 'کۆدی تاقیکردنەوە:'} <span class="font-mono text-sm tracking-widest">${esc(_smsDemoCode)}</span></div>
+                <div class="p-3 rounded-xl bg-emerald-500/12 border border-emerald-500/35 text-xs text-center space-y-1">
+                  <div class="font-semibold text-[var(--foreground)]">${en ? 'Real SMS code sent to' : 'کۆدی ڕاستەقینەی SMS نێردرا بۆ'} <strong dir="ltr">${esc(_smsPendingPhone)}</strong></div>
+                  <div class="text-[11px] text-[var(--muted-foreground)]">${en ? 'Check your phone messages and enter the 6-digit code below.' : 'سەیری نامەکانی مۆبایلەکەت بکە و کۆدە ٦ ژمارەییەکە بنووسە.'}</div>
                 </div>
                 <label class="block space-y-1.5 text-xs">
-                  <span class="font-bold">${en ? 'Enter 4-digit SMS Code' : 'کۆدە ٤ ژمارەییەکە بنووسە'}</span>
-                  <input id="quickAuthOtp" type="text" inputmode="numeric" maxlength="4" required dir="ltr" placeholder="1234"
+                  <span class="font-bold">${en ? 'Enter 6-digit SMS Code' : 'کۆدە ٦ ژمارەییەکە بنووسە'}</span>
+                  <input id="quickAuthOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required dir="ltr" placeholder="123456"
                     class="w-full h-11 px-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-base font-black text-center tracking-widest" />
                 </label>
                 <div class="flex gap-2">
-                  <button type="button" onclick="_smsPendingPhone=''; renderAuthModal();" class="px-4 py-3 rounded-xl border border-[var(--border)] text-xs font-bold cursor-pointer">${en ? 'Back' : 'گەڕانەوە'}</button>
-                  <button type="submit" class="flex-1 xbox-btn py-3 rounded-xl text-sm font-extrabold cursor-pointer">${en ? 'Verify & Sign In' : 'پشتڕاستکردنەوە و چوونەژوورەوە'}</button>
+                  <button type="button" onclick="clearSmsFlow(); renderAuthModal();" class="px-4 py-3 rounded-xl border border-[var(--border)] text-xs font-bold cursor-pointer">${en ? 'Back' : 'گەڕانەوە'}</button>
+                  <button type="submit" ${ _smsBusy ? 'disabled' : '' } class="flex-1 xbox-btn py-3 rounded-xl text-sm font-extrabold cursor-pointer disabled:opacity-60">
+                    ${_smsBusy ? (en ? 'Verifying...' : 'پشتڕاست دەکرێتەوە...') : (en ? 'Verify & Sign In' : 'پشتڕاستکردنەوە و چوونەژوورەوە')}
+                  </button>
                 </div>
               </form>
             `}
@@ -8923,41 +9013,83 @@
       finishCustomerQuickSignIn(user);
     }
 
-    function handleSendSmsOtp(e) {
+    async function handleSendSmsOtp(e) {
       e.preventDefault();
-      const raw = (document.getElementById('quickAuthPhone')?.value || '').replace(/[^\d]/g, '');
-      if (raw.length < 10) {
-        return setAuthError(isEn() ? 'Enter a valid mobile number.' : 'ژمارەی مۆبایلێکی دروست بنووسە.');
+      if (!isFirebaseConfigured()) {
+        return setAuthError(isEn()
+          ? 'Real SMS delivery requires Firebase Phone Auth to be configured first.'
+          : 'بۆ ناردنی SMS ـی ڕاستەقینە سەرەتا دەبێت Firebase Phone Auth پەیوەست بکرێت.');
       }
-      _smsPendingPhone = raw;
-      _smsDemoCode = String(Math.floor(1000 + Math.random() * 9000));
+      const phone = normalizeIraqPhone(document.getElementById('quickAuthPhone')?.value || '');
+      if (!phone || !/^\+\d{10,15}$/.test(phone)) {
+        return setAuthError(isEn() ? 'Enter a valid Iraq mobile number (e.g. 0750 123 4567).' : 'ژمارەی مۆبایلێکی دروست بنووسە (بۆ نموونە: 0750 123 4567).');
+      }
+      setAuthError('');
+      _smsBusy = true;
       renderAuthModal();
+      try {
+        const auth = await ensureFirebaseAuth();
+        if (_fbRecaptchaVerifier) {
+          try { _fbRecaptchaVerifier.clear(); } catch (_) {}
+        }
+        _fbRecaptchaVerifier = new window.firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
+        _smsConfirmResult = await auth.signInWithPhoneNumber(phone, _fbRecaptchaVerifier);
+        _smsPendingPhone = phone;
+        _smsBusy = false;
+        renderAuthModal();
+      } catch (err) {
+        console.error('SMS OTP send error:', err);
+        _smsBusy = false;
+        _smsPendingPhone = '';
+        _smsConfirmResult = null;
+        if (_fbRecaptchaVerifier) {
+          try { _fbRecaptchaVerifier.clear(); } catch (_) {}
+          _fbRecaptchaVerifier = null;
+        }
+        renderAuthModal();
+        const msg = err?.message || (isEn() ? 'Could not send SMS code.' : 'نەتوانرا کۆدی SMS بنێردرێت.');
+        setAuthError(msg);
+      }
     }
 
-    function handleVerifySmsOtp(e) {
+    async function handleVerifySmsOtp(e) {
       e.preventDefault();
-      const code = (document.getElementById('quickAuthOtp')?.value || '').trim();
-      if (code !== _smsDemoCode) {
-        return setAuthError(isEn() ? 'Incorrect code — please try again.' : 'کۆدەکە هەڵەیە — دووبارە تاقی بکەرەوە.');
+      if (!_smsConfirmResult) {
+        return setAuthError(isEn() ? 'Verification session expired. Please request a new SMS code.' : 'کات بەسەرچووە. تکایە دووبارە داوای کۆدی SMS بکە.');
       }
-      const phone = _smsPendingPhone;
-      _smsPendingPhone = '';
-      _smsDemoCode = '';
-      let user = state.users.find(u => (u.phone || '').replace(/[^\d]/g, '') === phone);
-      if (!user) {
-        user = {
-          id: 'u-' + Date.now(),
-          name: phone,
-          email: '',
-          provider: 'sms',
-          phone,
-          city: 'هەولێر',
-          gamertag: '',
-          joinedAt: new Date().toISOString().slice(0, 10)
-        };
-        state.users.push(user);
+      const code = (document.getElementById('quickAuthOtp')?.value || '').replace(/[^\d]/g, '');
+      if (code.length !== 6) {
+        return setAuthError(isEn() ? 'Please enter the 6-digit SMS code.' : 'تکایە کۆدە ٦ ژمارەییەکە بە تەواوی بنووسە.');
       }
-      finishCustomerQuickSignIn(user);
+      setAuthError('');
+      _smsBusy = true;
+      renderAuthModal();
+      try {
+        const cred = await _smsConfirmResult.confirm(code);
+        const verifiedPhone = cred?.user?.phoneNumber || _smsPendingPhone;
+        const fbUid = cred?.user?.uid || ('u-' + Date.now());
+        clearSmsFlow();
+        let user = state.users.find(u => normalizeIraqPhone(u.phone || '') === verifiedPhone);
+        if (!user) {
+          user = {
+            id: fbUid,
+            name: verifiedPhone,
+            email: '',
+            provider: 'sms',
+            phone: verifiedPhone,
+            city: 'هەولێر',
+            gamertag: '',
+            joinedAt: new Date().toISOString().slice(0, 10)
+          };
+          state.users.push(user);
+        }
+        finishCustomerQuickSignIn(user);
+      } catch (err) {
+        console.error('SMS OTP verify error:', err);
+        _smsBusy = false;
+        renderAuthModal();
+        setAuthError(isEn() ? 'Incorrect or expired SMS code — please try again.' : 'کۆدەکە هەڵەیە یان بەسەرچووە — دووبارە تاقی بکەرەوە.');
+      }
     }
 
     async function handleEmailSignUp(e) {
