@@ -187,7 +187,13 @@
                 <span data-i18n="heroGpBtn">پاکێجەکانی گەیم پاس</span>
                 <svg class="w-4 h-4 rtl-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
               </button>
-              <button type="button" onclick="document.getElementById('catalogAnchor').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold text-sm transition cursor-pointer" data-i18n="heroBrowseBtn">
+              <button type="button" onclick="openStoreCategory('deals')" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition cursor-pointer shadow-sm">
+                🔥 Hot Sell
+              </button>
+              <button type="button" onclick="openStoreDlcCategory()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition cursor-pointer shadow-sm">
+                💎 DLC
+              </button>
+              <button type="button" onclick="document.getElementById('catalogAnchor').scrollIntoView({behavior:'smooth'})" class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold text-sm transition cursor-pointer" data-i18n="heroBrowseBtn">
                 سەیرکردنی هەموو یارییەکان
               </button>
             </div>
@@ -449,6 +455,7 @@
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportPublicStoreData()" class="px-3 py-2 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-extrabold cursor-pointer shadow-sm">🚀 بڵاوکردنەوە بۆ خەڵک</button>
           <button type="button" onclick="exportBackup()" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-semibold cursor-pointer" data-i18n="exportBtn">پاشەکەوت (JSON)</button>
           <label class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-semibold cursor-pointer">
             <span data-i18n="importBtn">هاوردە (JSON)</span>
@@ -2136,6 +2143,17 @@
     }
 
     // ---------- NAVIGATION ----------
+    function openStoreCategory(cat) {
+      wishlistOnly = false;
+      selectedCategory = cat || 'all';
+      navigate('store');
+      renderCategoryChips();
+      renderCatalog();
+      setTimeout(() => {
+        document.getElementById('catalogAnchor')?.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+
     function openStoreDlcCategory() {
       wishlistOnly = false;
       selectedCategory = 'dlc';
@@ -8603,6 +8621,67 @@
       showToast(isEn() ? 'Store settings saved!' : 'ڕێکخستنەکانی فرۆشگا پاشەکەوتکران');
     }
 
+    // Safe public-only export (NO admin passwords, NO customer orders/users) for GitHub Pages live sync
+    function exportPublicStoreData() {
+      const pub = {
+        publishedAt: Date.now(),
+        products: state.products,
+        gpDurations: getGpDurations(),
+        gamePassPlans: getGpPlans(),
+        homeSwitchGames: Array.isArray(state.homeSwitchGames) ? state.homeSwitchGames : [],
+        settings: {
+          storeName: state.settings.storeName,
+          whatsapp: state.settings.whatsapp,
+          facebook: state.settings.facebook,
+          promoCode: state.settings.promoCode,
+          bannerText: state.settings.bannerText,
+          paymentInfo: state.settings.paymentInfo,
+          dlcLayout: state.settings.dlcLayout || 'cards',
+          customUsdPer100: state.settings.customUsdPer100 || 0,
+          xnIncludeFee: Boolean(state.settings.xnIncludeFee)
+        }
+      };
+      const blob = new Blob([JSON.stringify(pub, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'store-data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(isEn()
+        ? 'Downloaded store-data.json — upload it to GitHub repo (or send it to me) so ALL customers see your updates!'
+        : 'فایلی store-data.json داگیرا! بیخە ناو GitHub (یان بۆم بنێرە) تا هەموو خەڵک یاری و DLC ـەکانت ببینن!');
+    }
+
+    async function loadPublicStoreData() {
+      try {
+        const res = await fetch('./store-data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const pub = await res.json();
+        if (!pub || !Array.isArray(pub.products)) return;
+        // Skip overwriting if this browser is a signed-in admin with newer local edits
+        const localTs = Number(localStorage.getItem('ma_public_sync_ts') || 0);
+        const remoteTs = Number(pub.publishedAt || 0);
+        const isSignedAdmin = typeof getCurrentAdmin === 'function' && Boolean(getCurrentAdmin());
+        if (isSignedAdmin && localTs >= remoteTs) return;
+        state.products = pub.products;
+        if (Array.isArray(pub.gpDurations) && pub.gpDurations.length) state.gpDurations = pub.gpDurations;
+        if (Array.isArray(pub.gamePassPlans) && pub.gamePassPlans.length) state.gamePassPlans = pub.gamePassPlans;
+        if (Array.isArray(pub.homeSwitchGames)) state.homeSwitchGames = pub.homeSwitchGames;
+        if (pub.settings && typeof pub.settings === 'object') {
+          state.settings = { ...state.settings, ...pub.settings };
+        }
+        if (remoteTs) localStorage.setItem('ma_public_sync_ts', String(remoteTs));
+        cleanupExpiredSales();
+        syncBranding();
+        renderCategoryChips();
+        renderCatalog();
+        renderHomeSwitch();
+        renderGamePass();
+        renderGiftCards();
+      } catch {}
+    }
+
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -9054,6 +9133,7 @@
     navigate('store');
     setAdminTab('products');
     cleanupExpiredSales();
+    loadPublicStoreData();
     setInterval(() => {
       const didClean = cleanupExpiredSales();
       if (didClean || currentView === 'store') renderCatalog();
