@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Email OTP hashes are strictly server-only (Cloud Functions Admin SDK).
+    match /emailOtps/{docId} {
+      allow read, write: if false;
+    }
+
+    // Default deny for everything else until explicitly opened.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
