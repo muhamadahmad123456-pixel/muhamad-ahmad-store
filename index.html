@@ -386,32 +386,39 @@
     </section>
 
     <!-- ==================== VIEW: GAME PASS ==================== -->
-    <section id="view-gamepass" class="hidden space-y-6 animate-in">
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-7 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div class="space-y-1.5">
+    <section id="view-gamepass" class="hidden space-y-5 animate-in">
+      <!-- Published Game Pass Poster Banner (from Post Maker) -->
+      <div id="gpSectionPosterBanner" class="hidden"></div>
+
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="space-y-1">
             <h1 class="text-2xl sm:text-3xl font-extrabold" data-i18n="gpTitle">پاکێجەکانی Xbox Game Pass</h1>
-            <p class="text-sm text-[var(--muted-foreground)] max-w-2xl" data-i18n="gpDesc">
-              ماوەی بەشداریکردن و جۆری ئەکتیڤکردن هەڵبژێرە. نرخەکان بە دیناری عێراقی (د.ع) و بە گەرەنتی تەواوی ماوەکەیە.
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-2xl" data-i18n="gpDesc">
+              ٤ جۆری گەیم پاس بەردەستە: Ultimate، Premium، Essential و PC — جۆرەکەت هەڵبژێرە تا نرخ و وێنەکەی بە ئاسانی ببینیت.
             </p>
           </div>
-          <!-- Duration Switch -->
+          <!-- Duration Switch (auto-hidden when viewing PC only) -->
           <div class="flex flex-wrap sm:inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1 self-start max-w-full overflow-x-auto no-scrollbar" id="gpDurationBar"></div>
         </div>
-        <!-- Account Type Explanation (New vs Existing Only) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
-          <div class="p-3.5 rounded-xl border border-[#107C10]/35 xbox-soft-bg">
+
+        <!-- Clean 4-Plan Filter Tabs -->
+        <div id="gpPlanFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
+
+        <!-- Account Type Explanation (New vs Own/Existing) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl border border-[#107C10]/35 xbox-soft-bg">
             <div class="font-extrabold text-[#16a34a] mb-0.5" data-i18n="gpNewAccTitle">ئەکاونتی نوێ (هەرزانتر)</div>
             <div class="text-[var(--muted-foreground)]" data-i18n="gpNewAccDesc">گەیم پاس لەسەر ئەکاونتێکی نوێ بە هەرزانترین نرخ و گەرەنتی تەواو.</div>
           </div>
-          <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-extrabold text-[var(--foreground)] mb-0.5" data-i18n="gpOldAccTitle">ئەکاونتی قەدیم / پێشتر (لەسەر ئەکاونتی خۆت)</div>
-            <div class="text-[var(--muted-foreground)]" data-i18n="gpOldAccDesc">چالاککردن ڕاستەوخۆ لەسەر ئەکاونتە کۆنەکەی خۆت بە گەرەنتی تەواو.</div>
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="font-extrabold text-[var(--foreground)] mb-0.5" data-i18n="gpOldAccTitle">ئەکاونتی قەدیم / بۆ ناو ئەکاونتی خۆت</div>
+            <div class="text-[var(--muted-foreground)]" data-i18n="gpOldAccDesc">چالاککردن ڕاستەوخۆ لەسەر ئەکاونتی خۆت بە گەرەنتی تەواو.</div>
           </div>
         </div>
       </div>
 
-      <div id="gamePassPlansGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+      <div id="gamePassPlansGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
 
     <!-- ==================== VIEW: GIFT CARDS ==================== -->
@@ -783,6 +790,19 @@
     </div>
   </div>
 
+  <!-- ==================== GAME PASS PLAN EDIT MODAL ==================== -->
+  <div id="gpEditModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="closeGpEditModal()" class="absolute inset-0 bg-black/65 backdrop-blur-xs"></div>
+    <div class="relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl animate-in">
+      <div class="sticky top-0 z-10 flex items-center justify-between gap-2 px-5 py-3.5 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+        <h3 id="gpEditModalTitle" class="font-extrabold text-base">دەستکاری Game Pass</h3>
+        <button type="button" onclick="closeGpEditModal()" aria-label="Close"
+          class="w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="gpEditModalBody" class="p-4 sm:p-5 space-y-4"></div>
+    </div>
+  </div>
+
   <!-- ==================== CART & CHECKOUT DRAWER ==================== -->
   <div id="cartDrawer" class="hidden fixed inset-0 z-50 flex justify-end">
     <div onclick="closeCart()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
@@ -890,10 +910,65 @@
       const d = getGpDurations().find(x => String(x.id) === String(durId));
       return d ? getGpDurLabel(d) : String(durId);
     }
+    const GP_PLAN_IMAGES_KEY = 'muhamad_ahmad_gp_plan_imgs_v1';
+
+    function loadGpPlanImages() {
+      try {
+        const raw = localStorage.getItem(GP_PLAN_IMAGES_KEY);
+        return raw ? (JSON.parse(raw) || {}) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveGpPlanImage(planId, dataUrl) {
+      const map = loadGpPlanImages();
+      map[String(planId)] = dataUrl;
+      try {
+        localStorage.setItem(GP_PLAN_IMAGES_KEY, JSON.stringify(map));
+        return true;
+      } catch {
+        showToast(isEn() ? 'Storage full — delete an old saved background first.' : 'شوێنی هەڵگرتن پڕە — سەرەتا وێنەیەکی کۆن بسڕەوە.');
+        return false;
+      }
+    }
+
+    function clearGpPlanImage(planId) {
+      const map = loadGpPlanImages();
+      delete map[String(planId)];
+      try { localStorage.setItem(GP_PLAN_IMAGES_KEY, JSON.stringify(map)); } catch {}
+    }
+
+    const DEFAULT_GP_PC_OFFERS = {
+      newAcc: [
+        { id: 'pc-new-4', labelCkb: '4 مانگ', labelEn: '4 Months', price: 26000 },
+        { id: 'pc-new-8', labelCkb: '8 مانگ', labelEn: '8 Months', price: 52000 },
+        { id: 'pc-new-12', labelCkb: '12 مانگ', labelEn: '12 Months', price: 80000 }
+      ],
+      ownAcc: [
+        { id: 'pc-own-3', labelCkb: '3 مانگ', labelEn: '3 Months', price: 26000 },
+        { id: 'pc-own-6', labelCkb: '6 مانگ', labelEn: '6 Months', price: 52000 },
+        { id: 'pc-own-9', labelCkb: '9 مانگ', labelEn: '9 Months', price: 80000 }
+      ]
+    };
+
     function getGpPlans() {
-      const plans = Array.isArray(state.gamePassPlans) && state.gamePassPlans.length ? state.gamePassPlans : GAME_PASS_PLANS;
+      const rawPlans = Array.isArray(state.gamePassPlans) && state.gamePassPlans.length ? [...state.gamePassPlans] : [...GAME_PASS_PLANS];
+      const hasPc = rawPlans.some(p => p && (p.id === 'gp-pc' || /\bpc\b/i.test(String(p.name || ''))));
+      if (!hasPc) {
+        const pcDefault = GAME_PASS_PLANS.find(p => p.id === 'gp-pc');
+        if (pcDefault) rawPlans.push(structuredClone(pcDefault));
+      }
       const durs = getGpDurations();
-      return plans.map(plan => {
+      const orderRank = (p) => {
+        const id = String(p?.id || '');
+        if (id === 'gp-ultimate') return 0;
+        if (id === 'gp-standard') return 1;
+        if (id === 'gp-core') return 2;
+        if (id === 'gp-pc') return 3;
+        return 4;
+      };
+      const mapped = rawPlans.map(plan => {
         if (plan.id === 'gp-core' && plan.name === 'Game Pass Core') {
           plan = { ...plan, name: 'Game Pass Essential' };
         }
@@ -901,10 +976,13 @@
           plan = { ...plan, name: 'Game Pass Premium', badge: plan.badge === 'مامناوەند' ? 'پریمیۆم' : plan.badge };
         }
         if (!plan.logoStyle) {
-          plan = { ...plan, logoStyle: plan.id === 'gp-ultimate' ? 'neon' : (plan.id === 'gp-standard' ? 'gold' : 'azure') };
+          plan = { ...plan, logoStyle: plan.id === 'gp-ultimate' ? 'neon' : (plan.id === 'gp-standard' ? 'gold' : (plan.id === 'gp-pc' ? 'carbon' : 'azure')) };
         }
         if (!plan.accentColor) {
-          plan = { ...plan, accentColor: (GP_LOGO_STYLES[plan.logoStyle] || GP_LOGO_STYLES.neon).accent };
+          plan = { ...plan, accentColor: plan.id === 'gp-pc' ? '#38bdf8' : (GP_LOGO_STYLES[plan.logoStyle] || GP_LOGO_STYLES.neon).accent };
+        }
+        if (plan.id === 'gp-pc' && (!plan.customOffers || (!Array.isArray(plan.customOffers.newAcc) && !Array.isArray(plan.customOffers.ownAcc)))) {
+          plan = { ...plan, customOffers: structuredClone(DEFAULT_GP_PC_OFFERS) };
         }
         const prices = { ...(plan.prices || {}) };
         durs.forEach(d => {
@@ -915,6 +993,7 @@
         });
         return { ...plan, prices };
       });
+      return mapped.sort((a, b) => orderRank(a) - orderRank(b));
     }
 
     function discountPct(oldP, newP) {
@@ -1289,6 +1368,28 @@
           6: { home: 40000, private: 60000, code: 82000, old: 98000 },
           12: { home: 65000, private: 95000, code: 132000, old: 165000 }
         }
+      },
+      {
+        id: 'gp-pc',
+        name: 'Game Pass PC',
+        badge: 'تایبەتی PC',
+        logoStyle: 'carbon',
+        accentColor: '#38bdf8',
+        popular: false,
+        tagline: 'سەدان یاری کۆمپیوتەر (Windows PC) + EA Play + گەرەنتی تەواو',
+        features: [
+          'سەدان یاری Windows PC بە کوالێتی بەرز',
+          'یارییە نوێیەکان لە یەکەم ڕۆژەوە (Day One)',
+          'بەشداری EA Play لەگەڵدایە',
+          'بە ئەکاونتی نوێ (4/8/12 مانگ) یان بۆ ناو ئەکاونتی خۆت (3/6/9 مانگ)'
+        ],
+        customOffers: structuredClone(DEFAULT_GP_PC_OFFERS),
+        prices: {
+          1: { home: 26000, private: 26000, code: 26000, old: 30000 },
+          3: { home: 26000, private: 26000, code: 26000, old: 32000 },
+          6: { home: 52000, private: 52000, code: 52000, old: 62000 },
+          12: { home: 80000, private: 80000, code: 80000, old: 95000 }
+        }
       }
     ];
 
@@ -1483,7 +1584,8 @@
     const GP_PLAN_EN = {
       'gp-core': { badge: 'Essential', tagline: 'Online multiplayer plus 25+ curated console games', features: ['Online Multiplayer', '25+ popular games', 'Member discounts', 'Full-period warranty'] },
       'gp-ultimate': { badge: 'Best Seller', tagline: 'Best value: Console + PC + Online + EA Play', features: ['400+ Xbox & PC games', 'Day-one new releases', 'EA Play included (FC, Battlefield, NFS)', 'Online multiplayer + discounts + full warranty'] },
-      'gp-standard': { badge: 'Premium', tagline: 'Huge console game library at a great price', features: ['Hundreds of Xbox Series X|S & One games', 'Online Multiplayer', 'Full-period warranty', 'Delivery in 15–30 minutes'] }
+      'gp-standard': { badge: 'Premium', tagline: 'Huge console game library at a great price', features: ['Hundreds of Xbox Series X|S & One games', 'Online Multiplayer', 'Full-period warranty', 'Delivery in 15–30 minutes'] },
+      'gp-pc': { badge: 'PC Gaming', tagline: 'Hundreds of Windows PC games + EA Play + full warranty', features: ['Hundreds of high-quality Windows PC games', 'Day-one new releases', 'EA Play included', 'New Account (4/8/12M) or Own Account (3/6/9M)'] }
     };
 
     const STATUS_LABELS_EN = {
@@ -3229,10 +3331,13 @@
 
     function getGpCardImage(plan) {
       const id = String(plan?.id || '').toLowerCase();
+      const customMap = loadGpPlanImages();
+      if (id && customMap[id]) return customMap[id];
       const nm = String(plan?.name || '').toLowerCase();
       if (id === 'gp-ultimate' || nm.includes('ultimate')) return './assets/gp-ultimate.jpg';
       if (id === 'gp-standard' || nm.includes('premium') || nm.includes('standard')) return './assets/gp-premium.jpg';
       if (id === 'gp-core' || nm.includes('essential') || nm.includes('core')) return './assets/gp-essential.jpg';
+      if (id === 'gp-pc' || /\bpc\b/.test(nm)) return './assets/gp-pc.jpg';
       return '';
     }
 
@@ -3290,13 +3395,70 @@
       renderGamePass();
     }
 
+    let gpPlanFilter = 'all';
+    function setGpPlanFilter(planId) {
+      gpPlanFilter = String(planId || 'all');
+      renderGamePass();
+    }
+
+    function renderGpSectionPosterBanner() {
+      const el = document.getElementById('gpSectionPosterBanner');
+      if (!el) return;
+      const fp = state.settings?.featuredGpPoster;
+      if (!fp || !fp.image) {
+        el.innerHTML = '';
+        el.classList.add('hidden');
+        return;
+      }
+      const en = isEn();
+      const canEdit = hasPerm('editPrices');
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <div class="rounded-2xl border border-[#107C10]/35 bg-[var(--card)] overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-center shadow-sm">
+          <div class="sm:col-span-4 lg:col-span-3 bg-black aspect-square max-h-[280px] sm:max-h-none mx-auto sm:mx-0 w-full overflow-hidden">
+            <img src="${esc(fp.image)}" alt="${esc(fp.title || 'Game Pass')}" class="w-full h-full object-cover" />
+          </div>
+          <div class="sm:col-span-8 lg:col-span-9 p-4 sm:p-6 space-y-2.5">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full xbox-soft-bg text-[#16a34a] text-[11px] font-bold">
+              ⭐ ${en ? 'Featured Game Pass Poster' : 'پۆستەری تازەی گەیم پاس'}
+            </div>
+            <h2 class="text-lg sm:text-2xl font-extrabold">${esc(fp.title || 'Xbox Game Pass')} ${fp.duration ? `<span class="text-sm font-bold text-[var(--muted-foreground)]" dir="ltr">(${esc(fp.duration)})</span>` : ''}</h2>
+            ${fp.desc ? `<p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${esc(fp.desc)}</p>` : ''}
+            ${fp.price ? `<div class="text-xl sm:text-2xl font-black text-[#16a34a] tabular-nums" dir="ltr">${esc(fp.price)}</div>` : ''}
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <a href="https://wa.me/9647704741165?text=${encodeURIComponent('سڵاو، دەمەوێت داوای ' + (fp.title || 'Game Pass') + (fp.duration ? ' (' + fp.duration + ')' : '') + ' بکەم')}" target="_blank" rel="noopener noreferrer"
+                class="px-4 py-2 rounded-xl bg-[#25D366] text-white text-xs sm:text-sm font-bold hover:opacity-95">
+                💬 ${en ? 'Order on WhatsApp' : 'داواکردن لە واتسئەپ'}
+              </a>
+              ${canEdit ? `
+                <button type="button" onclick="navigate('admin'); setAdminTab('postmaker'); switchPostMakerMode('gp');" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                  🎨 ${en ? 'Post Maker' : 'پۆست مەیکەر'}
+                </button>
+                <button type="button" onclick="removeFeaturedGpPoster()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 text-xs font-bold cursor-pointer">
+                  🗑 ${en ? 'Remove' : 'لادان'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderGamePass() {
+      renderGpSectionPosterBanner();
       const durs = getGpDurations();
       if (!durs.some(d => String(d.id) === String(gpDuration))) {
         gpDuration = String(durs[0].id);
       }
+      const allPlans = getGpPlans();
+      if (gpPlanFilter !== 'all' && !allPlans.some(p => p.id === gpPlanFilter)) {
+        gpPlanFilter = 'all';
+      }
+
       const bar = document.getElementById('gpDurationBar');
       if (bar) {
+        const onlyPc = gpPlanFilter === 'gp-pc';
+        bar.classList.toggle('hidden', onlyPc);
         bar.innerHTML = durs.map(d => {
           const active = String(d.id) === String(gpDuration);
           return `<button type="button" onclick="setGpDuration('${esc(d.id)}')" data-dur="${esc(d.id)}"
@@ -3306,63 +3468,153 @@
         }).join('');
       }
 
+      const fBar = document.getElementById('gpPlanFilterBar');
+      if (fBar) {
+        const shortName = (p) => {
+          const id = String(p.id || '');
+          if (id === 'gp-ultimate') return 'Ultimate';
+          if (id === 'gp-standard') return 'Premium';
+          if (id === 'gp-core') return 'Essential';
+          if (id === 'gp-pc') return 'PC';
+          return p.name.replace(/^Game Pass\s*/i, '');
+        };
+        const pills = [{ id: 'all', lbl: isEn() ? `All (${allPlans.length})` : `هەمووی (${allPlans.length})` }, ...allPlans.map(p => ({ id: p.id, lbl: shortName(p) }))];
+        fBar.innerHTML = pills.map(it => {
+          const act = gpPlanFilter === it.id;
+          return `<button type="button" onclick="setGpPlanFilter('${esc(it.id)}')"
+            class="px-4 py-2 rounded-xl border text-xs font-extrabold whitespace-nowrap transition cursor-pointer shrink-0 ${
+              act ? 'xbox-btn border-[#107C10] shadow-sm' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[#107C10]/60'
+            }">${esc(it.lbl)}</button>`;
+        }).join('');
+      }
+
+      const visiblePlans = gpPlanFilter === 'all' ? allPlans : allPlans.filter(p => p.id === gpPlanFilter);
       const grid = document.getElementById('gamePassPlansGrid');
-      grid.innerHTML = getGpPlans().map(plan => {
-        const pr = plan.prices[gpDuration] || { home: 0, private: 0, code: 0, old: 0 };
-        const pct = discountPct(pr.old, pr.home);
-        const enInfo = isEn() ? (GP_PLAN_EN[plan.id] || {}) : {};
+      const isSingle = visiblePlans.length === 1;
+      grid.className = isSingle ? 'grid grid-cols-1 max-w-2xl mx-auto gap-5' : 'grid grid-cols-1 md:grid-cols-2 gap-5';
+      const canEdit = hasPerm('editPrices');
+      const en = isEn();
+
+      grid.innerHTML = visiblePlans.map(plan => {
+        const isPc = plan.id === 'gp-pc' || Boolean(plan.customOffers && (Array.isArray(plan.customOffers.newAcc) || Array.isArray(plan.customOffers.ownAcc)));
+        const pr = plan.prices[gpDuration] || { home: 0, private: 0, old: 0 };
+        const pct = !isPc ? discountPct(pr.old, pr.home) : 0;
+        const enInfo = en ? (GP_PLAN_EN[plan.id] || {}) : {};
         const badge = (plan.badgeCustom ? plan.badge : (enInfo.badge || plan.badge)) || '';
         const tagline = (plan.taglineCustom ? plan.tagline : (enInfo.tagline || plan.tagline)) || '';
-        const features = enInfo.features || plan.features;
+        const features = enInfo.features || plan.features || [];
         const acc = plan.accentColor || '#107C10';
         const badgeFg = isLightHex(acc) ? '#0f172a' : '#ffffff';
         const gpImg = getGpCardImage(plan);
+        const pcNew = Array.isArray(plan.customOffers?.newAcc) ? plan.customOffers.newAcc : [];
+        const pcOwn = Array.isArray(plan.customOffers?.ownAcc) ? plan.customOffers.ownAcc : [];
+
+        const pricesHtml = isPc ? `
+          <div class="grid grid-cols-1 ${isSingle ? 'sm:grid-cols-2' : ''} gap-3 text-xs">
+            <div class="rounded-xl border border-[#107C10]/40 xbox-soft-bg p-3 space-y-2">
+              <div class="font-extrabold text-[#16a34a] flex items-center justify-between">
+                <span>${en ? 'New Account' : 'ئەکاونتی نوێ'}</span>
+                <span class="text-[10px] opacity-80">${en ? '4 / 8 / 12M' : '٤ / ٨ / ١٢ مانگ'}</span>
+              </div>
+              ${pcNew.map(o => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[var(--card)]/90 border border-[var(--border)]">
+                  <span class="font-extrabold">${esc(en ? (o.labelEn || o.labelCkb) : (o.labelCkb || o.labelEn))}</span>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(o.price)}</strong>
+                    <button type="button" onclick="addGpCustomOffer('${esc(plan.id)}', 'newAcc', '${esc(o.id)}')" class="xbox-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                  </div>
+                </div>
+              `).join('') || `<div class="text-[11px] text-[var(--muted-foreground)]">${en ? 'No offers yet' : 'هیچ نرخێک دانەنراوە'}</div>`}
+            </div>
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+              <div class="font-extrabold text-[var(--foreground)] flex items-center justify-between">
+                <span>${en ? 'For Your Own Account' : 'بۆ ناو ئەکاونتی خۆت'}</span>
+                <span class="text-[10px] text-[var(--muted-foreground)]">${en ? '3 / 6 / 9M' : '٣ / ٦ / ٩ مانگ'}</span>
+              </div>
+              ${pcOwn.map(o => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                  <span class="font-extrabold">${esc(en ? (o.labelEn || o.labelCkb) : (o.labelCkb || o.labelEn))}</span>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <strong class="text-sm tabular-nums">${fmtIQD(o.price)}</strong>
+                    <button type="button" onclick="addGpCustomOffer('${esc(plan.id)}', 'ownAcc', '${esc(o.id)}')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                  </div>
+                </div>
+              `).join('') || `<div class="text-[11px] text-[var(--muted-foreground)]">${en ? 'No offers yet' : 'هیچ نرخێک دانەنراوە'}</div>`}
+            </div>
+          </div>
+        ` : (plan.id === 'gp-core' && String(gpDuration) === '20d') ? `
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] text-center">
+            ${en ? '20 Days is not available for Essential — pick 1, 3, 6, or 12 months above.' : 'ماوەی ٢٠ ڕۆژ بۆ Essential بەردەست نییە — لە سەرەوە ١، ٣، ٦ یان ١٢ مانگ هەڵبژێرە.'}
+          </div>
+        ` : `
+          <div class="space-y-2">
+            <div class="text-xs text-[var(--muted-foreground)]">${en ? 'Duration:' : 'ماوە:'} <strong class="text-[var(--foreground)]">${esc(findGpDurLabel(gpDuration))}</strong> ${pct > 0 ? `• ${esc(t('discountLabel'))} ${pct}%` : ''}</div>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between p-3 rounded-xl xbox-soft-bg border border-[#107C10]/40">
+                <div class="min-w-0">
+                  <div class="font-extrabold text-[#16a34a]">${en ? 'New Account (Cheaper)' : 'ئەکاونتی نوێ (هەرزانتر)'}</div>
+                  ${Number(pr.old || 0) > Number(pr.home || 0) ? `<div class="text-[11px] text-[var(--muted-foreground)] line-through tabular-nums">${fmtIQD(pr.old)}</div>` : ''}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(pr.home)}</strong>
+                  <button type="button" onclick="addGp('${esc(plan.id)}', 'home')" class="xbox-btn px-3 py-1.5 rounded-lg font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+                <div class="min-w-0 font-bold text-[var(--foreground)]">${en ? 'Existing / Own Account' : 'ئەکاونتی قەدیم / بۆ ناو ئەکاونتی خۆت'}</div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <strong class="text-sm tabular-nums">${fmtIQD(pr.private)}</strong>
+                  <button type="button" onclick="addGp('${esc(plan.id)}', 'private')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
         return `
           <div class="rounded-2xl border ${plan.popular ? 'ring-2 ring-[#107C10]/35' : ''} bg-[var(--card)] overflow-hidden flex flex-col" style="border-color: ${esc(acc)}${plan.popular ? '' : '80'};">
             ${gpImg ? `
-              <div class="relative aspect-square w-full overflow-hidden bg-black">
+              <div class="relative aspect-square w-full max-h-[380px] overflow-hidden bg-black">
                 <img src="${esc(gpImg)}" alt="${esc(plan.name)}" class="w-full h-full object-cover" loading="lazy" />
                 ${badge ? `<span class="absolute top-3 end-3 px-2.5 py-1 rounded-lg text-xs font-bold shadow-lg" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
+                ${canEdit ? `
+                  <button type="button" onclick="openGpEditModal('${esc(plan.id)}')"
+                    class="absolute top-3 start-3 px-3 py-1.5 rounded-xl bg-black/75 hover:bg-black text-white text-xs font-extrabold backdrop-blur shadow cursor-pointer border border-white/20">
+                    ✏️ ${en ? 'Edit' : 'دەستکاری'}
+                  </button>
+                ` : ''}
               </div>
             ` : ''}
-            <div class="p-5 flex flex-col gap-4 flex-1">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                ${gpImg ? `<img src="${esc(gpImg)}" alt="" class="w-11 h-11 rounded-xl object-cover border border-[var(--border)] shrink-0" />` : makeGpLogoSVG(plan, 'w-12 h-12')}
-                <div class="min-w-0">
-                  <h2 class="text-lg sm:text-xl font-extrabold leading-tight" dir="ltr">${esc(plan.name)}</h2>
-                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(tagline)}</p>
-                </div>
-              </div>
-              ${(!gpImg && badge) ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
-            </div>
-
-            <div class="space-y-2">
-              <div class="text-xs text-[var(--muted-foreground)]">${isEn() ? 'Duration:' : 'ماوە:'} <strong class="text-[var(--foreground)]">${esc(findGpDurLabel(gpDuration))}</strong> ${pct > 0 ? `• ${esc(t('discountLabel'))} ${pct}%` : ''}</div>
-              <div class="space-y-2 text-xs">
-                <div class="flex items-center justify-between p-3 rounded-xl xbox-soft-bg border border-[#107C10]/40">
+            <div class="p-4 sm:p-5 flex flex-col gap-3.5 flex-1">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${gpImg ? `<img src="${esc(gpImg)}" alt="" class="w-11 h-11 rounded-xl object-cover border border-[var(--border)] shrink-0" />` : makeGpLogoSVG(plan, 'w-12 h-12')}
                   <div class="min-w-0">
-                    <div class="font-extrabold text-[#16a34a]">${isEn() ? 'New Account (Cheaper)' : 'ئەکاونتی نوێ (هەرزانتر)'}</div>
-                    ${Number(pr.old || 0) > Number(pr.home || 0) ? `<div class="text-[11px] text-[var(--muted-foreground)] line-through tabular-nums">${fmtIQD(pr.old)}</div>` : ''}
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(pr.home)}</strong>
-                    <button type="button" onclick="addGp('${plan.id}', 'home')" class="xbox-btn px-3 py-1.5 rounded-lg font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                    <h2 class="text-lg sm:text-xl font-extrabold leading-tight" dir="ltr">${esc(plan.name)}</h2>
+                    <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(tagline)}</p>
                   </div>
                 </div>
-                <div class="flex items-center justify-between p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                  <div class="min-w-0 font-bold text-[var(--foreground)]">${isEn() ? 'Existing / Old Account' : 'ئەکاونتی قەدیم (پێشتر)'}</div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <strong class="text-sm tabular-nums">${fmtIQD(pr.private)}</strong>
-                    <button type="button" onclick="addGp('${plan.id}', 'private')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
-                  </div>
-                </div>
+                ${(!gpImg && badge) ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
               </div>
-            </div>
 
-            <ul class="space-y-2 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] mt-auto">
-              ${features.map(f => `<li class="flex items-start gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${esc(f)}</span></li>`).join('')}
-            </ul>
+              ${pricesHtml}
+
+              ${canEdit ? `
+                <div class="flex gap-2 pt-1">
+                  <button type="button" onclick="openGpEditModal('${esc(plan.id)}')"
+                    class="flex-1 py-2 px-3 rounded-xl border border-[#107C10]/45 xbox-soft-bg text-[#16a34a] text-xs font-extrabold cursor-pointer">
+                    ✏️ ${en ? 'Edit Price & Image' : 'دەستکاری نرخ و وێنە'}
+                  </button>
+                  <button type="button" onclick="openGpInPostMaker('${esc(plan.id)}', '${esc(isPc ? '3' : gpDuration)}')"
+                    class="py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                    🎨 ${en ? 'Post' : 'پۆستەر'}
+                  </button>
+                </div>
+              ` : ''}
+
+              <ul class="space-y-1.5 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] mt-auto">
+                ${features.map(f => `<li class="flex items-start gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${esc(f)}</span></li>`).join('')}
+              </ul>
             </div>
           </div>
         `;
@@ -3375,7 +3627,7 @@
       const pr = plan.prices[gpDuration] || { home: 0, private: 0 };
       const label = tierKey === 'home'
         ? (isEn() ? 'New Account (Cheaper)' : 'ئەکاونتی نوێ (هەرزانتر)')
-        : (isEn() ? 'Existing / Old Account' : 'ئەکاونتی قەدیم (پێشتر)');
+        : (isEn() ? 'Existing / Own Account' : 'ئەکاونتی قەدیم / بۆ ناو ئەکاونتی خۆت');
       addToCart({
         key: `${plan.id}-${gpDuration}-${tierKey}`,
         productId: plan.id,
@@ -3384,6 +3636,242 @@
         tierLabel: label,
         price: pr[tierKey]
       });
+    }
+
+    function addGpCustomOffer(planId, groupKey, offerId) {
+      const plan = getGpPlans().find(p => p.id === planId);
+      if (!plan || !plan.customOffers) return;
+      const list = Array.isArray(plan.customOffers[groupKey]) ? plan.customOffers[groupKey] : [];
+      const offer = list.find(o => String(o.id) === String(offerId));
+      if (!offer) return;
+      const durLbl = isEn() ? (offer.labelEn || offer.labelCkb) : (offer.labelCkb || offer.labelEn);
+      const grpLbl = groupKey === 'newAcc'
+        ? (isEn() ? 'New Account' : 'ئەکاونتی نوێ')
+        : (isEn() ? 'For Your Own Account' : 'بۆ ناو ئەکاونتی خۆت');
+      addToCart({
+        key: `${plan.id}-${groupKey}-${offer.id}`,
+        productId: plan.id,
+        name: `${plan.name} (${durLbl})`,
+        tierKey: groupKey,
+        tierLabel: grpLbl,
+        price: Number(offer.price) || 0
+      });
+    }
+
+    // ---------- GAME PASS PLAN EDIT MODAL (Price, Name, Tagline, Poster Image) ----------
+    let _gpEditState = null;
+
+    function openGpEditModal(planId) {
+      if (!hasPerm('editPrices')) return;
+      const plan = getGpPlans().find(p => p.id === planId);
+      if (!plan) return;
+      const modal = document.getElementById('gpEditModal');
+      if (!modal) return;
+      _gpEditState = {
+        planId: plan.id,
+        name: plan.name || '',
+        badge: plan.badge || '',
+        tagline: plan.tagline || '',
+        prices: structuredClone(plan.prices || {}),
+        customOffers: plan.customOffers ? structuredClone(plan.customOffers) : null,
+        pendingImg: null,
+        resetImg: false
+      };
+      renderGpEditModalBody();
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGpEditModal() {
+      const modal = document.getElementById('gpEditModal');
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      _gpEditState = null;
+    }
+
+    function renderGpEditModalBody() {
+      if (!_gpEditState) return;
+      const body = document.getElementById('gpEditModalBody');
+      const titleEl = document.getElementById('gpEditModalTitle');
+      if (!body) return;
+      const en = isEn();
+      const plan = getGpPlans().find(p => p.id === _gpEditState.planId) || {};
+      const imgSrc = _gpEditState.pendingImg ? _gpEditState.pendingImg : (_gpEditState.resetImg ? '' : getGpCardImage(plan));
+      const isPc = Boolean(_gpEditState.customOffers);
+      if (titleEl) titleEl.textContent = en ? `Edit: ${_gpEditState.name}` : `دەستکاری: ${_gpEditState.name}`;
+
+      const durs = getGpDurations().filter(d => !(_gpEditState.planId === 'gp-core' && String(d.id) === '20d'));
+
+      body.innerHTML = `
+        <!-- Poster Image Editor -->
+        <div class="flex items-center gap-3.5 p-3 rounded-2xl border border-[var(--border)] bg-[var(--background)]">
+          <div class="w-24 h-24 rounded-xl overflow-hidden bg-black border border-[var(--border)] shrink-0">
+            ${imgSrc ? `<img src="${esc(imgSrc)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400">No img</div>`}
+          </div>
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="text-xs font-extrabold">${en ? 'Plan Poster / Image' : 'وێنەی پاکێج'}</div>
+            <div class="flex flex-wrap gap-1.5">
+              <label class="px-3 py-1.5 rounded-lg xbox-btn text-xs font-bold cursor-pointer">
+                ↑ ${en ? 'Upload Image' : 'بارکردنی وێنە'}
+                <input type="file" accept="image/*" class="hidden" onchange="handleGpEditImgUpload(this)" />
+              </label>
+              <button type="button" onclick="resetGpEditImg()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-bold cursor-pointer">
+                ↺ ${en ? 'Default' : 'بنەڕەتی'}
+              </button>
+              <button type="button" onclick="const pid=_gpEditState.planId; closeGpEditModal(); openGpInPostMaker(pid, '1');" class="px-2.5 py-1.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold cursor-pointer">
+                🎨 ${en ? 'Post Maker' : 'پۆست مەیکەر'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Name / Badge / Tagline -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <label class="block space-y-1">
+            <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Plan Name' : 'ناوی پاکێج'}</span>
+            <input dir="ltr" value="${esc(_gpEditState.name)}" oninput="_gpEditState.name=this.value;"
+              class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-extrabold" />
+          </label>
+          <label class="block space-y-1">
+            <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Badge (optional)' : 'تاگ (ئارەزوومەندانە)'}</span>
+            <input value="${esc(_gpEditState.badge)}" oninput="_gpEditState.badge=this.value;"
+              class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold" />
+          </label>
+          <label class="block space-y-1 sm:col-span-2">
+            <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Short Description' : 'وەسفی کورت'}</span>
+            <input value="${esc(_gpEditState.tagline)}" oninput="_gpEditState.tagline=this.value;"
+              class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] font-semibold" />
+          </label>
+        </div>
+
+        <!-- Prices Editor -->
+        ${isPc ? `
+          <div class="space-y-3 text-xs">
+            ${[['newAcc', en ? 'New Account Offers' : 'ئەکاونتی نوێ'], ['ownAcc', en ? 'Own Account Offers' : 'بۆ ناو ئەکاونتی خۆت']].map(([gk, title]) => {
+              const rows = Array.isArray(_gpEditState.customOffers[gk]) ? _gpEditState.customOffers[gk] : [];
+              return `
+                <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold ${gk === 'newAcc' ? 'text-[#16a34a]' : ''}">${title}</span>
+                    <button type="button" onclick="addGpCustomOfferRow('${gk}')" class="px-2.5 py-1 rounded-lg xbox-soft-bg text-[#16a34a] text-[11px] font-extrabold cursor-pointer">
+                      + ${en ? 'Add' : 'زیادکردن'}
+                    </button>
+                  </div>
+                  ${rows.map((r, i) => `
+                    <div class="flex items-center gap-2">
+                      <input value="${esc(r.labelCkb || '')}" placeholder="4 مانگ" oninput="_gpEditState.customOffers.${gk}[${i}].labelCkb=this.value; _gpEditState.customOffers.${gk}[${i}].labelEn=this.value;"
+                        class="w-28 h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold" />
+                      <input type="number" step="500" min="500" dir="ltr" value="${Number(r.price) || 0}" oninput="_gpEditState.customOffers.${gk}[${i}].price=Math.max(0, Number(this.value)||0);"
+                        class="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[#107C10]/40 font-extrabold tabular-nums" />
+                      <button type="button" onclick="removeGpCustomOfferRow('${gk}', ${i})" class="w-8 h-9 rounded-lg bg-rose-500/10 text-rose-500 font-bold cursor-pointer">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="space-y-2 text-xs">
+            <div class="font-extrabold text-[var(--muted-foreground)]">${en ? 'Prices by Duration (IQD)' : 'نرخەکان بەپێی ماوە (د.ع)'}</div>
+            ${durs.map(d => {
+              const p = _gpEditState.prices[d.id] || { home: 0, private: 0, old: 0 };
+              return `
+                <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2">
+                  <div class="font-extrabold">${esc(getGpDurLabel(d))}</div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <label class="space-y-1">
+                      <span class="text-[10px] font-bold text-[#16a34a]">${en ? 'New Acc' : 'نوێ'}</span>
+                      <input type="number" step="500" dir="ltr" value="${Number(p.home) || 0}"
+                        oninput="if(!_gpEditState.prices['${esc(d.id)}'])_gpEditState.prices['${esc(d.id)}']={home:0,private:0,old:0}; _gpEditState.prices['${esc(d.id)}'].home=Math.max(0,Number(this.value)||0);"
+                        class="w-full h-9 px-2 rounded-lg bg-[var(--card)] border border-[#107C10]/50 font-extrabold text-[#16a34a] tabular-nums" />
+                    </label>
+                    <label class="space-y-1">
+                      <span class="text-[10px] font-bold">${en ? 'Own/Old' : 'قەدیم'}</span>
+                      <input type="number" step="500" dir="ltr" value="${Number(p.private) || 0}"
+                        oninput="if(!_gpEditState.prices['${esc(d.id)}'])_gpEditState.prices['${esc(d.id)}']={home:0,private:0,old:0}; _gpEditState.prices['${esc(d.id)}'].private=Math.max(0,Number(this.value)||0);"
+                        class="w-full h-9 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold tabular-nums" />
+                    </label>
+                    <label class="space-y-1">
+                      <span class="text-[10px] font-bold text-[var(--muted-foreground)]">${en ? 'Old Price' : 'پێشوو'}</span>
+                      <input type="number" step="500" dir="ltr" value="${Number(p.old) || 0}"
+                        oninput="if(!_gpEditState.prices['${esc(d.id)}'])_gpEditState.prices['${esc(d.id)}']={home:0,private:0,old:0}; _gpEditState.prices['${esc(d.id)}'].old=Math.max(0,Number(this.value)||0);"
+                        class="w-full h-9 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] tabular-nums" />
+                    </label>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+
+        <div class="flex gap-2 pt-2 border-t border-[var(--border)]">
+          <button type="button" onclick="saveGpEditModal()" class="flex-1 py-2.5 rounded-xl xbox-btn text-sm font-extrabold cursor-pointer">
+            💾 ${en ? 'Save Changes' : 'پاشەکەوتکردن'}
+          </button>
+          <button type="button" onclick="closeGpEditModal()" class="px-4 py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold cursor-pointer">
+            ${en ? 'Cancel' : 'پاشگەزبوونەوە'}
+          </button>
+        </div>
+      `;
+    }
+
+    async function handleGpEditImgUpload(input) {
+      const file = input.files?.[0];
+      if (!file || !_gpEditState) return;
+      input.value = '';
+      try {
+        _gpEditState.pendingImg = await compressImageFileToDataUrl(file, 1080, 0.84);
+        _gpEditState.resetImg = false;
+        renderGpEditModalBody();
+      } catch {
+        showToast(isEn() ? 'Could not read image.' : 'نەتوانرا وێنەکە بخوێندرێتەوە.');
+      }
+    }
+
+    function resetGpEditImg() {
+      if (!_gpEditState) return;
+      _gpEditState.pendingImg = null;
+      _gpEditState.resetImg = true;
+      renderGpEditModalBody();
+    }
+
+    function addGpCustomOfferRow(groupKey) {
+      if (!_gpEditState || !_gpEditState.customOffers) return;
+      if (!Array.isArray(_gpEditState.customOffers[groupKey])) _gpEditState.customOffers[groupKey] = [];
+      _gpEditState.customOffers[groupKey].push({ id: 'o-' + Date.now().toString(36), labelCkb: '1 مانگ', labelEn: '1 Month', price: 15000 });
+      renderGpEditModalBody();
+    }
+
+    function removeGpCustomOfferRow(groupKey, idx) {
+      if (!_gpEditState || !_gpEditState.customOffers || !Array.isArray(_gpEditState.customOffers[groupKey])) return;
+      _gpEditState.customOffers[groupKey].splice(idx, 1);
+      renderGpEditModalBody();
+    }
+
+    function saveGpEditModal() {
+      if (!hasPerm('editPrices') || !_gpEditState) return;
+      state.gamePassPlans = structuredClone(getGpPlans());
+      const plan = state.gamePassPlans.find(p => p.id === _gpEditState.planId);
+      if (!plan) return;
+      if (_gpEditState.name.trim()) plan.name = _gpEditState.name.trim();
+      plan.badge = _gpEditState.badge.trim();
+      plan.badgeCustom = true;
+      plan.tagline = _gpEditState.tagline.trim();
+      plan.taglineCustom = true;
+      plan.prices = structuredClone(_gpEditState.prices);
+      if (_gpEditState.customOffers) plan.customOffers = structuredClone(_gpEditState.customOffers);
+      if (_gpEditState.pendingImg) {
+        saveGpPlanImage(plan.id, _gpEditState.pendingImg);
+      } else if (_gpEditState.resetImg) {
+        clearGpPlanImage(plan.id);
+      }
+      logAdminAction(`Edited Game Pass plan: ${plan.name}`);
+      saveState();
+      selectHeroDuration(heroDuration);
+      renderGamePass();
+      renderAdminGamePassEditor();
+      closeGpEditModal();
+      showToast(isEn() ? `Saved ${plan.name}!` : `گۆڕانکارییەکانی ${plan.name} پاشەکەوتکران!`);
     }
 
     // ---------- CART & CHECKOUT ----------
@@ -4234,7 +4722,7 @@
           <div>
             <h3 class="text-lg font-extrabold">${en ? 'Game Pass Durations & Price Editor' : 'دەستکاری ماوەکان و نرخی Game Pass'}</h3>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              ${en ? 'Pick a duration below to edit all 3 plans (Essential • Ultimate • Premium) with clear, spacious inputs.' : 'ماوەیەک هەڵبژێرە لە خوارەوە تا نرخی هەرسێ پاکێج (Essential • Ultimate • Premium) بە ئاسانی و جوانی بگۆڕیت.'}
+              ${en ? 'Pick a duration below to edit all 4 plans (Ultimate • Premium • Essential • PC) — or click Edit Price & Image on any card.' : 'ماوەیەک هەڵبژێرە یان کلیکی «دەستکاری نرخ و وێنە» بکە لەسەر هەر یەک لە ٤ پاکێجەکە (Ultimate • Premium • Essential • PC).'}
             </p>
           </div>
           <div class="flex flex-wrap gap-1.5">
@@ -4281,15 +4769,16 @@
             </div>
           </div>
 
-          <!-- Step 2: Clean, Simple Plan Cards for the Selected Duration -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Step 2: Clean, Simple 4-Plan Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${plans.filter(plan => !(plan.id === 'gp-core' && String(curDur.id) === '20d')).map(plan => {
+              const isPc = plan.id === 'gp-pc' || Boolean(plan.customOffers && (Array.isArray(plan.customOffers.newAcc) || Array.isArray(plan.customOffers.ownAcc)));
               const pr = plan.prices[curDur.id] || { home: 0, private: 0, old: 0 };
-              const pct = discountPct(pr.old || 0, pr.home);
+              const pct = !isPc ? discountPct(pr.old || 0, pr.home) : 0;
               return `
                 <div class="rounded-2xl border ${plan.popular ? 'border-[#107C10] ring-1 ring-[#107C10]/25' : 'border-[var(--border)]'} bg-[var(--background)] p-4 space-y-3">
                   <div class="flex items-center gap-3">
-                    ${getGpCardImage(plan) ? `<img src="${esc(getGpCardImage(plan))}" alt="${esc(plan.name)}" class="w-12 h-12 rounded-xl object-cover border border-[var(--border)] shrink-0 shadow-sm" />` : makeGpLogoSVG(plan, 'w-11 h-11')}
+                    ${getGpCardImage(plan) ? `<img src="${esc(getGpCardImage(plan))}" alt="${esc(plan.name)}" class="w-14 h-14 rounded-xl object-cover border border-[var(--border)] shrink-0 shadow-sm" />` : makeGpLogoSVG(plan, 'w-12 h-12')}
                     <div class="flex-1 min-w-0">
                       <input value="${esc(plan.name)}" dir="ltr" onchange="updateGpPlanMeta('${esc(plan.id)}', 'name', this.value)"
                         title="${en ? 'Edit plan name' : 'گۆڕینی ناوی پاکێج'}"
@@ -4298,29 +4787,50 @@
                     ${pct > 0 ? `<span class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold shrink-0 tabular-nums">-${pct}%</span>` : ''}
                   </div>
 
-                  <div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
-                    <label class="block space-y-1 text-xs">
-                      <span class="font-extrabold text-[#16a34a]">${en ? 'New Account — Cheaper (IQD)' : 'ئەکاونتی نوێ — هەرزانتر (د.ع)'}</span>
-                      <input type="number" step="500" min="500" value="${pr.home}"
-                        onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'home', this.value)"
-                        class="w-full h-11 px-3 rounded-xl bg-[var(--card)] border border-[#107C10]/60 focus:border-[#107C10] focus:outline-none text-base font-extrabold text-[#16a34a] tabular-nums" dir="ltr" />
-                    </label>
-                    <label class="block space-y-1 text-xs">
-                      <span class="font-bold text-[var(--foreground)]">${en ? 'Existing / Old Account (IQD)' : 'ئەکاونتی قەدیم / پێشتر — گرانتر (د.ع)'}</span>
-                      <input type="number" step="500" min="500" value="${pr.private}"
-                        onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'private', this.value)"
-                        class="w-full h-11 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-base font-bold tabular-nums" dir="ltr" />
-                    </label>
-                    <label class="block space-y-1 text-xs">
-                      <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Regular / Strikethrough (optional)' : 'نرخی پێش داشکاندن (ئارەزوومەندانە)'}</span>
-                      <input type="number" step="500" min="0" value="${pr.old || 0}"
-                        onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'old', this.value)"
-                        class="w-full h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-[var(--muted-foreground)] tabular-nums" dir="ltr" />
-                    </label>
-                  </div>
+                  ${isPc ? `
+                    <div class="space-y-2 pt-2 border-t border-[var(--border)] text-xs">
+                      <div class="rounded-xl border border-[#107C10]/35 xbox-soft-bg p-2.5 space-y-1">
+                        <div class="font-extrabold text-[#16a34a]">${en ? 'New Account' : 'ئەکاونتی نوێ'}</div>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${(plan.customOffers?.newAcc || []).map(o => `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] font-bold tabular-nums">${esc(o.labelCkb || o.labelEn)}: ${fmtIQD(o.price)}</span>`).join('')}
+                        </div>
+                      </div>
+                      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1">
+                        <div class="font-extrabold">${en ? 'For Your Own Account' : 'بۆ ناو ئەکاونتی خۆت'}</div>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${(plan.customOffers?.ownAcc || []).map(o => `<span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] font-bold tabular-nums">${esc(o.labelCkb || o.labelEn)}: ${fmtIQD(o.price)}</span>`).join('')}
+                        </div>
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
+                      <label class="block space-y-1 text-xs">
+                        <span class="font-extrabold text-[#16a34a]">${en ? 'New Account — Cheaper (IQD)' : 'ئەکاونتی نوێ — هەرزانتر (د.ع)'}</span>
+                        <input type="number" step="500" min="500" value="${pr.home}"
+                          onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'home', this.value)"
+                          class="w-full h-11 px-3 rounded-xl bg-[var(--card)] border border-[#107C10]/60 focus:border-[#107C10] focus:outline-none text-base font-extrabold text-[#16a34a] tabular-nums" dir="ltr" />
+                      </label>
+                      <label class="block space-y-1 text-xs">
+                        <span class="font-bold text-[var(--foreground)]">${en ? 'Existing / Old Account (IQD)' : 'ئەکاونتی قەدیم / پێشتر — گرانتر (د.ع)'}</span>
+                        <input type="number" step="500" min="500" value="${pr.private}"
+                          onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'private', this.value)"
+                          class="w-full h-11 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-base font-bold tabular-nums" dir="ltr" />
+                      </label>
+                      <label class="block space-y-1 text-xs">
+                        <span class="font-semibold text-[var(--muted-foreground)]">${en ? 'Regular / Strikethrough (optional)' : 'نرخی پێش داشکاندن (ئارەزوومەندانە)'}</span>
+                        <input type="number" step="500" min="0" value="${pr.old || 0}"
+                          onchange="updateGpPrice('${esc(plan.id)}', '${esc(curDur.id)}', 'old', this.value)"
+                          class="w-full h-9 px-3 rounded-xl bg-[var(--card)] border border-[var(--border)] focus:border-[#107C10] focus:outline-none text-sm text-[var(--muted-foreground)] tabular-nums" dir="ltr" />
+                      </label>
+                    </div>
+                  `}
 
                   <div class="flex gap-2 pt-1">
-                    <button type="button" onclick="openGpInPostMaker('${esc(plan.id)}', '${esc(curDur.id)}')"
+                    <button type="button" onclick="openGpEditModal('${esc(plan.id)}')"
+                      class="flex-1 py-2 rounded-xl border border-[#107C10]/50 xbox-soft-bg text-[#16a34a] text-xs font-extrabold cursor-pointer">
+                      ✏️ ${en ? 'Edit Price & Image' : 'دەستکاری نرخ و وێنە'}
+                    </button>
+                    <button type="button" onclick="openGpInPostMaker('${esc(plan.id)}', '${esc(isPc ? '3' : curDur.id)}')"
                       class="flex-1 py-2 rounded-xl xbox-btn text-xs font-bold cursor-pointer">
                       🎨 ${en ? 'Post Image' : 'وێنەی پۆست'}
                     </button>
@@ -5491,9 +6001,26 @@
           octx.drawImage(canvas, sx, sy, sq, sq, 0, 0, 1080, 1080);
         }
         const dataUrl = off.toDataURL('image/jpeg', 0.85);
+
+        if (postState.mode === 'gp') {
+          const badgeLow = String(postState.gpBadgeText || postState.title || '').toLowerCase();
+          const targetId = /\bpc\b/.test(badgeLow) ? 'gp-pc'
+            : (badgeLow.includes('essential') || badgeLow.includes('core')) ? 'gp-core'
+            : (badgeLow.includes('premium') || badgeLow.includes('standard')) ? 'gp-standard'
+            : 'gp-ultimate';
+          saveGpPlanImage(targetId, dataUrl);
+          gpPlanFilter = targetId;
+          renderGamePass();
+          renderAdminGamePassEditor();
+          navigate('gamepass');
+          const pName = (getGpPlans().find(p => p.id === targetId) || {}).name || 'Game Pass';
+          showToast(isEn() ? `Poster updated on ${pName}!` : `وێنەی پۆستەر خرایە سەر بەشی ${pName}!`);
+          return;
+        }
+
         const pTitle = postState.mode === 'gpall' ? `Game Pass Prices (${postState.gpDurationLabel || ''})`
           : postState.mode === 'combo' ? `${postState.comboGameTitle || 'Game'} + ${postState.comboBadge || 'Game Pass'}`
-          : (postState.gpBadgeText ? `Game Pass ${postState.gpBadgeText}` : (postState.title || 'Xbox Game Pass'));
+          : (postState.title || 'Xbox Game Pass');
         const pPrice = postState.mode === 'gpall' ? ''
           : postState.mode === 'combo' ? (postState.comboPrice ? `${postState.comboPrice} ${postState.currency || 'د.ع'}` : '')
           : (postState.priceText ? `${postState.priceText} ${postState.currency || 'د.ع'}` : '');
@@ -5506,8 +6033,11 @@
           updatedAt: new Date().toISOString().slice(0, 10)
         };
         saveState();
+        gpPlanFilter = 'all';
         renderFeaturedGpPosterBanner();
-        showToast(isEn() ? 'Poster published to homepage!' : 'پۆستەرەکە لە پەڕەی سەرەتا دانرا!');
+        renderGamePass();
+        navigate('gamepass');
+        showToast(isEn() ? 'Poster published to Game Pass section!' : 'پۆستەرەکە خرایە بەشی Game Pass!');
       } catch (err) {
         console.error('publishGpPosterToHome error:', err);
         showToast(isEn() ? 'Could not export image — try uploading a local background.' : 'نەتوانرا وێنەکە پاشەکەوت بکرێت — باکگراوندێکی ناوخۆیی هەڵبژێرە.');
@@ -5519,16 +6049,25 @@
       delete state.settings.featuredGpPoster;
       saveState();
       renderFeaturedGpPosterBanner();
-      showToast(isEn() ? 'Removed from homepage.' : 'لە پەڕەی سەرەتا لادرا.');
+      renderGpSectionPosterBanner();
+      showToast(isEn() ? 'Poster removed.' : 'پۆستەرەکە لادرا.');
     }
 
     function renderFeaturedGpPosterBanner() {
       const el = document.getElementById('featuredGpPosterBanner');
+      if (el) {
+        el.innerHTML = '';
+        el.classList.add('hidden');
+      }
+      renderGpSectionPosterBanner();
+      return;
+    }
+
+    function _legacyUnusedBanner() {
+      const el = null;
       if (!el) return;
       const fp = state.settings?.featuredGpPoster;
       if (!fp || !fp.image) {
-        el.innerHTML = '';
-        el.classList.add('hidden');
         return;
       }
       const en = isEn();
@@ -5782,7 +6321,8 @@
             ${[
               ['Ultimate', './assets/gp-ultimate.jpg'],
               ['Premium', './assets/gp-premium.jpg'],
-              ['Essential', './assets/gp-essential.jpg']
+              ['Essential', './assets/gp-essential.jpg'],
+              ['PC', './assets/gp-pc.jpg']
             ].map(([lbl, url]) => {
               const act = !savedStore.activeId && postState.gpCardImage === url;
               return `
@@ -5868,7 +6408,7 @@
                 ['Essential', './assets/gp-essential.jpg'],
                 ['Premium', './assets/gp-premium.jpg'],
                 ['Ultimate', './assets/gp-ultimate.jpg'],
-                ['PC', './assets/gp-ultimate.jpg'],
+                ['PC', './assets/gp-pc.jpg'],
                 ['Notice', '']
               ].map(([lbl, bg]) => {
                 const active = (postState.gpBadgeText || 'ULTIMATE').toUpperCase() === lbl.toUpperCase();
@@ -6548,7 +7088,7 @@
                   ${isStudio ? `
                     <button type="button" onclick="publishGpPosterToHome()"
                       class="col-span-3 py-2 px-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] sm:text-xs font-extrabold cursor-pointer shadow-sm truncate">
-                      🚀 ${en ? 'Publish to Homepage' : 'دانان لە پەڕەی سەرەتا'}
+                      🚀 ${en ? 'Publish to Game Pass' : 'دانان لە بەشی Game Pass'}
                     </button>
                   ` : ''}
                 </div>
