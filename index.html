@@ -401,23 +401,23 @@
       <!-- Published Game Pass Poster Banner (from Post Maker) -->
       <div id="gpSectionPosterBanner" class="hidden"></div>
 
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+      <div class="bs-surface rounded-2xl border border-white/10 p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold" data-i18n="gpTitle">Xbox Game Pass</h1>
-            <p class="text-xs text-[var(--muted-foreground)]" data-i18n="gpDesc">
+          <div class="space-y-0.5">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight" data-i18n="gpTitle">Xbox Game Pass</h1>
+            <p class="text-xs text-[#949ba8]" data-i18n="gpDesc">
               Ultimate • Premium • Essential • PC — جۆر و ماوە هەڵبژێرە.
             </p>
           </div>
           <!-- Duration Switch (auto-hidden on PC only) -->
-          <div class="flex sm:inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1 self-start max-w-full overflow-x-auto no-scrollbar" id="gpDurationBar"></div>
+          <div class="flex sm:inline-flex rounded-xl border border-white/10 bg-[#050608] p-1 gap-1 self-start max-w-full overflow-x-auto no-scrollbar" id="gpDurationBar"></div>
         </div>
 
         <!-- Clean 4-Plan Filter Tabs -->
         <div id="gpPlanFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
       </div>
 
-      <div id="gamePassPlansGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="gamePassPlansGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
 
     <!-- ==================== VIEW: GIFT CARDS ==================== -->
@@ -3674,27 +3674,28 @@
       const canEdit = hasPerm('editPrices');
       el.classList.remove('hidden');
       el.innerHTML = `
-        <div class="rounded-2xl border border-[#107C10]/35 bg-[var(--card)] overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-center shadow-sm">
+        <div class="bs-surface rounded-2xl border border-white/10 overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-center">
           <div class="sm:col-span-4 lg:col-span-3 bg-black aspect-square max-h-[280px] sm:max-h-none mx-auto sm:mx-0 w-full overflow-hidden">
-            <img src="${esc(fp.image)}" alt="${esc(fp.title || 'Game Pass')}" class="w-full h-full object-cover" />
+            <img src="${esc(fp.image)}" alt="${esc(fp.title || 'Game Pass')}" class="w-full h-full object-contain" />
           </div>
           <div class="sm:col-span-8 lg:col-span-9 p-4 sm:p-6 space-y-2.5">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full xbox-soft-bg text-[#16a34a] text-[11px] font-bold">
-              ⭐ ${en ? 'Featured Game Pass Poster' : 'پۆستەری تازەی گەیم پاس'}
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/12 text-[#d4d8df] text-[11px] font-bold">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
+              <span>${en ? 'Featured Game Pass Poster' : 'پۆستەری تازەی گەیم پاس'}</span>
             </div>
-            <h2 class="text-lg sm:text-2xl font-extrabold">${esc(fp.title || 'Xbox Game Pass')} ${fp.duration ? `<span class="text-sm font-bold text-[var(--muted-foreground)]" dir="ltr">(${esc(fp.duration)})</span>` : ''}</h2>
-            ${fp.desc ? `<p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${esc(fp.desc)}</p>` : ''}
-            ${fp.price ? `<div class="text-xl sm:text-2xl font-black text-[#16a34a] tabular-nums" dir="ltr">${esc(fp.price)}</div>` : ''}
+            <h2 class="text-lg sm:text-2xl font-extrabold text-white">${esc(fp.title || 'Xbox Game Pass')} ${fp.duration ? `<span class="text-sm font-bold text-[#949ba8]" dir="ltr">(${esc(fp.duration)})</span>` : ''}</h2>
+            ${fp.desc ? `<p class="text-xs sm:text-sm text-[#949ba8]">${esc(fp.desc)}</p>` : ''}
+            ${fp.price ? `<div class="text-xl sm:text-2xl font-black text-white tabular-nums" dir="ltr">${esc(fp.price)}</div>` : ''}
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <a href="https://wa.me/9647704741165?text=${encodeURIComponent('سڵاو، دەمەوێت داوای ' + (fp.title || 'Game Pass') + (fp.duration ? ' (' + fp.duration + ')' : '') + ' بکەم')}" target="_blank" rel="noopener noreferrer"
-                class="px-4 py-2 rounded-xl bg-[#25D366] text-white text-xs sm:text-sm font-bold hover:opacity-95">
+                class="px-4 py-2 rounded-xl bg-white text-[#050507] hover:bg-[#e5e7eb] text-xs sm:text-sm font-extrabold transition">
                 💬 ${en ? 'Order on WhatsApp' : 'داواکردن لە واتسئەپ'}
               </a>
               ${canEdit ? `
-                <button type="button" onclick="navigate('admin'); setAdminTab('postmaker'); switchPostMakerMode('gp');" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
+                <button type="button" onclick="navigate('admin'); setAdminTab('postmaker'); switchPostMakerMode('gp');" class="px-3 py-2 rounded-xl border border-white/15 bg-white/[0.05] hover:border-white/35 text-white text-xs font-bold cursor-pointer">
                   🎨 ${en ? 'Post Maker' : 'پۆست مەیکەر'}
                 </button>
-                <button type="button" onclick="removeFeaturedGpPoster()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 text-xs font-bold cursor-pointer">
+                <button type="button" onclick="removeFeaturedGpPoster()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 text-xs font-bold cursor-pointer">
                   🗑 ${en ? 'Remove' : 'لادان'}
                 </button>
               ` : ''}
@@ -3723,8 +3724,8 @@
         bar.innerHTML = durs.map(d => {
           const active = String(d.id) === String(gpDuration);
           return `<button type="button" onclick="setGpDuration('${esc(d.id)}')" data-dur="${esc(d.id)}"
-            class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
-              active ? 'xbox-btn' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+            class="gp-dur-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+              active ? 'bg-white text-[#050507] shadow-sm' : 'text-[#949ba8] hover:text-white'
             }">${esc(getGpDurLabel(d))}</button>`;
         }).join('');
       }
@@ -3744,7 +3745,7 @@
           const act = gpPlanFilter === it.id;
           return `<button type="button" onclick="setGpPlanFilter('${esc(it.id)}')"
             class="px-4 py-2 rounded-xl border text-xs font-extrabold whitespace-nowrap transition cursor-pointer shrink-0 ${
-              act ? 'xbox-btn border-[#107C10] shadow-sm' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[#107C10]/60'
+              act ? 'bg-white text-[#050507] border-white shadow-[0_6px_20px_rgba(255,255,255,0.12)]' : 'border-white/10 bg-[#050608] text-[#9ca3af] hover:text-white hover:border-white/25'
             }">${esc(it.lbl)}</button>`;
         }).join('');
       }
@@ -3762,8 +3763,6 @@
         const badge = (plan.badgeCustom ? plan.badge : (enInfo.badge || plan.badge)) || '';
         const tagline = (plan.taglineCustom ? plan.tagline : (enInfo.tagline || plan.tagline)) || '';
         const features = enInfo.features || plan.features || [];
-        const acc = plan.accentColor || '#107C10';
-        const badgeFg = isLightHex(acc) ? '#0f172a' : '#ffffff';
         const gpImg = getGpCardImage(plan);
         const pcNew = Array.isArray(plan.customOffers?.newAcc) ? plan.customOffers.newAcc : [];
         const pcOwn = Array.isArray(plan.customOffers?.ownAcc) ? plan.customOffers.ownAcc : [];
@@ -3772,65 +3771,83 @@
           ? (en ? 'Personal Account' : 'ئەکاونتی شەخسی')
           : (en ? 'For Your Own Account' : 'بۆ ناو ئەکاونتی خۆت');
         const pricesHtml = isPc ? `
-          <div class="grid grid-cols-1 ${isSingle && pcOwn.length ? 'sm:grid-cols-2' : ''} gap-2.5 text-xs">
+          <div class="grid grid-cols-1 ${isSingle && pcOwn.length ? 'sm:grid-cols-2' : ''} gap-3 text-xs">
             ${pcNew.length ? `
-              <div class="rounded-xl border border-[#107C10]/40 xbox-soft-bg p-2.5 space-y-1.5">
-                <div class="font-extrabold text-[#16a34a] flex items-center justify-between px-0.5">
-                  <span>${en ? 'New Account' : 'ئەکاونتی نوێ'}</span>
-                  <span class="text-[10px] opacity-80">${pcNew.length} ${en ? 'options' : 'بژاردە'}</span>
+              <div class="rounded-2xl border border-white/10 bg-[#0b0d12] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+                <div class="flex items-center justify-between px-3.5 py-2.5 bg-white/[0.03] border-b border-white/[0.07]">
+                  <span class="font-extrabold text-white inline-flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.85)]"></span>
+                    <span>${en ? 'New Account' : 'ئەکاونتی نوێ'}</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[10px] font-bold text-[#cbd5e1] tabular-nums">${pcNew.length} ${en ? 'options' : 'بژاردە'}</span>
                 </div>
-                ${pcNew.map(o => `
-                  <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--card)]/90 border border-[var(--border)]">
-                    <span class="font-bold">${esc(en ? (o.labelEn || o.labelCkb) : (o.labelCkb || o.labelEn))}</span>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(o.price)}</strong>
-                      <button type="button" onclick="addGpCustomOffer('${esc(plan.id)}', 'newAcc', '${esc(o.id)}')" class="xbox-btn px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                <div class="divide-y divide-white/[0.06]">
+                  ${pcNew.map(o => `
+                    <div class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 hover:bg-white/[0.03] transition">
+                      <span class="font-semibold text-[13px] text-[#e5e7eb]">${esc(en ? (o.labelEn || o.labelCkb) : (o.labelCkb || o.labelEn))}</span>
+                      <div class="flex items-center gap-2.5 shrink-0">
+                        <strong class="text-sm font-black text-white tabular-nums">${fmtIQD(o.price)}</strong>
+                        <button type="button" onclick="addGpCustomOffer('${esc(plan.id)}', 'newAcc', '${esc(o.id)}')"
+                          class="px-3 py-1 rounded-lg bg-white text-[#050507] hover:bg-[#e2e8f0] text-[11px] font-extrabold transition cursor-pointer">${esc(t('buyBtn'))}</button>
+                      </div>
                     </div>
-                  </div>
-                `).join('')}
+                  `).join('')}
+                </div>
               </div>
             ` : ''}
             ${pcOwn.length ? `
-              <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 space-y-1.5">
-                <div class="font-extrabold text-[var(--foreground)] flex items-center justify-between px-0.5">
-                  <span>${ownTitle}</span>
-                  <span class="text-[10px] text-[var(--muted-foreground)]">${pcOwn.length} ${en ? 'options' : 'بژاردە'}</span>
+              <div class="rounded-2xl border border-white/10 bg-[#0b0d12] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+                <div class="flex items-center justify-between px-3.5 py-2.5 bg-white/[0.03] border-b border-white/[0.07]">
+                  <span class="font-extrabold text-[#e5e7eb] inline-flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white/45"></span>
+                    <span>${ownTitle}</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[10px] font-bold text-[#9ca3af] tabular-nums">${pcOwn.length} ${en ? 'options' : 'بژاردە'}</span>
                 </div>
-                ${pcOwn.map(o => `
-                  <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-                    <span class="font-bold">${esc(en ? (o.labelEn || o.labelCkb) : (o.labelCkb || o.labelEn))}</span>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <strong class="text-sm tabular-nums">${fmtIQD(o.price)}</strong>
-                      <button type="button" onclick="addGpCustomOffer('${esc(plan.id)}', 'ownAcc', '${esc(o.id)}')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] text-[11px] font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                <div class="divide-y divide-white/[0.06]">
+                  ${pcOwn.map(o => `
+                    <div class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 hover:bg-white/[0.03] transition">
+                      <span class="font-semibold text-[13px] text-[#d1d5db]">${esc(en ? (o.labelEn || o.labelCkb) : (o.labelCkb || o.labelEn))}</span>
+                      <div class="flex items-center gap-2.5 shrink-0">
+                        <strong class="text-sm font-black text-[#f4f5f7] tabular-nums">${fmtIQD(o.price)}</strong>
+                        <button type="button" onclick="addGpCustomOffer('${esc(plan.id)}', 'ownAcc', '${esc(o.id)}')"
+                          class="px-3 py-1 rounded-lg border border-white/15 bg-white/[0.06] hover:bg-white hover:text-[#050507] text-white text-[11px] font-bold transition cursor-pointer">${esc(t('buyBtn'))}</button>
+                      </div>
                     </div>
-                  </div>
-                `).join('')}
+                  `).join('')}
+                </div>
               </div>
             ` : ''}
           </div>
         ` : (plan.id === 'gp-core' && String(gpDuration) === '20d') ? `
-          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] text-center">
+          <div class="p-3 rounded-xl border border-white/10 bg-[#0b0d12] text-xs text-[#949ba8] text-center">
             ${en ? '20 Days is not available for Essential — pick 1, 3, 6, or 12 months above.' : 'ماوەی ٢٠ ڕۆژ بۆ Essential بەردەست نییە — لە سەرەوە ١، ٣، ٦ یان ١٢ مانگ هەڵبژێرە.'}
           </div>
         ` : `
-          <div class="space-y-2">
-            <div class="text-xs text-[var(--muted-foreground)]">${en ? 'Duration:' : 'ماوە:'} <strong class="text-[var(--foreground)]">${esc(findGpDurLabel(gpDuration))}</strong> ${pct > 0 ? `• ${esc(t('discountLabel'))} ${pct}%` : ''}</div>
-            <div class="space-y-2 text-xs">
-              <div class="flex items-center justify-between p-3 rounded-xl xbox-soft-bg border border-[#107C10]/40">
+          <div class="rounded-2xl border border-white/10 bg-[#0b0d12] overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] text-xs">
+            <div class="flex items-center justify-between px-3.5 py-2 bg-white/[0.03] border-b border-white/[0.07] text-[#949ba8]">
+              <span>${en ? 'Duration:' : 'ماوە:'} <strong class="text-white">${esc(findGpDurLabel(gpDuration))}</strong></span>
+              ${pct > 0 ? `<span class="text-[#4ade80] font-bold">${esc(t('discountLabel'))} ${pct}%</span>` : ''}
+            </div>
+            <div class="divide-y divide-white/[0.06]">
+              <div class="flex items-center justify-between p-3.5 hover:bg-white/[0.03] transition">
                 <div class="min-w-0">
-                  <div class="font-extrabold text-[#16a34a]">${en ? 'New Account (Cheaper)' : 'ئەکاونتی نوێ (هەرزانتر)'}</div>
-                  ${Number(pr.old || 0) > Number(pr.home || 0) ? `<div class="text-[11px] text-[var(--muted-foreground)] line-through tabular-nums">${fmtIQD(pr.old)}</div>` : ''}
+                  <div class="font-extrabold text-white inline-flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
+                    <span>${en ? 'New Account (Cheaper)' : 'ئەکاونتی نوێ (هەرزانتر)'}</span>
+                  </div>
+                  ${Number(pr.old || 0) > Number(pr.home || 0) ? `<div class="text-[11px] text-[#949ba8] line-through tabular-nums">${fmtIQD(pr.old)}</div>` : ''}
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(pr.home)}</strong>
-                  <button type="button" onclick="addGp('${esc(plan.id)}', 'home')" class="xbox-btn px-3 py-1.5 rounded-lg font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <strong class="text-sm font-black text-white tabular-nums">${fmtIQD(pr.home)}</strong>
+                  <button type="button" onclick="addGp('${esc(plan.id)}', 'home')" class="px-3 py-1.5 rounded-lg bg-white text-[#050507] hover:bg-[#e2e8f0] font-extrabold transition cursor-pointer">${esc(t('buyBtn'))}</button>
                 </div>
               </div>
-              <div class="flex items-center justify-between p-3 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-                <div class="min-w-0 font-bold text-[var(--foreground)]">${en ? 'Existing / Own Account' : 'ئەکاونتی قەدیم / بۆ ناو ئەکاونتی خۆت'}</div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <strong class="text-sm tabular-nums">${fmtIQD(pr.private)}</strong>
-                  <button type="button" onclick="addGp('${esc(plan.id)}', 'private')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+              <div class="flex items-center justify-between p-3.5 hover:bg-white/[0.03] transition">
+                <div class="min-w-0 font-bold text-[#d1d5db]">${en ? 'Existing / Own Account' : 'ئەکاونتی قەدیم / بۆ ناو ئەکاونتی خۆت'}</div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <strong class="text-sm font-black text-[#f4f5f7] tabular-nums">${fmtIQD(pr.private)}</strong>
+                  <button type="button" onclick="addGp('${esc(plan.id)}', 'private')" class="px-3 py-1.5 rounded-lg border border-white/15 bg-white/[0.06] hover:bg-white hover:text-[#050507] text-white font-bold transition cursor-pointer">${esc(t('buyBtn'))}</button>
                 </div>
               </div>
             </div>
@@ -3838,40 +3855,41 @@
         `;
 
         return `
-          <div class="rounded-2xl border ${plan.popular ? 'ring-1 ring-[#107C10]/30 border-[#107C10]/60' : 'border-[var(--border)]'} bg-[var(--card)] overflow-hidden flex flex-col">
+          <div class="rounded-2xl border ${plan.popular ? 'border-white/22 ring-1 ring-white/10' : 'border-white/10'} bg-[#050608] overflow-hidden flex flex-col shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_20px_44px_rgba(0,0,0,0.75)]">
             ${gpImg ? `
-              <div class="relative w-full aspect-square max-h-[420px] overflow-hidden bg-[#090a0d] flex items-center justify-center">
+              <div class="relative w-full aspect-square max-h-[420px] overflow-hidden bg-[#000000] flex items-center justify-center">
                 <img src="${esc(gpImg)}" alt="${esc(plan.name)}" class="w-full h-full object-contain" loading="lazy" />
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#050608] via-[#050608]/50 to-transparent"></div>
               </div>
             ` : ''}
-            <div class="p-4 flex flex-col gap-3 flex-1">
-              <div class="flex items-start justify-between gap-2">
+            <div class="p-4 sm:p-5 flex flex-col gap-3.5 flex-1">
+              <div class="flex items-start justify-between gap-2 pb-1 border-b border-white/[0.07]">
                 <div class="min-w-0">
-                  <h2 class="text-lg font-extrabold leading-tight" dir="ltr">${esc(plan.name)}</h2>
-                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5 line-clamp-1">${esc(tagline)}</p>
+                  <h2 class="text-lg font-extrabold text-white tracking-tight leading-tight" dir="ltr">${esc(plan.name)}</h2>
+                  <p class="text-xs text-[#949ba8] mt-1 line-clamp-1">${esc(tagline)}</p>
                 </div>
-                ${badge ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
+                ${badge ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 bg-white/[0.07] border border-white/15 text-[#e5e7eb]">${esc(badge)}</span>` : ''}
               </div>
 
               ${pricesHtml}
 
               ${features.length ? `
-                <details class="pt-1 text-xs text-[var(--muted-foreground)]">
-                  <summary class="cursor-pointer font-semibold hover:text-[var(--foreground)] select-none">${en ? 'Details' : 'زانیاری زیاتر'}</summary>
-                  <ul class="space-y-1 pt-2">
-                    ${features.map(f => `<li class="flex items-start gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${esc(f)}</span></li>`).join('')}
+                <details class="pt-0.5 text-xs text-[#949ba8]">
+                  <summary class="cursor-pointer font-semibold hover:text-white select-none transition">${en ? 'Details' : 'زانیاری زیاتر'}</summary>
+                  <ul class="space-y-1.5 pt-2.5">
+                    ${features.map(f => `<li class="flex items-start gap-2"><span class="text-[#22c55e] font-bold">✓</span><span>${esc(f)}</span></li>`).join('')}
                   </ul>
                 </details>
               ` : ''}
 
               ${canEdit ? `
-                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)] mt-auto">
+                <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/10 mt-auto">
                   <button type="button" onclick="openGpEditModal('${esc(plan.id)}')"
-                    class="py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-extrabold cursor-pointer">
+                    class="py-2 px-3 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/30 text-white text-xs font-extrabold transition cursor-pointer">
                     ✏️ ${en ? 'Edit Price' : 'دەستکاری نرخ'}
                   </button>
                   <button type="button" onclick="openGpImgStudio('${esc(plan.id)}')"
-                    class="py-2 px-3 rounded-xl xbox-btn text-xs font-extrabold cursor-pointer">
+                    class="py-2 px-3 rounded-xl bg-white text-[#050507] hover:bg-[#e5e7eb] text-xs font-extrabold transition cursor-pointer">
                     🎨 ${en ? 'Edit Image' : 'دەستکاری وێنە'}
                   </button>
                 </div>
