@@ -638,6 +638,21 @@
           </div>
         </div>
 
+        <!-- Cloud Sync Status & One-Tap Publish Bar -->
+        <div id="adminCatalogSyncBar" class="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div id="adminCatalogSyncText" class="font-bold text-amber-600 dark:text-amber-400">
+            ⚠️ یارییەکان ئێستا تەنها لای خۆتە — بۆ هەموو کەس، Firestore چالاک بکە یان فایلی store-data.json بنێرە.
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="pushCatalogToCloud(true)" class="px-3 py-1.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white font-extrabold cursor-pointer">
+              🚀 بڵاوکردنەوە بۆ هەموو کەس
+            </button>
+            <button type="button" onclick="exportPublicStoreData()" class="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] font-bold cursor-pointer">
+              ⬇ store-data.json
+            </button>
+          </div>
+        </div>
+
         <!-- Admin Products Search + Table -->
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
           <div class="p-3.5 border-b border-[var(--border)] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
@@ -2268,8 +2283,26 @@
       return Math.random().toString(36).slice(2) + Date.now().toString(36);
     }
 
+    let _isHydratingCloudCatalog = false;
+    let _lastProductsSig = '';
+
+    function productsSig(list) {
+      if (!Array.isArray(list)) return '';
+      return list.length + '|' + list.map(p => `${p.id}:${p.price}:${p.oldPrice}:${p.inStock?1:0}:${p.saleActive!==false?1:0}:${p.saleEndsAt||0}:${p.category||''}:${p.name||''}:${(p.image||'').length}`).join(',');
+    }
+
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      if (!_isHydratingCloudCatalog && typeof scheduleCatalogCloudPush === 'function') {
+        const sig = productsSig(state.products);
+        if (_lastProductsSig && sig !== _lastProductsSig) {
+          _lastProductsSig = sig;
+          const adm = typeof getCurrentAdmin === 'function' ? getCurrentAdmin() : null;
+          if (adm && (hasPerm('addProducts') || hasPerm('editPrices') || hasPerm('deleteProducts'))) {
+            scheduleCatalogCloudPush();
+          }
+        }
+      }
     }
 
     // ---------- COVER SVG ARTWORK ----------
@@ -2352,12 +2385,15 @@
       return `<span class="pointer-events-none inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#107C10]/95 text-white text-xs font-extrabold tracking-wide shadow-sm" dir="ltr">${XBOX_ORB_SVG}<span>XBOX</span></span>`;
     }
 
-    function makeCoverMedia(product, includeXboxBadge = true) {
+    function makeCoverMedia(product, includeXboxBadge = true, useAmbientFrame = false) {
       const showBadge = includeXboxBadge && product && product.showXboxBadge !== false;
       const badge = showBadge ? `<div class="pointer-events-none absolute top-2 start-2 z-[2] hidden cover-xbox-badge">${xboxBadgeOverlayHTML()}</div>` : '';
       if (product && product.image) {
         const fb = product.fallbackImage ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${esc(product.fallbackImage)}';}"` : '';
-        return `<img src="${esc(product.image)}" ${fb} alt="${esc(product.name)}" class="w-full h-full object-cover" loading="lazy" />${badge}`;
+        if (useAmbientFrame) {
+          return `<img src="${esc(product.image)}" ${fb} alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-45 pointer-events-none" loading="lazy" /><img src="${esc(product.image)}" ${fb} alt="${esc(product.name)}" class="relative z-[1] w-full h-full object-contain" loading="lazy" />${badge}`;
+        }
+        return `<img src="${esc(product.image)}" ${fb} alt="${esc(product.name)}" class="w-full h-full object-cover object-top" loading="lazy" />${badge}`;
       }
       return makeCoverSVG(product) + badge;
     }
@@ -2629,32 +2665,35 @@
       const startLabel = upcomingSale && p.saleStartsAt ? new Date(Number(p.saleStartsAt)).toLocaleDateString('en-CA') : '';
       return `
         <article onclick="openProductModal('${esc(p.id)}')" class="card-lift group rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden flex flex-col cursor-pointer">
-          <div class="relative aspect-[16/10] w-full overflow-hidden bg-[var(--background)]">
-            ${makeCoverMedia(p)}
-            <div class="absolute top-2.5 start-2.5 flex flex-wrap gap-1.5">
-              ${pct > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-xs font-bold tabular-nums">-${pct}%</span>` : ''}
-              ${pct >= 75 ? `<span class="px-2 py-0.5 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 text-black text-xs font-black shadow">🔥 ${isEn() ? 'Best Price' : 'باشترین نرخ'}</span>` : (p.hot && liveSale ? `<span class="px-2 py-0.5 rounded-lg bg-amber-500 text-black text-xs font-bold">${esc(t('hotDeal'))}</span>` : '')}
-              ${out ? `<span class="px-2 py-0.5 rounded-lg bg-black/80 text-white text-xs font-bold">${esc(t('outOfStock'))}</span>` : ''}
+          <div class="relative aspect-square w-full overflow-hidden bg-[#080d14]">
+            ${makeCoverMedia(p, true, true)}
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 via-black/25 to-transparent z-[2]"></div>
+            <div class="absolute top-2.5 start-2.5 z-[3] flex flex-wrap items-center gap-1 max-w-[58%]">
+              ${pct > 0 ? `<span class="px-2 py-0.5 rounded-lg bg-rose-600/95 text-white text-[11px] font-black tabular-nums shadow">-${pct}%</span>` : ''}
+              ${pct >= 75 ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/95 text-black text-[10px] font-black shadow">🔥 ${isEn() ? 'Best' : 'باشترین'}</span>` : (p.hot && liveSale ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/95 text-black text-[10px] font-bold shadow">${esc(t('hotDeal'))}</span>` : '')}
+              ${out ? `<span class="px-2 py-0.5 rounded-lg bg-black/80 text-white text-[10px] font-bold">${esc(t('outOfStock'))}</span>` : ''}
             </div>
-            ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices')) ? `
-              <button type="button" onclick="event.stopPropagation(); openEditProductModal('${esc(p.id)}');" title="${isEn() ? 'Edit price / details' : 'دەستکاری نرخ / زانیاری'}"
-                class="absolute top-2.5 end-12 w-8 h-8 rounded-full bg-[#16a34a] hover:bg-[#15803d] text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">✎</button>
-            ` : ''}
-            ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('deleteProducts')) ? `
-              <button type="button" onclick="event.stopPropagation(); confirmDeleteProduct('${esc(p.id)}');" title="${isEn() ? 'Delete' : 'سڕینەوە'}"
-                class="absolute top-2.5 end-[5.5rem] w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow cursor-pointer">🗑</button>
-            ` : ''}
-            <button type="button" onclick="toggleWishlist('${esc(p.id)}', event)" aria-label="Wishlist"
-              class="absolute top-2.5 end-2.5 w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 flex items-center justify-center text-white cursor-pointer">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${wished ? '#f43f5e' : 'none'}" stroke="${wished ? '#f43f5e' : 'currentColor'}" stroke-width="2">
-                <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>
-              </svg>
-            </button>
-            <div class="absolute bottom-2 inset-x-2 flex items-center justify-between gap-1.5">
+            <div class="absolute top-2.5 end-2.5 z-[3] flex items-center gap-1.5">
+              ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('deleteProducts')) ? `
+                <button type="button" onclick="event.stopPropagation(); confirmDeleteProduct('${esc(p.id)}');" title="${isEn() ? 'Delete' : 'سڕینەوە'}"
+                  class="w-7 h-7 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow backdrop-blur cursor-pointer">🗑</button>
+              ` : ''}
+              ${(typeof getCurrentAdmin === 'function' && getCurrentAdmin() && hasPerm('editPrices')) ? `
+                <button type="button" onclick="event.stopPropagation(); openEditProductModal('${esc(p.id)}');" title="${isEn() ? 'Edit price / details' : 'دەستکاری نرخ / زانیاری'}"
+                  class="w-7 h-7 rounded-full bg-[#16a34a]/90 hover:bg-[#15803d] text-white text-[11px] font-bold flex items-center justify-center shadow backdrop-blur cursor-pointer">✎</button>
+              ` : ''}
+              <button type="button" onclick="toggleWishlist('${esc(p.id)}', event)" aria-label="Wishlist"
+                class="w-7 h-7 rounded-full bg-black/60 hover:bg-black/80 backdrop-blur flex items-center justify-center text-white shadow cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${wished ? '#f43f5e' : 'none'}" stroke="${wished ? '#f43f5e' : 'currentColor'}" stroke-width="2">
+                  <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/>
+                </svg>
+              </button>
+            </div>
+            <div class="absolute bottom-2 inset-x-2 z-[3] flex items-center justify-between gap-1.5">
               ${p.showXboxBadge !== false
-                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#107C10]/95 text-white text-xs font-bold shadow-sm" dir="ltr">${XBOX_ORB_SVG}<span>${esc(p.console)}</span></span>`
-                : `<span class="px-2 py-0.5 rounded-md bg-black/70 text-white text-xs font-medium" dir="ltr">${esc(p.console)}</span>`}
-              ${timerLabel ? `<span class="px-2 py-0.5 rounded-md bg-rose-600/95 text-white text-xs font-bold tabular-nums">⏱ ${esc(timerLabel)}</span>` : (startLabel ? `<span class="px-2 py-0.5 rounded-md bg-sky-600/95 text-white text-xs font-bold tabular-nums">📅 ${isEn() ? 'Starts' : 'دەستپێک:'} ${esc(startLabel)}</span>` : '')}
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#107C10]/95 text-white text-[11px] font-bold shadow-sm" dir="ltr">${XBOX_ORB_SVG}<span>${esc(p.console)}</span></span>`
+                : `<span class="px-2 py-0.5 rounded-md bg-black/70 text-white text-[11px] font-medium" dir="ltr">${esc(p.console)}</span>`}
+              ${timerLabel ? `<span class="px-2 py-0.5 rounded-md bg-rose-600/95 text-white text-[11px] font-bold tabular-nums shadow">⏱ ${esc(timerLabel)}</span>` : (startLabel ? `<span class="px-2 py-0.5 rounded-md bg-sky-600/95 text-white text-[11px] font-bold tabular-nums shadow">📅 ${isEn() ? 'Starts' : 'دەستپێک:'} ${esc(startLabel)}</span>` : '')}
             </div>
           </div>
 
@@ -3174,9 +3213,10 @@
       const isCard = p.category === 'giftcard';
 
       document.getElementById('productModalContent').innerHTML = `
-        <div class="relative aspect-[16/9] w-full overflow-hidden bg-[var(--background)]">
-          ${makeCoverMedia(p)}
-          <div class="absolute bottom-3 start-3 flex flex-wrap gap-1.5">
+        <div class="relative aspect-square max-h-[380px] w-full overflow-hidden bg-[#080d14]">
+          ${makeCoverMedia(p, true, true)}
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 via-black/25 to-transparent z-[2]"></div>
+          <div class="absolute bottom-3 start-3 z-[3] flex flex-wrap gap-1.5">
             ${p.showXboxBadge !== false
               ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#107C10]/95 text-white text-xs font-bold shadow-sm" dir="ltr">${XBOX_ORB_SVG}<span>Xbox • ${esc(p.console)}</span></span>`
               : `<span class="px-2.5 py-1 rounded-lg bg-black/75 text-white text-xs font-semibold" dir="ltr">${esc(p.console)}</span>`}
@@ -11943,6 +11983,7 @@
       e.preventDefault();
       if (!hasPerm('manageSettings')) return;
       state.settings = {
+        ...state.settings,
         storeName: document.getElementById('setStoreName').value.trim() || 'Muhamad Ahmad',
         whatsapp: document.getElementById('setWhatsapp').value.trim(),
         facebook: document.getElementById('setFacebook').value.trim(),
@@ -12350,6 +12391,123 @@
       }
     }
 
+    const CATALOG_SYNC_TS_KEY = 'muhamad_ahmad_catalog_ts_v1';
+    let _cloudCatalogSyncState = 'checking'; // 'checking' | 'live' | 'setup-needed'
+    let _catalogPushTimer = null;
+
+    function updateAdminCatalogSyncBar() {
+      const bar = document.getElementById('adminCatalogSyncBar');
+      const txt = document.getElementById('adminCatalogSyncText');
+      if (!bar || !txt) return;
+      const en = isEn();
+      if (_cloudCatalogSyncState === 'live') {
+        bar.className = 'rounded-2xl border border-[#107C10]/35 xbox-soft-bg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
+        txt.className = 'font-bold text-[#16a34a]';
+        txt.textContent = en
+          ? '● Live catalog sync active — every game you add or edit appears for everyone!'
+          : '● سێنکی زیندووی یارییەکان چالاکە — هەر یارییەک دابنێیت یەکسەر هەموو خەڵک دەیبینێت!';
+      } else {
+        bar.className = 'rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
+        txt.className = 'font-bold text-amber-600 dark:text-amber-400';
+        txt.textContent = en
+          ? '⚠️ Local only right now — enable Firestore for live sync or send store-data.json.'
+          : '⚠️ یارییەکان ئێستا تەنها لای خۆتە — بۆ هەموو کەس، Firestore چالاک بکە یان فایلی store-data.json بنێرە.';
+      }
+    }
+
+    async function syncCloudStoreCatalog() {
+      if (!isFirebaseConfigured()) {
+        _cloudCatalogSyncState = 'setup-needed';
+        updateAdminCatalogSyncBar();
+        return;
+      }
+      try {
+        const db = await ensureFirestore();
+        const doc = await db.collection('storeCatalog').doc('main').get();
+        _cloudCatalogSyncState = 'live';
+        if (doc.exists) {
+          const data = doc.data() || {};
+          const remoteTs = Number(data.updatedAt || 0);
+          const localTs = Number(localStorage.getItem(CATALOG_SYNC_TS_KEY) || 0);
+          const isSignedAdmin = typeof getCurrentAdmin === 'function' && Boolean(getCurrentAdmin());
+          if (Array.isArray(data.products) && data.products.length && (remoteTs > localTs || !isSignedAdmin)) {
+            _isHydratingCloudCatalog = true;
+            state.products = data.products;
+            _lastProductsSig = productsSig(state.products);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            if (remoteTs) try { localStorage.setItem(CATALOG_SYNC_TS_KEY, String(remoteTs)); } catch {}
+            _isHydratingCloudCatalog = false;
+            cleanupExpiredSales();
+            renderCategoryChips();
+            renderCatalog();
+            renderGiftCards();
+            renderAdminProductsTable();
+          }
+        }
+        updateAdminCatalogSyncBar();
+      } catch {
+        _cloudCatalogSyncState = 'setup-needed';
+        updateAdminCatalogSyncBar();
+      }
+    }
+
+    function scheduleCatalogCloudPush() {
+      clearTimeout(_catalogPushTimer);
+      _catalogPushTimer = setTimeout(() => { pushCatalogToCloud(false); }, 1200);
+    }
+
+    async function pushCatalogToCloud(forceToast = false) {
+      if (!isFirebaseConfigured()) {
+        if (forceToast) showToast(isEn() ? '⚠️ Firestore not configured — download store-data.json instead.' : '⚠️ Firestore چالاک نەکراوە — فایلی store-data.json دابگرە و بۆم بنێرە.');
+        return { ok: false, reason: 'firestore' };
+      }
+      try {
+        const auth = await ensureFirebaseAuth();
+        const user = auth.currentUser;
+        if (!user || (user.email || '').toLowerCase() !== OWNER_EMAIL) {
+          if (forceToast) showToast(isEn()
+            ? `⚠️ Sign in via Email Link (${OWNER_EMAIL}) first to publish live.`
+            : `⚠️ سەرەتا بە ئیمەیڵی ${OWNER_EMAIL} بچۆ ژوورەوە تا بۆ هەموو کەس بڵاو ببێتەوە.`);
+          return { ok: false, reason: 'auth' };
+        }
+        const compact = [];
+        for (const p of state.products) {
+          const clone = { ...p };
+          if (Array.isArray(clone.altImages) && clone.altImages.length > 3) {
+            clone.altImages = clone.altImages.slice(0, 3);
+          }
+          if (typeof clone.image === 'string' && clone.image.startsWith('data:image/')) {
+            clone.image = await compressDataUrlForCloud(clone.image, 720, 0.76);
+          }
+          compact.push(clone);
+        }
+        const jsonLen = JSON.stringify(compact).length;
+        if (jsonLen > 920000) {
+          if (forceToast) showToast(isEn() ? '⚠️ Catalog too large for one cloud doc — use store-data.json.' : '⚠️ قەبارەی لیستەکە زۆرە — تکایە store-data.json دابگرە و بۆم بنێرە.');
+          return { ok: false, reason: 'size' };
+        }
+        const db = await ensureFirestore();
+        const now = Date.now();
+        await db.collection('storeCatalog').doc('main').set({
+          products: compact,
+          updatedAt: now,
+          updatedBy: user.email
+        });
+        _cloudCatalogSyncState = 'live';
+        try { localStorage.setItem(CATALOG_SYNC_TS_KEY, String(now)); } catch {}
+        updateAdminCatalogSyncBar();
+        if (forceToast) showToast(isEn() ? `✅ Published ${compact.length} games live for everyone! 🌐` : `✅ هەموو ${compact.length} یارییەکە بۆ هەموو کەس بڵاوکرانەوە! 🌐`);
+        return { ok: true };
+      } catch (err) {
+        _cloudCatalogSyncState = 'setup-needed';
+        updateAdminCatalogSyncBar();
+        if (forceToast) showToast(isEn()
+          ? '⚠️ Local only — enable Firestore (with rules) or send store-data.json.'
+          : '⚠️ تەنها لای خۆتە — بۆ هەموو کەس، Firestore چالاک بکە یان store-data.json دابگرە و بنێرە.');
+        return { ok: false, reason: err?.code === 'permission-denied' ? 'rules' : 'firestore' };
+      }
+    }
+
     function resetEmailAuthFlow() {
       _emailLinkSentTo = '';
       _emailAuthBusy = false;
@@ -12693,8 +12851,10 @@
     navigate('store');
     setAdminTab('products');
     cleanupExpiredSales();
+    _lastProductsSig = productsSig(state.products);
     loadPublicStoreData();
     syncCloudGpImages();
+    syncCloudStoreCatalog();
     checkFirebaseEmailLinkSignIn();
     if (isFirebaseConfigured() && state.currentUser && (state.currentUser.email || '').toLowerCase() === OWNER_EMAIL) {
       ensureFirebaseAuth().catch(() => {});

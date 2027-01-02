@@ -9,6 +9,14 @@ service cloud.firestore {
         && request.auth.token.email == 'muhamadahmad123456@gmail.com';
     }
 
+    // Publicly readable games & DLC catalog; writable ONLY by verified owner admin.
+    match /storeCatalog/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'muhamadahmad123456@gmail.com';
+    }
+
     // Email OTP hashes are strictly server-only (Cloud Functions Admin SDK).
     match /emailOtps/{docId} {
       allow read, write: if false;
