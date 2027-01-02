@@ -2153,6 +2153,12 @@
             mergedSettings.gpPriceVersion = GP_PRICE_VERSION;
             migrated = true;
           }
+          if (Number(mergedSettings.gpAssetsVersion || 0) < 46) {
+            try { localStorage.removeItem(GP_PLAN_IMAGES_KEY); } catch {}
+            try { localStorage.removeItem(GP_PLAN_TS_KEY); } catch {}
+            mergedSettings.gpAssetsVersion = 46;
+            migrated = true;
+          }
           const loaded = {
             lang: parsed.lang === 'en' ? 'en' : 'ckb',
             settings: mergedSettings,
@@ -2177,7 +2183,7 @@
       } catch {}
       return {
         lang: 'ckb',
-        settings: { ...structuredClone(DEFAULT_SETTINGS), gpPriceVersion: GP_PRICE_VERSION },
+        settings: { ...structuredClone(DEFAULT_SETTINGS), gpPriceVersion: GP_PRICE_VERSION, gpAssetsVersion: 46 },
         products: structuredClone(DEFAULT_PRODUCTS).map(p => ({ ...p, image: p.image || DEFAULT_HD_COVERS[p.id] || '' })),
         gpDurations: structuredClone(DEFAULT_GP_DURATIONS),
         gamePassPlans: structuredClone(GAME_PASS_PLANS),
@@ -3529,10 +3535,10 @@
       }
       if (id && customMap[id]) return customMap[id];
       const nm = String(plan?.name || '').toLowerCase();
-      if (id === 'gp-ultimate' || nm.includes('ultimate')) return './assets/gp-ultimate.jpg';
-      if (id === 'gp-standard' || nm.includes('premium') || nm.includes('standard')) return './assets/gp-premium.jpg';
-      if (id === 'gp-core' || nm.includes('essential') || nm.includes('core')) return './assets/gp-essential.jpg';
-      if (id === 'gp-pc' || /\bpc\b/.test(nm)) return './assets/gp-pc.jpg';
+      if (id === 'gp-ultimate' || nm.includes('ultimate')) return './assets/gp-ultimate.jpg?v=46';
+      if (id === 'gp-standard' || nm.includes('premium') || nm.includes('standard')) return './assets/gp-premium.jpg?v=46';
+      if (id === 'gp-core' || nm.includes('essential') || nm.includes('core')) return './assets/gp-essential.jpg?v=46';
+      if (id === 'gp-pc' || /\bpc\b/.test(nm)) return './assets/gp-pc.jpg?v=46';
       return '';
     }
 
@@ -3775,8 +3781,8 @@
         return `
           <div class="rounded-2xl border ${plan.popular ? 'ring-1 ring-[#107C10]/30 border-[#107C10]/60' : 'border-[var(--border)]'} bg-[var(--card)] overflow-hidden flex flex-col">
             ${gpImg ? `
-              <div class="relative aspect-square w-full max-h-[340px] overflow-hidden bg-black">
-                <img src="${esc(gpImg)}" alt="${esc(plan.name)}" class="w-full h-full object-cover" loading="lazy" />
+              <div class="relative w-full aspect-square max-h-[420px] overflow-hidden bg-[#090a0d] flex items-center justify-center">
+                <img src="${esc(gpImg)}" alt="${esc(plan.name)}" class="w-full h-full object-contain" loading="lazy" />
               </div>
             ` : ''}
             <div class="p-4 flex flex-col gap-3 flex-1">
