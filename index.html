@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050507" />
   <title>Black Store | فرۆشگای یاری ئێکس بۆکس و گەیم پاس</title>
   <meta name="description" content="هەرزانترین فرۆشگای یاری Xbox و Game Pass لە کوردستان بە دیناری عێراقی - ٧ ساڵ ئەزموون و گەرەنتی تەواو." />
   <meta property="og:title" content="Black Store | فرۆشگای یاری ئێکس بۆکس و گەیم پاس" />
@@ -15,29 +16,25 @@
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
-      color-scheme: light dark;
-      --background: #f6f8f7;
-      --card: #ffffff;
-      --foreground: #0f172a;
-      --muted-foreground: #52606d;
-      --border: #dce3de;
-      --xbox: #107C10;
-      --xbox-hover: #0b5d0b;
-      --xbox-soft: rgba(16, 124, 16, 0.12);
-      --xbox-text: #15803d;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --background: #0b110d;
-        --card: #131c16;
-        --foreground: #eef4ef;
-        --muted-foreground: #9fb0a3;
-        --border: #243328;
-        --xbox-soft: rgba(16, 124, 16, 0.22);
-      }
+      color-scheme: dark;
+      --background: #050507;
+      --card: #0d0f13;
+      --foreground: #f4f5f7;
+      --muted-foreground: #949ba8;
+      --border: #22262f;
+      --xbox: #16a34a;
+      --xbox-hover: #15803d;
+      --xbox-soft: rgba(22, 163, 74, 0.14);
+      --xbox-text: #4ade80;
     }
     html, body {
       font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans Arabic", "Vazirmatn", "Geeza Pro", "Tahoma", Arial, sans-serif;
+      background-color: #050507;
+      color: #f4f5f7;
+    }
+    body {
+      background-image: radial-gradient(ellipse 85% 32% at 50% -6%, rgba(22, 163, 74, 0.11), rgba(255, 255, 255, 0.025) 45%, transparent 72%);
+      background-repeat: no-repeat;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -49,11 +46,18 @@
       overflow: hidden;
     }
     .card-lift {
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .card-lift:hover {
       transform: translateY(-2px);
-      border-color: rgba(16, 124, 16, 0.55);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(22, 163, 74, 0.25);
+    }
+    .bs-surface {
+      background: linear-gradient(180deg, #101217 0%, #090b0f 100%);
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 50px rgba(0, 0, 0, 0.6);
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
@@ -72,48 +76,53 @@
     html[dir="ltr"] .drawer-enter { animation: slideInEnd 0.22s ease-out; }
     html[dir="ltr"] .rtl-flip { transform: scaleX(-1); }
     .xbox-btn {
-      background-color: var(--xbox);
+      background: linear-gradient(180deg, #19b051 0%, #12873d 100%);
       color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(22, 163, 74, 0.22);
     }
-    .xbox-btn:hover { background-color: var(--xbox-hover); }
+    .xbox-btn:hover { background: linear-gradient(180deg, #16a34a 0%, #0f6f32 100%); }
     .xbox-chip-active {
-      background-color: var(--xbox);
-      color: #ffffff;
-      border-color: var(--xbox);
+      background-color: #f4f5f7;
+      color: #050507;
+      border-color: #f4f5f7;
+      font-weight: 800;
     }
     .xbox-soft-bg { background-color: var(--xbox-soft); }
     .cover-svg { display: block; width: 100%; height: 100%; }
+    input, select, textarea { color-scheme: dark; }
+    option { background-color: #0d0f13; color: #f4f5f7; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen pb-20 md:pb-8">
 
   <!-- Top Utility Banner -->
-  <div class="bg-[#0e6b0e] text-white text-xs">
+  <div class="bg-[#000000] border-b border-white/10 text-[#d4d8df] text-xs">
     <div class="max-w-7xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0 truncate">
-        <span class="font-semibold" data-i18n="topExp">٧ ساڵ ئەزموون لە کوردستان</span>
-        <span class="opacity-70">•</span>
-        <span id="topBannerText" class="truncate opacity-95">گەیاندنی خێرا (١٥–٣٠ خولەک) • گەرەنتی ١٠٠٪</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e] shrink-0 shadow-[0_0_8px_rgba(34,197,94,0.9)]"></span>
+        <span class="font-bold text-white" data-i18n="topExp">٧ ساڵ ئەزموون لە کوردستان</span>
+        <span class="opacity-40">•</span>
+        <span id="topBannerText" class="truncate opacity-85">گەیاندنی خێرا (١٥–٣٠ خولەک) • گەرەنتی ١٠٠٪</span>
       </div>
       <div class="hidden sm:flex items-center gap-3 shrink-0">
-        <button id="promoCopyBtn" type="button" class="underline decoration-dotted hover:opacity-80 cursor-pointer">
-          <span data-i18n="promoLabel">کۆدی داشکاندن:</span> <strong id="topPromoCode" dir="ltr">MUHAMAD7</strong> (5%)
+        <button id="promoCopyBtn" type="button" class="px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-[#f4f5f7] transition cursor-pointer">
+          <span data-i18n="promoLabel">کۆدی داشکاندن:</span> <strong id="topPromoCode" class="text-[#4ade80]" dir="ltr">MUHAMAD7</strong> (5%)
         </button>
       </div>
     </div>
   </div>
 
   <!-- Main Sticky Header -->
-  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] overflow-x-clip">
+  <header class="sticky top-0 z-30 bg-[#050507]/88 backdrop-blur-xl border-b border-white/10 overflow-x-clip">
     <div class="max-w-7xl mx-auto px-2.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-3">
       <!-- Brand -->
-      <button type="button" onclick="navigate('store')" class="flex items-center gap-2 text-start min-w-0 shrink cursor-pointer">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-black border border-white/15 shadow-sm shrink-0">
+      <button type="button" onclick="navigate('store')" class="flex items-center gap-2.5 text-start min-w-0 shrink cursor-pointer group">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-black ring-1 ring-white/25 group-hover:ring-[#22c55e]/60 shadow-[0_0_20px_rgba(0,0,0,0.9)] shrink-0 transition">
           <img src="./assets/black-store-icon.jpg?v=48" alt="Black Store" class="w-full h-full object-cover" />
         </div>
         <div class="leading-tight min-w-0">
-          <div id="headerStoreName" class="font-bold text-sm sm:text-base tracking-tight truncate max-w-[130px] sm:max-w-none" dir="ltr">Black Store</div>
-          <div class="hidden sm:block text-xs text-[var(--muted-foreground)] truncate" data-i18n="brandSub">ئێکس بۆکس ستۆر • د.ع (IQD)</div>
+          <div id="headerStoreName" class="font-extrabold text-sm sm:text-base tracking-wide text-white truncate max-w-[130px] sm:max-w-none" dir="ltr">Black Store</div>
+          <div class="hidden sm:block text-[11px] text-[#8f97a6] tracking-wide truncate" data-i18n="brandSub">ئێکس بۆکس ستۆر • د.ع (IQD)</div>
         </div>
       </button>
 
@@ -173,11 +182,15 @@
     <!-- ==================== VIEW: STORE ==================== -->
     <section id="view-store" class="space-y-6 animate-in">
       <!-- Hero Banner -->
-      <div class="rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--card)] relative">
-        <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 12% 20%, rgba(16,124,16,0.18), transparent 48%), radial-gradient(circle at 88% 85%, rgba(16,124,16,0.12), transparent 42%);"></div>
-        <div class="relative p-4 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center">
+      <div class="bs-surface rounded-2xl overflow-hidden border border-white/10 relative">
+        <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 14% 12%, rgba(22,163,74,0.16), transparent 46%), radial-gradient(circle at 86% 88%, rgba(255,255,255,0.045), transparent 40%);"></div>
+        <div class="relative p-4 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-center">
           <div class="lg:col-span-7 space-y-4">
-            <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug tracking-tight" data-i18n="heroTitle">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/12 text-[11px] font-bold tracking-widest uppercase text-[#d4d8df]" dir="ltr">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.9)]"></span>
+              <span>BLACK STORE • XBOX DIGITAL</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold leading-snug tracking-tight text-white" data-i18n="heroTitle">
               یارییەکانی Xbox و گەیم پاس بە هەرزانترین نرخ لە کوردستان
             </h1>
             <p class="text-sm sm:text-base text-[var(--muted-foreground)] max-w-2xl leading-relaxed" data-i18n="heroDesc">
@@ -185,38 +198,38 @@
             </p>
             <div class="space-y-2.5 pt-1">
               <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" onclick="navigate('gamepass')" class="xbox-btn px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5">
+                <button type="button" onclick="navigate('gamepass')" class="xbox-btn px-5 py-2.5 rounded-xl font-bold text-sm transition cursor-pointer flex items-center justify-center gap-1.5">
                   <span data-i18n="heroGpBtn">گەیم پاس</span>
                   <svg class="w-4 h-4 rtl-flip shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5m6 6l-6-6 6-6"/></svg>
                 </button>
-                <button type="button" onclick="document.getElementById('catalogAnchor').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] font-semibold text-sm transition cursor-pointer" data-i18n="heroBrowseBtn">
+                <button type="button" onclick="document.getElementById('catalogAnchor').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/30 text-white font-semibold text-sm transition cursor-pointer" data-i18n="heroBrowseBtn">
                   هەموو یارییەکان
                 </button>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openStoreCategory('deals')" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-rose-500/60 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1">
+                <button type="button" onclick="openStoreCategory('deals')" class="px-3 py-1.5 rounded-full border border-white/12 bg-black/50 hover:border-rose-500/60 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1">
                   <span>🔥</span><span>Hot Sell</span>
                 </button>
-                <button type="button" onclick="openStoreDlcCategory()" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-purple-500/60 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1">
+                <button type="button" onclick="openStoreDlcCategory()" class="px-3 py-1.5 rounded-full border border-white/12 bg-black/50 hover:border-purple-500/60 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1">
                   <span>💎</span><span>DLC</span>
                 </button>
-                <button type="button" onclick="navigate('homeswitch')" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10]/60 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1">
+                <button type="button" onclick="navigate('homeswitch')" class="px-3 py-1.5 rounded-full border border-white/12 bg-black/50 hover:border-[#22c55e]/60 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1">
                   <span>⇄</span><span data-i18n="hsBannerShort">هۆم و سویچ</span>
                 </button>
               </div>
             </div>
             <!-- Trust Stats -->
-            <div class="grid grid-cols-3 gap-3 pt-3 border-t border-[var(--border)] max-w-lg">
+            <div class="grid grid-cols-3 gap-3 pt-3.5 border-t border-white/10 max-w-lg">
               <div>
-                <div class="text-lg sm:text-xl font-extrabold tabular-nums" data-i18n="statYears">7+ ساڵ</div>
+                <div class="text-lg sm:text-xl font-extrabold text-white tabular-nums" data-i18n="statYears">7+ ساڵ</div>
                 <div class="text-xs text-[var(--muted-foreground)]" data-i18n="statYearsSub">ئەزموون و متمانە</div>
               </div>
               <div>
-                <div class="text-lg sm:text-xl font-extrabold tabular-nums">40,000+</div>
+                <div class="text-lg sm:text-xl font-extrabold text-white tabular-nums">40,000+</div>
                 <div class="text-xs text-[var(--muted-foreground)]" data-i18n="statCustomersSub">کڕیار لە کوردستان</div>
               </div>
               <div>
-                <div class="text-lg sm:text-xl font-extrabold tabular-nums" data-i18n="statDelivery">15–30 خ</div>
+                <div class="text-lg sm:text-xl font-extrabold text-white tabular-nums" data-i18n="statDelivery">15–30 خ</div>
                 <div class="text-xs text-[var(--muted-foreground)]" data-i18n="statDeliverySub">گەیاندنی خێرا</div>
               </div>
             </div>
@@ -224,14 +237,14 @@
 
           <!-- Hero Featured Card: Game Pass Ultimate Quick Picker -->
           <div class="lg:col-span-5">
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)]/90 p-5 space-y-4">
+            <div class="rounded-2xl border border-white/10 bg-[#050608]/95 p-5 space-y-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_12px_30px_rgba(0,0,0,0.65)]">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <div class="text-xs font-semibold text-[#16a34a] mb-1" data-i18n="heroBestSeller">پڕفرۆشترین پاکێج</div>
-                  <h2 class="text-lg font-bold" dir="ltr">Xbox Game Pass Ultimate</h2>
+                  <div class="text-xs font-semibold text-[#4ade80] mb-1" data-i18n="heroBestSeller">پڕفرۆشترین پاکێج</div>
+                  <h2 class="text-lg font-extrabold text-white" dir="ltr">Xbox Game Pass Ultimate</h2>
                   <p class="text-xs text-[var(--muted-foreground)] mt-0.5" data-i18n="heroGpuSub">زیاتر لە 400 یاری + ئۆنلاین + EA Play</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg xbox-soft-bg text-xs font-bold text-[#16a34a] shrink-0" data-i18n="specialDiscount">داشکاندنی تایبەت</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/12 text-xs font-bold text-[#4ade80] shrink-0" data-i18n="specialDiscount">داشکاندنی تایبەت</span>
               </div>
 
               <div class="flex flex-wrap gap-2" id="heroDurationPicker"></div>
@@ -240,7 +253,7 @@
                 <div>
                   <div class="text-xs text-[var(--muted-foreground)]" data-i18n="heroPriceLabel">نرخی تایبەتی فرۆشگا (هۆم):</div>
                   <div class="flex items-baseline gap-2">
-                    <span id="heroGpuPrice" class="text-2xl font-extrabold tabular-nums">12,000 د.ع</span>
+                    <span id="heroGpuPrice" class="text-2xl font-extrabold text-white tabular-nums">12,000 د.ع</span>
                     <span id="heroGpuOld" class="text-xs text-[var(--muted-foreground)] line-through tabular-nums">26,000 د.ع</span>
                   </div>
                 </div>
@@ -249,12 +262,12 @@
                 </button>
               </div>
 
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">
-                <span>✓ FIB</span>
-                <span>✓ FastPay</span>
-                <span>✓ ZainCash</span>
-                <span>✓ AsiaPay</span>
-                <span>✓ Qi Card</span>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-[#b4bbc7] pt-2.5 border-t border-white/10">
+                <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10">✓ FIB</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10">✓ FastPay</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10">✓ ZainCash</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10">✓ AsiaPay</span>
+                <span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10">✓ Qi Card</span>
               </div>
             </div>
           </div>
@@ -321,17 +334,17 @@
 
       <!-- Home & Switch Promo Strip (cleanly placed below games) -->
       <button type="button" onclick="navigate('homeswitch')"
-        class="w-full p-4 rounded-2xl border border-[#107C10]/30 xbox-soft-bg hover:border-[#107C10] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-start transition cursor-pointer">
+        class="bs-surface w-full p-4 rounded-2xl border border-white/10 hover:border-[#22c55e]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-start transition cursor-pointer">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl xbox-btn flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/12 text-[#4ade80] flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
           </div>
           <div class="min-w-0">
-            <div class="font-extrabold text-sm text-[var(--foreground)]" data-i18n="hsBannerTitle">هۆم و سویچ چییە؟ نزیکەی نیوەی پارەکەت بۆ دەگەڕێتەوە!</div>
+            <div class="font-extrabold text-sm text-white" data-i18n="hsBannerTitle">هۆم و سویچ چییە؟ نزیکەی نیوەی پارەکەت بۆ دەگەڕێتەوە!</div>
             <div class="text-xs text-[var(--muted-foreground)] mt-0.5" data-i18n="hsBannerSub">بۆ نموونە MW4 لە جیاتی 95,000 د.ع بە نزیکەی نیوەی نرخەکەی — بە گەرەنتی ٧ ساڵ ئەزموون.</div>
           </div>
         </div>
-        <span class="px-3.5 py-2 rounded-xl xbox-btn text-xs font-bold shrink-0 self-start sm:self-center" data-i18n="hsBannerBtn">زیاتر بزانە</span>
+        <span class="px-3.5 py-2 rounded-xl bg-white text-[#050507] hover:bg-[#e5e7eb] text-xs font-extrabold shrink-0 self-start sm:self-center transition" data-i18n="hsBannerBtn">زیاتر بزانە</span>
       </button>
 
       <!-- Why Buy From Black Store -->
@@ -638,7 +651,7 @@
 
         <!-- Cloud Sync Status & One-Tap Publish Bar -->
         <div id="adminCatalogSyncBar" class="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-          <div id="adminCatalogSyncText" class="font-bold text-amber-600 dark:text-amber-400">
+          <div id="adminCatalogSyncText" class="font-bold text-amber-400 dark:text-amber-400">
             ⚠️ یارییەکان ئێستا تەنها لای خۆتە — بۆ هەموو کەس، Firestore چالاک بکە یان فایلی store-data.json بنێرە.
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -740,22 +753,23 @@
   </main>
 
   <!-- Footer -->
-  <footer class="max-w-7xl mx-auto px-4 mt-10 pt-6 pb-24 md:pb-8 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-col sm:flex-row items-center justify-between gap-3">
-    <div class="text-center sm:text-start">
-      <strong class="text-[var(--foreground)]" id="footerStoreName" dir="ltr">Black Store</strong> — <span data-i18n="footerTag">فرۆشگای یاری ئێکس بۆکس و گەیم پاس • ٧ ساڵ خزمەت لە کوردستان.</span>
+  <footer class="max-w-7xl mx-auto px-4 mt-10 pt-6 pb-24 md:pb-8 border-t border-white/10 text-xs text-[var(--muted-foreground)] flex flex-col sm:flex-row items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-center sm:text-start">
+      <img src="./assets/black-store-icon.jpg?v=48" alt="Black Store" class="w-5 h-5 rounded-full object-cover ring-1 ring-white/20 shrink-0" />
+      <span><strong class="text-white" id="footerStoreName" dir="ltr">Black Store</strong> — <span data-i18n="footerTag">فرۆشگای یاری ئێکس بۆکس و گەیم پاس • ٧ ساڵ خزمەت لە کوردستان.</span></span>
     </div>
     <div class="flex flex-wrap items-center justify-center gap-4">
-      <a id="footerWhatsappLink" href="https://wa.me/9647704741165" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-semibold hover:underline" data-i18n="whatsapp">واتسئەپ</a>
-      <a id="footerFacebookLink" href="https://www.facebook.com/share/1CFqJwNGrY/" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline" data-i18n="facebook">فەیسبووک</a>
-      <button type="button" onclick="navigate('homeswitch')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="navHomeSwitch">هۆم و سویچ</button>
-      <button type="button" onclick="navigate('gamepass')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="navGamePass">گەیم پاس</button>
-      <button type="button" onclick="navigate('orders')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="trackOrders">بەدواداچوونی داواکاری</button>
-      <button type="button" onclick="navigate('admin')" class="hover:text-[var(--foreground)] cursor-pointer" data-i18n="ownerPanel">پانێڵی خاوەن فرۆشگا</button>
+      <a id="footerWhatsappLink" href="https://wa.me/9647704741165" target="_blank" rel="noopener noreferrer" class="text-[#4ade80] font-semibold hover:underline" data-i18n="whatsapp">واتسئەپ</a>
+      <a id="footerFacebookLink" href="https://www.facebook.com/share/1CFqJwNGrY/" target="_blank" rel="noopener noreferrer" class="text-sky-400 font-semibold hover:underline" data-i18n="facebook">فەیسبووک</a>
+      <button type="button" onclick="navigate('homeswitch')" class="hover:text-white cursor-pointer" data-i18n="navHomeSwitch">هۆم و سویچ</button>
+      <button type="button" onclick="navigate('gamepass')" class="hover:text-white cursor-pointer" data-i18n="navGamePass">گەیم پاس</button>
+      <button type="button" onclick="navigate('orders')" class="hover:text-white cursor-pointer" data-i18n="trackOrders">بەدواداچوونی داواکاری</button>
+      <button type="button" onclick="navigate('admin')" class="hover:text-white cursor-pointer" data-i18n="ownerPanel">پانێڵی خاوەن فرۆشگا</button>
     </div>
   </footer>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 backdrop-blur border-t border-[var(--border)] px-2 py-1.5" aria-label="مینوی مۆبایل">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#050507]/92 backdrop-blur-xl border-t border-white/10 px-2 py-1.5" aria-label="مینوی مۆبایل">
     <div class="grid grid-cols-5 gap-1">
       <button data-mnav="store" onclick="navigate('store')" class="mnav-btn flex flex-col items-center justify-center py-1 rounded-lg text-xs gap-0.5 cursor-pointer">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
@@ -2709,7 +2723,7 @@
             </div>
             <div class="mt-auto pt-2 border-t border-[var(--border)] flex items-end justify-between gap-2">
               <div>
-                ${p.xboxUsd > 0 ? `<div class="text-[10px] font-bold text-sky-600 dark:text-sky-400 tabular-nums" dir="ltr">Xbox.com: $${Number(p.xboxUsd).toFixed(2)}</div>` : ''}
+                ${p.xboxUsd > 0 ? `<div class="text-[10px] font-bold text-sky-400 dark:text-sky-400 tabular-nums" dir="ltr">Xbox.com: $${Number(p.xboxUsd).toFixed(2)}</div>` : ''}
                 ${liveSale
                   ? `<div class="text-xs text-[var(--muted-foreground)] line-through tabular-nums">${fmtIQD(p.oldPrice)}</div>`
                   : (!p.xboxUsd ? `<div class="text-xs text-[var(--muted-foreground)]">${esc(t('regularPrice'))}</div>` : '')}
@@ -4328,7 +4342,7 @@
         <!-- Cloud Sync Status Pill -->
         ${_cloudGpSyncState === 'live'
           ? `<div class="text-[11px] font-bold text-[#16a34a] flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg xbox-soft-bg border border-[#107C10]/30"><span>●</span><span>${en ? 'Live sync active — everyone sees your changes' : 'سێنکی زیندوو چالاکە — هەموو کەس گۆڕانکارییەکان دەبینێت'}</span></div>`
-          : `<div class="text-[11px] font-bold text-amber-600 dark:text-amber-400 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30">${en ? 'Local preview only — enable Firestore or send downloaded HD image to update for everyone.' : 'تەنها لای خۆت دەگۆڕێت — بۆ هەموو کەس، Firestore چالاک بکە یان وێنە داگیراوەکە بنێرە.'}</div>`}
+          : `<div class="text-[11px] font-bold text-amber-400 dark:text-amber-400 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30">${en ? 'Local preview only — enable Firestore or send downloaded HD image to update for everyone.' : 'تەنها لای خۆت دەگۆڕێت — بۆ هەموو کەس، Firestore چالاک بکە یان وێنە داگیراوەکە بنێرە.'}</div>`}
 
         <!-- Simple 1-Screen Style Controls -->
         <div class="space-y-3 text-xs">
@@ -4857,9 +4871,9 @@
 
     // ---------- ORDER TRACKER ----------
     const STATUS_META = {
-      received: { label: 'وەرگیراوە', cls: 'bg-amber-500/15 text-amber-600' },
-      processing: { label: 'لە جێبەجێکردن', cls: 'bg-sky-500/15 text-sky-600' },
-      completed: { label: 'تەواوبوو و نێردرا', cls: 'bg-emerald-500/15 text-emerald-600' }
+      received: { label: 'وەرگیراوە', cls: 'bg-amber-500/15 text-amber-400' },
+      processing: { label: 'لە جێبەجێکردن', cls: 'bg-sky-500/15 text-sky-400' },
+      completed: { label: 'تەواوبوو و نێردرا', cls: 'bg-emerald-500/15 text-emerald-400' }
     };
 
     function renderOrders() {
@@ -5279,9 +5293,9 @@
         const expired = p.saleActive !== false && p.saleEndsAt && Number(p.saleEndsAt) <= Date.now();
         const endHint = p.saleEndsAt ? (p.onSaleEnd === 'remove' ? (en ? ' → Auto-remove' : ' → سڕینەوە') : (en ? ' → Regular' : ' → نرخی ئاسایی')) : '';
         const badge = upcoming
-          ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-600 text-xs font-bold tabular-nums">📅 ${en ? 'Starts' : 'دەستپێک'} ${esc(new Date(Number(p.saleStartsAt)).toLocaleDateString('en-CA'))}${esc(endHint)}</span>`
+          ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-400 text-xs font-bold tabular-nums">📅 ${en ? 'Starts' : 'دەستپێک'} ${esc(new Date(Number(p.saleStartsAt)).toLocaleDateString('en-CA'))}${esc(endHint)}</span>`
           : live
-            ? (p.saleEndsAt ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-600 text-xs font-bold tabular-nums">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}${esc(endHint)}</span>`
+            ? (p.saleEndsAt ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-bold tabular-nums">⏱ ${esc(formatTimeLeft(p.saleEndsAt))}${esc(endHint)}</span>`
                             : `<span class="inline-block px-2 py-0.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold">${en ? 'Ongoing Sale' : 'داشکاندنی بەردەوام'}</span>`)
             : expired
               ? `<span class="inline-block px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold">${p.onSaleEnd === 'remove' ? (en ? 'Ended → Removed' : 'تەواوبوو → سڕایەوە') : (en ? 'Ended → Regular' : 'تەواوبوو → نرخی ئاسایی')}</span>`
@@ -11661,7 +11675,7 @@
           const searchUrl = `https://www.xbox.com/en-US/search/results?q=${encodeURIComponent(directPid ? hits[0].title : q)}`;
           statusEl.innerHTML = `${en
             ? `Found ${hits.length} edition(s) on Xbox Store (${esc(edList)}) — `
-            : `${hits.length} ڤێرژن لە Xbox.com دۆزرایەوە (${esc(edList)}) — `} <a href="${esc(searchUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-bold underline" dir="ltr">Xbox.com ↗</a> • <a href="https://www.xbox-now.com/en/search?search=${encodeURIComponent(directPid ? hits[0].title : q)}" target="_blank" rel="noopener noreferrer" class="text-amber-600 font-bold underline" dir="ltr">Xbox-Now ↗</a>`;
+            : `${hits.length} ڤێرژن لە Xbox.com دۆزرایەوە (${esc(edList)}) — `} <a href="${esc(searchUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] font-bold underline" dir="ltr">Xbox.com ↗</a> • <a href="https://www.xbox-now.com/en/search?search=${encodeURIComponent(directPid ? hits[0].title : q)}" target="_blank" rel="noopener noreferrer" class="text-amber-400 font-bold underline" dir="ltr">Xbox-Now ↗</a>`;
         }
         renderCoverHitsGrid(slot);
       } catch {
@@ -12413,7 +12427,7 @@
           : '● سێنکی زیندووی یارییەکان چالاکە — هەر یارییەک دابنێیت یەکسەر هەموو خەڵک دەیبینێت!';
       } else {
         bar.className = 'rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs';
-        txt.className = 'font-bold text-amber-600 dark:text-amber-400';
+        txt.className = 'font-bold text-amber-400 dark:text-amber-400';
         txt.textContent = en
           ? '⚠️ Local only right now — enable Firestore for live sync or send store-data.json.'
           : '⚠️ یارییەکان ئێستا تەنها لای خۆتە — بۆ هەموو کەس، Firestore چالاک بکە یان فایلی store-data.json بنێرە.';
