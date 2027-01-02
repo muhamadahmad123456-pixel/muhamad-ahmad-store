@@ -1018,18 +1018,65 @@
       }
     }
 
-    const DEFAULT_GP_PC_OFFERS = {
-      newAcc: [
-        { id: 'pc-new-4', labelCkb: '4 مانگ', labelEn: '4 Months', price: 26000 },
-        { id: 'pc-new-8', labelCkb: '8 مانگ', labelEn: '8 Months', price: 52000 },
-        { id: 'pc-new-12', labelCkb: '12 مانگ', labelEn: '12 Months', price: 80000 }
-      ],
-      ownAcc: [
-        { id: 'pc-own-3', labelCkb: '3 مانگ', labelEn: '3 Months', price: 26000 },
-        { id: 'pc-own-6', labelCkb: '6 مانگ', labelEn: '6 Months', price: 52000 },
-        { id: 'pc-own-9', labelCkb: '9 مانگ', labelEn: '9 Months', price: 80000 }
-      ]
+    const GP_PRICE_VERSION = 44;
+
+    const DEFAULT_GP_OFFERS = {
+      'gp-ultimate': {
+        newAcc: [
+          { id: 'ult-new-21d', labelCkb: '21 ڕۆژ', labelEn: '21 Days', price: 4000 },
+          { id: 'ult-new-1m5d', labelCkb: '1 مانگ و 5 ڕۆژ', labelEn: '1 Month 5 Days', price: 10000 },
+          { id: 'ult-new-2m5d', labelCkb: '2 مانگ و 5 ڕۆژ', labelEn: '2 Months 5 Days', price: 22000 },
+          { id: 'ult-new-2m15d', labelCkb: '2 مانگ و 15 ڕۆژ', labelEn: '2 Months 15 Days', price: 26000 },
+          { id: 'ult-new-3m7d', labelCkb: '3 مانگ و 7 ڕۆژ', labelEn: '3 Months 7 Days', price: 29000 },
+          { id: 'ult-new-4m5d', labelCkb: '4 مانگ و 5 ڕۆژ', labelEn: '4 Months 5 Days', price: 40000 },
+          { id: 'ult-new-4m20d', labelCkb: '4 مانگ و 20 ڕۆژ', labelEn: '4 Months 20 Days', price: 50000 },
+          { id: 'ult-new-6m5d', labelCkb: '6 مانگ و 5 ڕۆژ', labelEn: '6 Months 5 Days', price: 59000 },
+          { id: 'ult-new-8m5d', labelCkb: '8 مانگ و 5 ڕۆژ', labelEn: '8 Months 5 Days', price: 80000 },
+          { id: 'ult-new-10m5d', labelCkb: '10 مانگ و 5 ڕۆژ', labelEn: '10 Months 5 Days', price: 100000 },
+          { id: 'ult-new-12m5d', labelCkb: '12 مانگ و 5 ڕۆژ', labelEn: '12 Months 5 Days', price: 120000 }
+        ],
+        ownAcc: [
+          { id: 'ult-own-1m', labelCkb: '1 مانگ', labelEn: '1 Month', price: 22000 },
+          { id: 'ult-own-3m', labelCkb: '3 مانگ', labelEn: '3 Months', price: 50000 },
+          { id: 'ult-own-4m', labelCkb: '4 مانگ', labelEn: '4 Months', price: 60000 },
+          { id: 'ult-own-5m7d', labelCkb: '5 مانگ و 7 ڕۆژ', labelEn: '5 Months 7 Days', price: 75000 },
+          { id: 'ult-own-6m6d', labelCkb: '6 مانگ و 6 ڕۆژ', labelEn: '6 Months 6 Days', price: 85000 },
+          { id: 'ult-own-9m10d', labelCkb: '9 مانگ و 10 ڕۆژ', labelEn: '9 Months 10 Days', price: 125000 },
+          { id: 'ult-own-12m', labelCkb: '12 مانگ', labelEn: '12 Months', price: 180000 }
+        ]
+      },
+      'gp-standard': {
+        newAcc: [
+          { id: 'pre-new-21d', labelCkb: '21 ڕۆژ', labelEn: '21 Days', price: 4000 },
+          { id: 'pre-new-5m15d', labelCkb: '5 مانگ و 15 ڕۆژ', labelEn: '5 Months 15 Days', price: 44000 },
+          { id: 'pre-new-10m5d', labelCkb: '10 مانگ و 5 ڕۆژ', labelEn: '10 Months 5 Days', price: 75000 }
+        ],
+        ownAcc: []
+      },
+      'gp-core': {
+        newAcc: [
+          { id: 'ess-new-21d', labelCkb: '21 ڕۆژ', labelEn: '21 Days', price: 4000 },
+          { id: 'ess-new-6m', labelCkb: '6 مانگ', labelEn: '6 Months', price: 35000 },
+          { id: 'ess-new-12m', labelCkb: '12 مانگ', labelEn: '12 Months', price: 65000 }
+        ],
+        ownAcc: []
+      },
+      'gp-pc': {
+        newAcc: [
+          { id: 'pc-new-4', labelCkb: '4 مانگ', labelEn: '4 Months', price: 26000 },
+          { id: 'pc-new-8', labelCkb: '8 مانگ', labelEn: '8 Months', price: 52000 },
+          { id: 'pc-new-12', labelCkb: '12 مانگ', labelEn: '12 Months', price: 80000 }
+        ],
+        ownAcc: [
+          { id: 'pc-own-3', labelCkb: '3 مانگ', labelEn: '3 Months', price: 26000 },
+          { id: 'pc-own-6', labelCkb: '6 مانگ', labelEn: '6 Months', price: 52000 },
+          { id: 'pc-own-9', labelCkb: '9 مانگ', labelEn: '9 Months', price: 80000 },
+          { id: 'pc-own-12', labelCkb: '12 مانگ', labelEn: '12 Months', price: 105000 }
+        ]
+      }
     };
+
+    const DEFAULT_GP_PC_OFFERS = DEFAULT_GP_OFFERS['gp-pc'];
 
     function getGpPlans() {
       const rawPlans = Array.isArray(state.gamePassPlans) && state.gamePassPlans.length ? [...state.gamePassPlans] : [...GAME_PASS_PLANS];
@@ -1060,8 +1107,8 @@
         if (!plan.accentColor) {
           plan = { ...plan, accentColor: plan.id === 'gp-pc' ? '#38bdf8' : (GP_LOGO_STYLES[plan.logoStyle] || GP_LOGO_STYLES.neon).accent };
         }
-        if (plan.id === 'gp-pc' && (!plan.customOffers || (!Array.isArray(plan.customOffers.newAcc) && !Array.isArray(plan.customOffers.ownAcc)))) {
-          plan = { ...plan, customOffers: structuredClone(DEFAULT_GP_PC_OFFERS) };
+        if (DEFAULT_GP_OFFERS[plan.id] && (!plan.customOffers || (!Array.isArray(plan.customOffers.newAcc) && !Array.isArray(plan.customOffers.ownAcc)))) {
+          plan = { ...plan, customOffers: structuredClone(DEFAULT_GP_OFFERS[plan.id]) };
         }
         const prices = { ...(plan.prices || {}) };
         durs.forEach(d => {
@@ -1399,11 +1446,14 @@
           'داشکاندنی تایبەتی ئەندامان',
           'گەرەنتی تەواوی ماوە'
         ],
+        customOffers: structuredClone(DEFAULT_GP_OFFERS['gp-core']),
         prices: {
-          1: { home: 6000, private: 9000, code: 13000, old: 15000 },
-          3: { home: 15000, private: 23000, code: 34000, old: 39000 },
-          6: { home: 27000, private: 40000, code: 58000, old: 68000 },
-          12: { home: 45000, private: 65000, code: 85000, old: 98000 }
+          '20d': { home: 4000, private: 4000, code: 4000, old: 0 },
+          1: { home: 4000, private: 4000, code: 4000, old: 0 },
+          2: { home: 4000, private: 4000, code: 4000, old: 0 },
+          3: { home: 35000, private: 35000, code: 35000, old: 0 },
+          6: { home: 35000, private: 35000, code: 35000, old: 0 },
+          12: { home: 65000, private: 65000, code: 65000, old: 0 }
         }
       },
       {
@@ -1420,11 +1470,14 @@
           'بەشداری EA Play (FC, Battlefield, Need for Speed)',
           'ئۆنلاین + داشکاندنی ئەندامان + گەرەنتی تەواو'
         ],
+        customOffers: structuredClone(DEFAULT_GP_OFFERS['gp-ultimate']),
         prices: {
-          1: { home: 12000, private: 18000, code: 24000, old: 26000 },
-          3: { home: 30000, private: 45000, code: 62000, old: 72000 },
-          6: { home: 52000, private: 78000, code: 108000, old: 130000 },
-          12: { home: 85000, private: 128000, code: 175000, old: 215000 }
+          '20d': { home: 4000, private: 22000, code: 22000, old: 0 },
+          1: { home: 10000, private: 22000, code: 22000, old: 0 },
+          2: { home: 22000, private: 50000, code: 50000, old: 0 },
+          3: { home: 29000, private: 50000, code: 50000, old: 0 },
+          6: { home: 59000, private: 85000, code: 85000, old: 0 },
+          12: { home: 120000, private: 180000, code: 180000, old: 0 }
         }
       },
       {
@@ -1441,11 +1494,14 @@
           'گەرەنتی تەواوی ماوەی بەشداریکردن',
           'گەیاندن لە ١٥ بۆ ٣٠ خولەک'
         ],
+        customOffers: structuredClone(DEFAULT_GP_OFFERS['gp-standard']),
         prices: {
-          1: { home: 9000, private: 14000, code: 19000, old: 21000 },
-          3: { home: 23000, private: 34000, code: 48000, old: 56000 },
-          6: { home: 40000, private: 60000, code: 82000, old: 98000 },
-          12: { home: 65000, private: 95000, code: 132000, old: 165000 }
+          '20d': { home: 4000, private: 4000, code: 4000, old: 0 },
+          1: { home: 4000, private: 4000, code: 4000, old: 0 },
+          2: { home: 4000, private: 4000, code: 4000, old: 0 },
+          3: { home: 44000, private: 44000, code: 44000, old: 0 },
+          6: { home: 44000, private: 44000, code: 44000, old: 0 },
+          12: { home: 75000, private: 75000, code: 75000, old: 0 }
         }
       },
       {
@@ -1460,21 +1516,21 @@
           'سەدان یاری Windows PC بە کوالێتی بەرز',
           'یارییە نوێیەکان لە یەکەم ڕۆژەوە (Day One)',
           'بەشداری EA Play لەگەڵدایە',
-          'بە ئەکاونتی نوێ (4/8/12 مانگ) یان بۆ ناو ئەکاونتی خۆت (3/6/9 مانگ)'
+          'بە ئەکاونتی نوێ (4/8/12 مانگ) یان بۆ ناو ئەکاونتی خۆت (3/6/9/12 مانگ)'
         ],
-        customOffers: structuredClone(DEFAULT_GP_PC_OFFERS),
+        customOffers: structuredClone(DEFAULT_GP_OFFERS['gp-pc']),
         prices: {
-          1: { home: 26000, private: 26000, code: 26000, old: 30000 },
-          3: { home: 26000, private: 26000, code: 26000, old: 32000 },
-          6: { home: 52000, private: 52000, code: 52000, old: 62000 },
-          12: { home: 80000, private: 80000, code: 80000, old: 95000 }
+          1: { home: 26000, private: 26000, code: 26000, old: 0 },
+          3: { home: 26000, private: 26000, code: 26000, old: 0 },
+          6: { home: 52000, private: 52000, code: 52000, old: 0 },
+          12: { home: 80000, private: 105000, code: 105000, old: 0 }
         }
       }
     ];
 
 
     const DEFAULT_GP_DURATIONS = [
-      { id: '20d', labelCkb: '٢٠ ڕۆژ', labelEn: '20 Days', showInHero: false },
+      { id: '20d', labelCkb: '21 ڕۆژ', labelEn: '21 Days', showInHero: false },
       { id: '1', labelCkb: '1 مانگ', labelEn: '1 Month', showInHero: true },
       { id: '2', labelCkb: '2 مانگ', labelEn: '2 Months', showInHero: false },
       { id: '3', labelCkb: '3 مانگ', labelEn: '3 Months', showInHero: true },
@@ -1483,9 +1539,9 @@
     ];
 
     const DEFAULT_EXTRA_GP_PRICES = {
-      'gp-core': { '2': { home: 10500, private: 16000, code: 23000, old: 27000 } },
-      'gp-ultimate': { '20d': { home: 8500, private: 13000, code: 18000, old: 20000 }, '2': { home: 21000, private: 32000, code: 44000, old: 50000 } },
-      'gp-standard': { '20d': { home: 6500, private: 9500, code: 14000, old: 16000 }, '2': { home: 16000, private: 24000, code: 34000, old: 40000 } }
+      'gp-core': { '20d': { home: 4000, private: 4000, code: 4000, old: 0 }, '2': { home: 4000, private: 4000, code: 4000, old: 0 } },
+      'gp-ultimate': { '20d': { home: 4000, private: 22000, code: 22000, old: 0 }, '2': { home: 22000, private: 50000, code: 50000, old: 0 } },
+      'gp-standard': { '20d': { home: 4000, private: 4000, code: 4000, old: 0 }, '2': { home: 4000, private: 4000, code: 4000, old: 0 } }
     };
 
 
@@ -1664,7 +1720,7 @@
       'gp-core': { badge: 'Essential', tagline: 'Online multiplayer plus 25+ curated console games', features: ['Online Multiplayer', '25+ popular games', 'Member discounts', 'Full-period warranty'] },
       'gp-ultimate': { badge: 'Best Seller', tagline: 'Best value: Console + PC + Online + EA Play', features: ['400+ Xbox & PC games', 'Day-one new releases', 'EA Play included (FC, Battlefield, NFS)', 'Online multiplayer + discounts + full warranty'] },
       'gp-standard': { badge: 'Premium', tagline: 'Huge console game library at a great price', features: ['Hundreds of Xbox Series X|S & One games', 'Online Multiplayer', 'Full-period warranty', 'Delivery in 15–30 minutes'] },
-      'gp-pc': { badge: 'PC Gaming', tagline: 'Hundreds of Windows PC games + EA Play + full warranty', features: ['Hundreds of high-quality Windows PC games', 'Day-one new releases', 'EA Play included', 'New Account (4/8/12M) or Own Account (3/6/9M)'] }
+      'gp-pc': { badge: 'PC Gaming', tagline: 'Hundreds of Windows PC games + EA Play + full warranty', features: ['Hundreds of high-quality Windows PC games', 'Day-one new releases', 'EA Play included', 'New Account (4/8/12M) or Own Account (3/6/9/12M)'] }
     };
 
     const STATUS_LABELS_EN = {
@@ -2051,12 +2107,37 @@
             saleEndsAt: p.saleEndsAt !== undefined ? p.saleEndsAt : null,
             onSaleEnd: p.onSaleEnd === 'remove' ? 'remove' : 'regular'
           }));
-          return {
+          const mergedSettings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+          let gpPlans = Array.isArray(parsed.gamePassPlans) && parsed.gamePassPlans.length ? parsed.gamePassPlans : structuredClone(GAME_PASS_PLANS);
+          let gpDurs = Array.isArray(parsed.gpDurations) && parsed.gpDurations.length ? parsed.gpDurations : structuredClone(DEFAULT_GP_DURATIONS);
+          let migrated = false;
+          if (Number(mergedSettings.gpPriceVersion || 0) < GP_PRICE_VERSION) {
+            const byId = new Map(GAME_PASS_PLANS.map(p => [p.id, p]));
+            const seen = new Set();
+            gpPlans = gpPlans.map(p => {
+              if (!p || !DEFAULT_GP_OFFERS[p.id]) return p;
+              seen.add(p.id);
+              const def = byId.get(p.id);
+              return {
+                ...p,
+                features: def ? structuredClone(def.features) : p.features,
+                customOffers: structuredClone(DEFAULT_GP_OFFERS[p.id]),
+                prices: def ? structuredClone(def.prices) : p.prices
+              };
+            });
+            GAME_PASS_PLANS.forEach(def => {
+              if (!seen.has(def.id)) gpPlans.push(structuredClone(def));
+            });
+            gpDurs = gpDurs.map(d => String(d.id) === '20d' ? { ...d, labelCkb: '21 ڕۆژ', labelEn: '21 Days' } : d);
+            mergedSettings.gpPriceVersion = GP_PRICE_VERSION;
+            migrated = true;
+          }
+          const loaded = {
             lang: parsed.lang === 'en' ? 'en' : 'ckb',
-            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            settings: mergedSettings,
             products: prods,
-            gpDurations: Array.isArray(parsed.gpDurations) && parsed.gpDurations.length ? parsed.gpDurations : structuredClone(DEFAULT_GP_DURATIONS),
-            gamePassPlans: Array.isArray(parsed.gamePassPlans) && parsed.gamePassPlans.length ? parsed.gamePassPlans : structuredClone(GAME_PASS_PLANS),
+            gpDurations: gpDurs,
+            gamePassPlans: gpPlans,
             homeSwitchGames: Array.isArray(parsed.homeSwitchGames) ? parsed.homeSwitchGames : structuredClone(DEFAULT_HS_GAMES),
             customPostLogo: parsed.customPostLogo || '',
             orders: Array.isArray(parsed.orders) ? parsed.orders : structuredClone(DEFAULT_ORDERS),
@@ -2067,11 +2148,15 @@
             admins: Array.isArray(parsed.admins) ? parsed.admins : [],
             adminLogs: Array.isArray(parsed.adminLogs) ? parsed.adminLogs : []
           };
+          if (migrated) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch {}
+          }
+          return loaded;
         }
       } catch {}
       return {
         lang: 'ckb',
-        settings: structuredClone(DEFAULT_SETTINGS),
+        settings: { ...structuredClone(DEFAULT_SETTINGS), gpPriceVersion: GP_PRICE_VERSION },
         products: structuredClone(DEFAULT_PRODUCTS).map(p => ({ ...p, image: p.image || DEFAULT_HD_COVERS[p.id] || '' })),
         gpDurations: structuredClone(DEFAULT_GP_DURATIONS),
         gamePassPlans: structuredClone(GAME_PASS_PLANS),
@@ -2429,7 +2514,12 @@
       const ult = getGpPlans().find(p => p.id === 'gp-ultimate') || getGpPlans()[0];
       const pr = ult.prices[heroDuration] || Object.values(ult.prices)[0];
       document.getElementById('heroGpuPrice').textContent = fmtIQD(pr.home);
-      document.getElementById('heroGpuOld').textContent = fmtIQD(pr.old);
+      const oldEl = document.getElementById('heroGpuOld');
+      if (oldEl) {
+        const showOld = Number(pr.old || 0) > Number(pr.home || 0);
+        oldEl.textContent = showOld ? fmtIQD(pr.old) : '';
+        oldEl.classList.toggle('hidden', !showOld);
+      }
     }
 
     function buyHeroGpu() {
@@ -3534,10 +3624,11 @@
         gpPlanFilter = 'all';
       }
 
+      const visiblePlans = gpPlanFilter === 'all' ? allPlans : allPlans.filter(p => p.id === gpPlanFilter);
       const bar = document.getElementById('gpDurationBar');
       if (bar) {
-        const onlyPc = gpPlanFilter === 'gp-pc';
-        bar.classList.toggle('hidden', onlyPc);
+        const allCustom = visiblePlans.every(p => Boolean(p.customOffers && (Array.isArray(p.customOffers.newAcc) || Array.isArray(p.customOffers.ownAcc))));
+        bar.classList.toggle('hidden', allCustom);
         bar.innerHTML = durs.map(d => {
           const active = String(d.id) === String(gpDuration);
           return `<button type="button" onclick="setGpDuration('${esc(d.id)}')" data-dur="${esc(d.id)}"
@@ -3566,8 +3657,6 @@
             }">${esc(it.lbl)}</button>`;
         }).join('');
       }
-
-      const visiblePlans = gpPlanFilter === 'all' ? allPlans : allPlans.filter(p => p.id === gpPlanFilter);
       const grid = document.getElementById('gamePassPlansGrid');
       const isSingle = visiblePlans.length === 1;
       grid.className = isSingle ? 'grid grid-cols-1 max-w-2xl mx-auto gap-5' : 'grid grid-cols-1 md:grid-cols-2 gap-5';
@@ -3588,38 +3677,45 @@
         const pcNew = Array.isArray(plan.customOffers?.newAcc) ? plan.customOffers.newAcc : [];
         const pcOwn = Array.isArray(plan.customOffers?.ownAcc) ? plan.customOffers.ownAcc : [];
 
+        const ownTitle = plan.id === 'gp-ultimate'
+          ? (en ? 'Personal Account' : 'ئەکاونتی شەخسی')
+          : (en ? 'For Your Own Account' : 'بۆ ناو ئەکاونتی خۆت');
         const pricesHtml = isPc ? `
-          <div class="grid grid-cols-1 ${isSingle ? 'sm:grid-cols-2' : ''} gap-3 text-xs">
-            <div class="rounded-xl border border-[#107C10]/40 xbox-soft-bg p-3 space-y-2">
-              <div class="font-extrabold text-[#16a34a] flex items-center justify-between">
-                <span>${en ? 'New Account' : 'ئەکاونتی نوێ'}</span>
-                <span class="text-[10px] opacity-80">${en ? '4 / 8 / 12M' : '٤ / ٨ / ١٢ مانگ'}</span>
-              </div>
-              ${pcNew.map(o => `
-                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[var(--card)]/90 border border-[var(--border)]">
-                  <span class="font-extrabold">${esc(en ? (o.labelEn || o.labelCkb) : (o.labelCkb || o.labelEn))}</span>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(o.price)}</strong>
-                    <button type="button" onclick="addGpCustomOffer('${esc(plan.id)}', 'newAcc', '${esc(o.id)}')" class="xbox-btn px-2.5 py-1 rounded-lg font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
-                  </div>
+          <div class="grid grid-cols-1 ${isSingle && pcOwn.length ? 'sm:grid-cols-2' : ''} gap-2.5 text-xs">
+            ${pcNew.length ? `
+              <div class="rounded-xl border border-[#107C10]/40 xbox-soft-bg p-2.5 space-y-1.5">
+                <div class="font-extrabold text-[#16a34a] flex items-center justify-between px-0.5">
+                  <span>${en ? 'New Account' : 'ئەکاونتی نوێ'}</span>
+                  <span class="text-[10px] opacity-80">${pcNew.length} ${en ? 'options' : 'بژاردە'}</span>
                 </div>
-              `).join('') || `<div class="text-[11px] text-[var(--muted-foreground)]">${en ? 'No offers yet' : 'هیچ نرخێک دانەنراوە'}</div>`}
-            </div>
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
-              <div class="font-extrabold text-[var(--foreground)] flex items-center justify-between">
-                <span>${en ? 'For Your Own Account' : 'بۆ ناو ئەکاونتی خۆت'}</span>
-                <span class="text-[10px] text-[var(--muted-foreground)]">${en ? '3 / 6 / 9M' : '٣ / ٦ / ٩ مانگ'}</span>
-              </div>
-              ${pcOwn.map(o => `
-                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
-                  <span class="font-extrabold">${esc(en ? (o.labelEn || o.labelCkb) : (o.labelCkb || o.labelEn))}</span>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <strong class="text-sm tabular-nums">${fmtIQD(o.price)}</strong>
-                    <button type="button" onclick="addGpCustomOffer('${esc(plan.id)}', 'ownAcc', '${esc(o.id)}')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                ${pcNew.map(o => `
+                  <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--card)]/90 border border-[var(--border)]">
+                    <span class="font-bold">${esc(en ? (o.labelEn || o.labelCkb) : (o.labelCkb || o.labelEn))}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <strong class="text-sm text-[#16a34a] tabular-nums">${fmtIQD(o.price)}</strong>
+                      <button type="button" onclick="addGpCustomOffer('${esc(plan.id)}', 'newAcc', '${esc(o.id)}')" class="xbox-btn px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                    </div>
                   </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            ${pcOwn.length ? `
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 space-y-1.5">
+                <div class="font-extrabold text-[var(--foreground)] flex items-center justify-between px-0.5">
+                  <span>${ownTitle}</span>
+                  <span class="text-[10px] text-[var(--muted-foreground)]">${pcOwn.length} ${en ? 'options' : 'بژاردە'}</span>
                 </div>
-              `).join('') || `<div class="text-[11px] text-[var(--muted-foreground)]">${en ? 'No offers yet' : 'هیچ نرخێک دانەنراوە'}</div>`}
-            </div>
+                ${pcOwn.map(o => `
+                  <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                    <span class="font-bold">${esc(en ? (o.labelEn || o.labelCkb) : (o.labelCkb || o.labelEn))}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <strong class="text-sm tabular-nums">${fmtIQD(o.price)}</strong>
+                      <button type="button" onclick="addGpCustomOffer('${esc(plan.id)}', 'ownAcc', '${esc(o.id)}')" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:border-[#107C10] text-[11px] font-bold cursor-pointer">${esc(t('buyBtn'))}</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
           </div>
         ` : (plan.id === 'gp-core' && String(gpDuration) === '20d') ? `
           <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] text-center">
@@ -3721,7 +3817,9 @@
       const durLbl = isEn() ? (offer.labelEn || offer.labelCkb) : (offer.labelCkb || offer.labelEn);
       const grpLbl = groupKey === 'newAcc'
         ? (isEn() ? 'New Account' : 'ئەکاونتی نوێ')
-        : (isEn() ? 'For Your Own Account' : 'بۆ ناو ئەکاونتی خۆت');
+        : (plan.id === 'gp-ultimate'
+            ? (isEn() ? 'Personal Account' : 'ئەکاونتی شەخسی')
+            : (isEn() ? 'For Your Own Account' : 'بۆ ناو ئەکاونتی خۆت'));
       addToCart({
         key: `${plan.id}-${groupKey}-${offer.id}`,
         productId: plan.id,
@@ -5285,18 +5383,30 @@
 
                   ${isPc ? `
                     <div class="space-y-2 pt-2 border-t border-[var(--border)] text-xs">
-                      <div class="rounded-xl border border-[#107C10]/35 xbox-soft-bg p-2.5 space-y-1">
-                        <div class="font-extrabold text-[#16a34a]">${en ? 'New Account' : 'ئەکاونتی نوێ'}</div>
+                      <div class="rounded-xl border border-[#107C10]/35 xbox-soft-bg p-2.5 space-y-1.5">
+                        <div class="font-extrabold text-[#16a34a] flex items-center justify-between">
+                          <span>${en ? 'New Account' : 'ئەکاونتی نوێ'}</span>
+                          <span class="text-[10px] opacity-80">${(plan.customOffers?.newAcc || []).length}</span>
+                        </div>
                         <div class="flex flex-wrap gap-1.5">
                           ${(plan.customOffers?.newAcc || []).map(o => `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] font-bold tabular-nums">${esc(o.labelCkb || o.labelEn)}: ${fmtIQD(o.price)}</span>`).join('')}
                         </div>
                       </div>
-                      <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1">
-                        <div class="font-extrabold">${en ? 'For Your Own Account' : 'بۆ ناو ئەکاونتی خۆت'}</div>
-                        <div class="flex flex-wrap gap-1.5">
-                          ${(plan.customOffers?.ownAcc || []).map(o => `<span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] font-bold tabular-nums">${esc(o.labelCkb || o.labelEn)}: ${fmtIQD(o.price)}</span>`).join('')}
+                      ${(plan.customOffers?.ownAcc || []).length ? `
+                        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1.5">
+                          <div class="font-extrabold flex items-center justify-between">
+                            <span>${plan.id === 'gp-ultimate' ? (en ? 'Personal Account' : 'ئەکاونتی شەخسی') : (en ? 'For Your Own Account' : 'بۆ ناو ئەکاونتی خۆت')}</span>
+                            <span class="text-[10px] text-[var(--muted-foreground)]">${(plan.customOffers?.ownAcc || []).length}</span>
+                          </div>
+                          <div class="flex flex-wrap gap-1.5">
+                            ${(plan.customOffers?.ownAcc || []).map(o => `<span class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] font-bold tabular-nums">${esc(o.labelCkb || o.labelEn)}: ${fmtIQD(o.price)}</span>`).join('')}
+                          </div>
                         </div>
-                      </div>
+                      ` : ''}
+                      <button type="button" onclick="openGpEditModal('${esc(plan.id)}')"
+                        class="w-full py-2 rounded-xl border border-[#107C10]/50 xbox-soft-bg text-[#16a34a] text-xs font-extrabold cursor-pointer">
+                        ✏️ ${en ? 'Edit All Offers & Prices' : 'دەستکاری هەموو نرخ و بژاردەکان'}
+                      </button>
                     </div>
                   ` : `
                     <div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
