@@ -4859,8 +4859,137 @@
       gpLogoTint: '#ffffff',
       gpActiveTheme: 'obsidian',
       pmActiveTab: 'style',
-      pmPreviewLarge: false
+      pmPreviewLarge: false,
+      pmAspect: '1:1',
+      gpAllDurId: '1',
+      gpAllTier: 'home',
+      gpAllRows: [],
+      comboBadge: '1 MONTH ULTIMATE',
+      comboGameTitle: 'EA SPORTS FC 26',
+      comboPrice: '45,000',
+      comboOldPrice: '75,000',
+      comboTag: ''
     };
+
+    const PM_PRESETS_KEY = 'muhamad_ahmad_pm_presets_v1';
+    const PM_PRESET_FIELDS = [
+      'pmAspect', 'gpTemplate', 'gpShowCorners', 'gpBgDarkness',
+      'gpMainLogoText', 'gpSubLogoText', 'gpBadgeText', 'gpDurationLabel', 'gpDescription',
+      'gpShowPrice', 'gpPriceSize', 'gpPriceStyle',
+      'gpFontFamily', 'gpFontWeight', 'gpTextScale', 'gpTitleScale', 'gpSubScale',
+      'gpBadgeScale', 'gpDurScale', 'gpDescScale', 'gpLetterSpacing', 'gpTextCase',
+      'gpTextEffect', 'gpTextShadow', 'gpLineSpacing',
+      'gpActiveTheme', 'gpAccent', 'gpPriceGrad', 'gpPriceGradEnd', 'gpPriceGradAngle',
+      'gpTitleColor', 'gpSubColor', 'gpBadgeColor', 'gpDescColor', 'gpBgColor',
+      'gpGlowColor', 'gpGlowOpacity', 'gpLineColor', 'gpLineOpacity', 'gpLogoTint',
+      'colorHex', 'colorFg', 'currency', 'gpAllTier', 'comboBadge'
+    ];
+
+    function loadPmPresets() {
+      try {
+        const raw = localStorage.getItem(PM_PRESETS_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(x => x && x.id && x.name && x.data) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writePmPresets(arr) {
+      try {
+        localStorage.setItem(PM_PRESETS_KEY, JSON.stringify(arr));
+        return true;
+      } catch {
+        showToast(isEn() ? 'Storage full — delete an old preset first.' : 'شوێنی هەڵگرتن پڕە — سەرەتا تێمپلێتێکی کۆن بسڕەوە.');
+        return false;
+      }
+    }
+
+    function saveCurrentPmPreset() {
+      const defName = postState.mode === 'gpall' ? 'GP Price List'
+        : postState.mode === 'combo' ? 'Combo Offer'
+        : `${postState.gpBadgeText || 'Game Pass'} ${postState.gpActiveTheme || 'Dark'}`;
+      const name = (prompt(isEn() ? 'Preset name (e.g. Ultimate Gold):' : 'ناوی تێمپلێت بنووسە (بۆ نموونە: Ultimate Gold):', defName) || '').trim();
+      if (!name) return;
+      const data = {};
+      PM_PRESET_FIELDS.forEach(k => { if (postState[k] !== undefined) data[k] = postState[k]; });
+      const activeSaved = getActiveSavedGpBg();
+      data.savedBgId = activeSaved ? activeSaved.id : '';
+      data.gpBgUrl = (!activeSaved && postState.gpCardImage && !String(postState.gpCardImage).startsWith('data:')) ? postState.gpCardImage : '';
+
+      const list = loadPmPresets();
+      const existing = list.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.mode = postState.mode;
+        existing.data = data;
+        existing.updatedAt = Date.now();
+      } else {
+        if (list.length >= 12) {
+          showToast(isEn() ? 'Max 12 presets — delete one (✕) first.' : 'زۆرترین ١٢ تێمپلێت هەڵدەگیرێت — سەرەتا دانەیەک بسڕەوە.');
+          return;
+        }
+        list.unshift({ id: 'pr_' + Date.now().toString(36), name: name.slice(0, 26), mode: postState.mode, data, updatedAt: Date.now() });
+      }
+      if (writePmPresets(list)) {
+        renderPostMakerTab();
+        showToast(isEn() ? `Preset "${name}" saved!` : `تێمپلێتی «${name}» پاشەکەوتکرا!`);
+      }
+    }
+
+    function applyPmPreset(id) {
+      const pr = loadPmPresets().find(x => x.id === id);
+      if (!pr || !pr.data) return;
+      PM_PRESET_FIELDS.forEach(k => {
+        if (pr.data[k] !== undefined) postState[k] = pr.data[k];
+      });
+      if (pr.data.savedBgId) {
+        const bgStore = loadSavedGpBgs();
+        const found = bgStore.items.find(x => x.id === pr.data.savedBgId);
+        if (found) {
+          bgStore.activeId = found.id;
+          saveSavedGpBgs(bgStore);
+          postState.gpCardImage = found.dataUrl;
+          postState.gpBgChoice = found.dataUrl;
+        }
+      } else if (pr.data.gpBgUrl !== undefined) {
+        const bgStore = loadSavedGpBgs();
+        if (bgStore.activeId) { bgStore.activeId = ''; saveSavedGpBgs(bgStore); }
+        postState.gpCardImage = pr.data.gpBgUrl;
+        postState.gpBgChoice = pr.data.gpBgUrl;
+      }
+      renderPostMakerTab();
+      showToast(isEn() ? `Applied "${pr.name}"` : `تێمپلێتی «${pr.name}» چالاککرا`);
+    }
+
+    function deletePmPreset(id) {
+      const ok = confirm(isEn() ? 'Delete this saved preset?' : 'ئەم تێمپلێتە سەیڤکراوە بسڕیتەوە؟');
+      if (!ok) return;
+      const next = loadPmPresets().filter(x => x.id !== id);
+      writePmPresets(next);
+      renderPostMakerTab();
+      showToast(isEn() ? 'Preset deleted.' : 'تێمپلێت سڕایەوە.');
+    }
+
+    function syncGpAllFromStore(durIdOverride, tierOverride) {
+      const durs = getGpDurations();
+      const targetDur = durs.find(d => String(d.id) === String(durIdOverride ?? postState.gpAllDurId ?? '1')) || durs[0];
+      const tier = tierOverride || postState.gpAllTier || 'home';
+      postState.gpAllDurId = String(targetDur?.id || '1');
+      postState.gpAllTier = tier;
+      postState.gpDurationLabel = (targetDur?.labelEn || getGpDurLabel(targetDur) || '1 MONTH').toUpperCase();
+      const plans = getGpPlans();
+      postState.gpAllRows = plans.map(pl => {
+        const pr = pl.prices?.[targetDur?.id] || { home: 0, private: 0 };
+        const nm = (pl.name || '').toLowerCase();
+        const shortLabel = nm.includes('essential') || nm.includes('core') ? 'ESSENTIAL'
+          : nm.includes('premium') || nm.includes('standard') ? 'PREMIUM'
+          : nm.includes('pc') ? 'PC'
+          : 'ULTIMATE';
+        const val = Math.round(tier === 'private' ? (pr.private || pr.home || 0) : (pr.home || 0));
+        return { id: pl.id, label: shortLabel, price: val > 0 ? val.toLocaleString('en-US') : '0', show: true, highlight: shortLabel === 'ULTIMATE' };
+      });
+    }
 
     const GP_SAVED_BGS_KEY = 'muhamad_ahmad_gp_bgs_v1';
 
@@ -5237,6 +5366,41 @@
           renderPostMakerTab();
           return;
         }
+      } else if (mode === 'gpall') {
+        postState.mode = 'gpall';
+        postState.title = 'Xbox Game Pass Prices';
+        postState.gpMainLogoText = 'XBOX';
+        postState.gpSubLogoText = 'GAME PASS';
+        const savedBg = getActiveSavedGpBg();
+        if (savedBg) {
+          postState.gpCardImage = savedBg.dataUrl;
+          postState.gpBgChoice = savedBg.dataUrl;
+        }
+        if (!Array.isArray(postState.gpAllRows) || !postState.gpAllRows.length) {
+          syncGpAllFromStore(postState.gpAllDurId || '1', postState.gpAllTier || 'home');
+        }
+        postState.showDiscount = false;
+        postState.showEndDate = false;
+        postState.showWatermark = false;
+        renderPostMakerTab();
+        return;
+      } else if (mode === 'combo') {
+        postState.mode = 'combo';
+        const p = state.products[0];
+        if (p && !postState.comboGameTitle) postState.comboGameTitle = p.name;
+        if (p && (!postState.covers || !postState.covers.length) && p.image) {
+          postState.covers = [{ url: p.image, label: 'Current' }];
+          postState.selectedCoverIdx = 0;
+        }
+        postState.title = `${postState.comboGameTitle || 'Game'} + ${postState.comboBadge || 'Game Pass'}`;
+        postState.showDiscount = false;
+        postState.showEndDate = false;
+        postState.showWatermark = false;
+        renderPostMakerTab();
+        if ((!postState.covers || postState.covers.length < 4) && (postState.comboGameTitle || p?.name)) {
+          searchPostCovers(postState.comboGameTitle || p.name, true);
+        }
+        return;
       } else if (mode === 'hs') {
         const g = (state.homeSwitchGames || [])[0];
         if (g) {
@@ -5308,26 +5472,42 @@
       const canvas = document.getElementById('postMakerCanvas');
       if (!canvas) return;
       try {
-        // Export crisp 1080x1080 JPEG from the 2K (2160x2160) canvas to stay well inside localStorage limits
+        // Export crisp 1080x1080 JPEG (center-cropping cleanly if source canvas is 9:16 story)
         const off = document.createElement('canvas');
         off.width = 1080;
         off.height = 1080;
         const octx = off.getContext('2d');
         octx.imageSmoothingEnabled = true;
         octx.imageSmoothingQuality = 'high';
-        octx.drawImage(canvas, 0, 0, 1080, 1080);
+        const cw = canvas.width, ch = canvas.height;
+        if (cw === ch) {
+          octx.drawImage(canvas, 0, 0, 1080, 1080);
+        } else {
+          const sq = Math.min(cw, ch);
+          const sx = Math.round((cw - sq) / 2);
+          const sy = Math.round((ch - sq) / 2);
+          octx.fillStyle = postState.gpBgColor || '#000000';
+          octx.fillRect(0, 0, 1080, 1080);
+          octx.drawImage(canvas, sx, sy, sq, sq, 0, 0, 1080, 1080);
+        }
         const dataUrl = off.toDataURL('image/jpeg', 0.85);
+        const pTitle = postState.mode === 'gpall' ? `Game Pass Prices (${postState.gpDurationLabel || ''})`
+          : postState.mode === 'combo' ? `${postState.comboGameTitle || 'Game'} + ${postState.comboBadge || 'Game Pass'}`
+          : (postState.gpBadgeText ? `Game Pass ${postState.gpBadgeText}` : (postState.title || 'Xbox Game Pass'));
+        const pPrice = postState.mode === 'gpall' ? ''
+          : postState.mode === 'combo' ? (postState.comboPrice ? `${postState.comboPrice} ${postState.currency || 'د.ع'}` : '')
+          : (postState.priceText ? `${postState.priceText} ${postState.currency || 'د.ع'}` : '');
         state.settings.featuredGpPoster = {
           image: dataUrl,
-          title: postState.gpBadgeText ? `Game Pass ${postState.gpBadgeText}` : (postState.title || 'Xbox Game Pass'),
-          duration: postState.gpDurationLabel || '',
-          price: postState.priceText ? `${postState.priceText} ${postState.currency || 'د.ع'}` : '',
+          title: pTitle,
+          duration: postState.mode === 'combo' ? (postState.comboBadge || '') : (postState.gpDurationLabel || ''),
+          price: pPrice,
           desc: postState.gpDescription || '',
           updatedAt: new Date().toISOString().slice(0, 10)
         };
         saveState();
         renderFeaturedGpPosterBanner();
-        showToast(isEn() ? 'Game Pass poster published to homepage!' : 'پۆستەری گەیم پاس لە پەڕەی سەرەتا دانرا!');
+        showToast(isEn() ? 'Poster published to homepage!' : 'پۆستەرەکە لە پەڕەی سەرەتا دانرا!');
       } catch (err) {
         console.error('publishGpPosterToHome error:', err);
         showToast(isEn() ? 'Could not export image — try uploading a local background.' : 'نەتوانرا وێنەکە پاشەکەوت بکرێت — باکگراوندێکی ناوخۆیی هەڵبژێرە.');
@@ -5465,7 +5645,10 @@
         } else if (found.length) {
           postState.covers = found.slice(0, 5);
           postState.selectedCoverIdx = 0;
-          if (!queryOverride && hits[0]?.title) postState.title = hits[0].title;
+          if (!queryOverride && hits[0]?.title) {
+            if (postState.mode === 'combo') postState.comboGameTitle = hits[0].title;
+            else postState.title = hits[0].title;
+          }
         }
         if (st) st.textContent = isEn() ? `${postState.covers.length} covers ready — pick one:` : `${postState.covers.length} وێنە ئامادەیە — دانەیەک هەڵبژێرە:`;
         renderPostMakerCoverStrip();
@@ -5492,10 +5675,25 @@
     function buildPostCaptionText() {
       const en = isEn();
       const wa = (state.settings.whatsapp || '').replace(/\D/g, '');
+      if (postState.mode === 'gpall') {
+        const rows = (postState.gpAllRows || []).filter(r => r.show !== false);
+        const listLines = rows.map(r => `✅ ${r.label}: ${r.price} ${postState.currency}`).join('\n');
+        const tierTxt = postState.gpAllTier === 'private'
+          ? (en ? 'Existing Account' : 'ئەکاونتی قەدیم / پێشتر')
+          : (en ? 'New Account' : 'ئەکاونتی نوێ (هەرزانتر)');
+        return en
+          ? `🎮 Xbox Game Pass Prices (${postState.gpDurationLabel} — ${tierTxt})\n${listLines}\n${postState.gpDescription ? `\nℹ️ ${postState.gpDescription}\n` : ''}\n🛡️ Full warranty — ${state.settings.storeName}\n📲 WhatsApp: https://wa.me/${wa}`
+          : `🎮 نرخی Xbox Game Pass (${postState.gpDurationLabel} — ${tierTxt})\n${listLines}\n${postState.gpDescription ? `\nℹ️ ${postState.gpDescription}\n` : ''}\n🛡️ گەرەنتی تەواو — ${state.settings.storeName}\n💳 FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 واتسئەپ: https://wa.me/${wa}`;
+      }
+      if (postState.mode === 'combo') {
+        return en
+          ? `🔥 COMBO OFFER: ${postState.comboGameTitle} + ${postState.comboBadge}\n💰 Price: ${postState.comboPrice} ${postState.currency}${postState.comboOldPrice ? ` (was ${postState.comboOldPrice} ${postState.currency})` : ''}\n${postState.gpDescription ? `ℹ️ ${postState.gpDescription}\n` : ''}\n🛡️ Full warranty — ${state.settings.storeName}\n📲 WhatsApp: https://wa.me/${wa}`
+          : `🔥 ئۆفەری کۆمبۆ: ${postState.comboGameTitle} + ${postState.comboBadge}\n💰 نرخ: ${postState.comboPrice} ${postState.currency}${postState.comboOldPrice ? ` (لە جیاتی ${postState.comboOldPrice} ${postState.currency})` : ''}\n${postState.gpDescription ? `ℹ️ ${postState.gpDescription}\n` : ''}\n🛡️ گەرەنتی تەواو — ${state.settings.storeName}\n💳 FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 واتسئەپ: https://wa.me/${wa}`;
+      }
       if (postState.mode === 'gp') {
         return en
-          ? `🎮 ${postState.title} (${postState.gpDurationLabel})\n✅ Home: ${postState.priceText} ${postState.currency}\n✅ Own Account: ${postState.gpOwnPrice} ${postState.currency}\n✅ Official Code: ${postState.gpCodePrice} ${postState.currency}\n\n🛡️ Full warranty — ${state.settings.storeName}\n📲 WhatsApp: https://wa.me/${wa}`
-          : `🎮 ${postState.title} (${postState.gpDurationLabel})\n✅ ئەکاونتی هۆم: ${postState.priceText} ${postState.currency}\n✅ ئەکاونتی خۆت: ${postState.gpOwnPrice} ${postState.currency}\n✅ کۆدی ڕەسمی: ${postState.gpCodePrice} ${postState.currency}\n\n🛡️ گەرەنتی تەواو — ${state.settings.storeName}\n💳 FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 واتسئەپ: https://wa.me/${wa}`;
+          ? `🎮 ${postState.title} (${postState.gpDurationLabel})\n✅ Price: ${postState.priceText} ${postState.currency}\n${postState.gpDescription ? `ℹ️ ${postState.gpDescription}\n` : ''}\n🛡️ Full warranty — ${state.settings.storeName}\n📲 WhatsApp: https://wa.me/${wa}`
+          : `🎮 ${postState.title} (${postState.gpDurationLabel})\n✅ نرخ: ${postState.priceText} ${postState.currency}\n${postState.gpDescription ? `ℹ️ ${postState.gpDescription}\n` : ''}\n🛡️ گەرەنتی تەواو — ${state.settings.storeName}\n💳 FastPay / FIB: 07513225645 | ZainCash: 07704741165\n📲 واتسئەپ: https://wa.me/${wa}`;
       }
       if (postState.mode === 'hs') {
         return en
@@ -5530,43 +5728,139 @@
         postState.discountPctText = String(discountPct(state.products[0].oldPrice, state.products[0].price) || '');
         postState.covers = [{ url: state.products[0].image, label: 'Cover 1' }];
       }
+      if (postState.mode === 'gpall' && (!Array.isArray(postState.gpAllRows) || !postState.gpAllRows.length)) {
+        syncGpAllFromStore(postState.gpAllDurId || '1', postState.gpAllTier || 'home');
+      }
 
-      const isGp = postState.mode === 'gp';
-      const validTabs = isGp ? ['style', 'text', 'font', 'color'] : ['style', 'text', 'color'];
+      const isGpSingle = postState.mode === 'gp';
+      const isGpAll = postState.mode === 'gpall';
+      const isCombo = postState.mode === 'combo';
+      const isStudio = isGpSingle || isGpAll || isCombo;
+      const isStory = postState.pmAspect === '9:16';
+      const validTabs = isStudio ? ['style', 'text', 'font', 'color'] : ['style', 'text', 'color'];
       let activeTab = postState.pmActiveTab || 'style';
       if (!validTabs.includes(activeTab)) {
         activeTab = 'style';
         postState.pmActiveTab = 'style';
       }
       const savedStore = loadSavedGpBgs();
+      const presetsList = loadPmPresets();
       const previewLg = Boolean(postState.pmPreviewLarge);
 
-      const styleTabHtml = isGp ? `
-        <div class="space-y-3.5">
-          <!-- Design Style Picker -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'POSTER STYLE (2K HD)' : 'شێوازی پۆستەر (HD)'}</span>
-              ${(postState.gpTemplate || 'editorial') === 'editorial' ? `
-                <label class="inline-flex items-center gap-1 font-bold text-[11px] cursor-pointer">
-                  <input type="checkbox" ${postState.gpShowCorners !== false ? 'checked' : ''} onchange="postState.gpShowCorners=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-3.5 h-3.5" />
-                  <span>${en ? 'Corner Ticks' : 'گۆشەکان'}</span>
-                </label>
-              ` : ''}
+      const bgPickerBlock = `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'BACKGROUND' : 'باکگراوند'}</span>
+              ${savedStore.items.length ? `<div class="text-[10px] font-bold text-[#16a34a]">${en ? `${savedStore.items.length}/6 uploaded saved` : `${savedStore.items.length}/6 وێنەت پاشەکەوتکراوە (تا خۆت بیسڕیتەوە)`}</div>` : ''}
             </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="postState.gpTemplate='editorial'; renderPostMakerTab();"
-                class="py-2 px-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${(postState.gpTemplate || 'editorial') === 'editorial' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">
-                ✦ ${en ? 'Minimal Spotlight HD' : 'مینیماڵ HD (نوێ)'}
-              </button>
-              <button type="button" onclick="postState.gpTemplate='strips'; renderPostMakerTab();"
-                class="py-2 px-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${postState.gpTemplate === 'strips' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">
-                ▦ ${en ? 'Side Art Strips' : 'شریتی یاری'}
-              </button>
-            </div>
+            <label class="px-3 py-1.5 rounded-xl border border-[#107C10]/50 xbox-soft-bg text-[#16a34a] hover:border-[#107C10] text-xs font-extrabold cursor-pointer shrink-0">
+              ↑ ${en ? 'Upload BG' : 'وێنەی خۆت'}
+              <input type="file" accept="image/*" class="hidden" onchange="handleGpBgUpload(this)" />
+            </label>
           </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 pt-1">
+            ${savedStore.items.map((bg) => {
+              const act = savedStore.activeId === bg.id && postState.gpCardImage === bg.dataUrl;
+              return `
+                <div class="relative w-16 h-16 shrink-0">
+                  <button type="button" title="${esc(bg.name || 'Saved BG')}" onclick="selectSavedGpBg('${bg.id}')"
+                    class="w-full h-full rounded-xl overflow-hidden border-2 ${act ? 'border-[#16a34a] ring-2 ring-[#16a34a]/40' : 'border-[var(--border)]'} cursor-pointer block">
+                    <img src="${bg.dataUrl}" class="w-full h-full object-cover" />
+                    <span class="absolute bottom-0 inset-x-0 bg-[#16a34a]/90 text-[8px] font-extrabold text-white text-center">${en ? 'Saved' : 'هەڵگیراو'}</span>
+                  </button>
+                  <button type="button" title="${en ? 'Delete saved BG' : 'سڕینەوەی وێنە'}"
+                    onclick="event.stopPropagation(); deleteSavedGpBg('${bg.id}')"
+                    class="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-red-600 hover:bg-red-700 text-white text-[10px] font-black leading-none flex items-center justify-center shadow cursor-pointer border border-white">✕</button>
+                </div>
+              `;
+            }).join('')}
+            <button type="button" onclick="clearActiveGpBgChoice('')"
+              class="w-16 h-16 shrink-0 rounded-xl border-2 ${!postState.gpCardImage && !savedStore.activeId ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[#0a0f12] text-[10px] font-bold text-slate-300 cursor-pointer">
+              ${en ? 'Dark' : 'تاریک'}
+            </button>
+            ${[
+              ['Ultimate', './assets/gp-ultimate.jpg'],
+              ['Premium', './assets/gp-premium.jpg'],
+              ['Essential', './assets/gp-essential.jpg']
+            ].map(([lbl, url]) => {
+              const act = !savedStore.activeId && postState.gpCardImage === url;
+              return `
+                <button type="button" title="${lbl}" onclick="clearActiveGpBgChoice('${url}')"
+                  class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border-2 ${act ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} cursor-pointer">
+                  <img src="${url}" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] font-bold text-white text-center">${lbl.slice(0,3)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
 
-          <!-- Plan Preset Buttons -->
+        <label class="block space-y-1 text-xs p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+          <div class="flex items-center justify-between font-bold text-[var(--muted-foreground)]">
+            <span>${en ? 'BG BRIGHTNESS / DARKNESS' : 'ڕووناکی / تاریکی باکگراوند'}</span>
+            <span id="pmGpDarkReadout" class="tabular-nums text-[#16a34a]">${postState.gpBgDarkness ?? 68}%</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs">☀️</span>
+            <input type="range" min="0" max="95" value="${postState.gpBgDarkness ?? 68}"
+              oninput="postState.gpBgDarkness=Number(this.value); document.getElementById('pmGpDarkReadout').textContent=this.value+'%'; drawPostCanvas();"
+              class="flex-1 accent-[#107C10]" />
+            <span class="text-xs">🌙</span>
+          </div>
+        </label>
+      `;
+
+      const studioStylePickerBlock = `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'POSTER STYLE (2K HD)' : 'شێوازی پۆستەر (HD)'}</span>
+            ${(postState.gpTemplate || 'editorial') === 'editorial' ? `
+              <label class="inline-flex items-center gap-1 font-bold text-[11px] cursor-pointer">
+                <input type="checkbox" ${postState.gpShowCorners !== false ? 'checked' : ''} onchange="postState.gpShowCorners=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-3.5 h-3.5" />
+                <span>${en ? 'Corner Ticks' : 'گۆشەکان'}</span>
+              </label>
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="postState.gpTemplate='editorial'; renderPostMakerTab();"
+              class="py-2 px-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${(postState.gpTemplate || 'editorial') === 'editorial' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">
+              ✦ ${en ? 'Minimal Spotlight HD' : 'مینیماڵ HD (نوێ)'}
+            </button>
+            <button type="button" onclick="postState.gpTemplate='strips'; renderPostMakerTab();"
+              class="py-2 px-2 rounded-xl border text-xs font-extrabold cursor-pointer transition ${postState.gpTemplate === 'strips' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a] ring-1 ring-[#107C10]/30' : 'border-[var(--border)] bg-[var(--background)]'}">
+              ▦ ${en ? 'Side Art Strips' : 'شریتی یاری'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      const coverSearchBlock = `
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'Game Cover Art (4–5 options)' : 'وێنەی یاری (٤–٥ دانە)'}</div>
+          <div class="flex gap-1.5">
+            <input id="pmSearchInput" dir="ltr" value="${esc(isCombo ? (postState.comboGameTitle || '') : postState.title)}" placeholder="Search game on Xbox.com..."
+              onkeydown="if(event.key==='Enter'){event.preventDefault();searchPostCovers(null,false);}"
+              class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs" />
+            <button type="button" onclick="searchPostCovers(null, false)" class="h-10 px-4 rounded-xl xbox-btn text-xs font-bold cursor-pointer">🔎</button>
+          </div>
+          <div id="pmCoverStatus" class="text-xs text-[var(--muted-foreground)]"></div>
+          <div id="pmCoverStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <label class="block space-y-1 text-xs p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+          <div class="flex justify-between font-bold text-[var(--muted-foreground)]">
+            <span>${en ? 'IMAGE POSITION' : 'شوێنی وێنە (چەپ ↔ ڕاست)'}</span>
+            <span id="pmPosReadout" class="tabular-nums text-[#16a34a]">${postState.posX}%</span>
+          </div>
+          <input type="range" min="0" max="100" value="${postState.posX}" oninput="postState.posX=Number(this.value); document.getElementById('pmPosReadout').textContent=this.value+'%'; drawPostCanvas();"
+            class="w-full accent-[#107C10]" />
+        </label>
+      `;
+
+      const styleTabHtml = isGpSingle ? `
+        <div class="space-y-3.5">
+          ${studioStylePickerBlock}
           <div class="space-y-1.5">
             <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'QUICK PLAN PRESET' : 'هەڵبژاردنی پاکێج'}</span>
             <div class="grid grid-cols-5 gap-1.5">
@@ -5583,74 +5877,21 @@
               }).join('')}
             </div>
           </div>
-
-          <!-- Background Art Picker + Saved Uploaded Backgrounds -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <span class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'BACKGROUND' : 'باکگراوند'}</span>
-                ${savedStore.items.length ? `<div class="text-[10px] font-bold text-[#16a34a]">${en ? `${savedStore.items.length}/6 uploaded saved` : `${savedStore.items.length}/6 وێنەت پاشەکەوتکراوە (تا خۆت بیسڕیتەوە)`}</div>` : ''}
-              </div>
-              <label class="px-3 py-1.5 rounded-xl border border-[#107C10]/50 xbox-soft-bg text-[#16a34a] hover:border-[#107C10] text-xs font-extrabold cursor-pointer shrink-0">
-                ↑ ${en ? 'Upload BG' : 'وێنەی خۆت'}
-                <input type="file" accept="image/*" class="hidden" onchange="handleGpBgUpload(this)" />
-              </label>
-            </div>
-            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 pt-1">
-              ${savedStore.items.map((bg) => {
-                const act = savedStore.activeId === bg.id && postState.gpCardImage === bg.dataUrl;
-                return `
-                  <div class="relative w-16 h-16 shrink-0">
-                    <button type="button" title="${esc(bg.name || 'Saved BG')}" onclick="selectSavedGpBg('${bg.id}')"
-                      class="w-full h-full rounded-xl overflow-hidden border-2 ${act ? 'border-[#16a34a] ring-2 ring-[#16a34a]/40' : 'border-[var(--border)]'} cursor-pointer block">
-                      <img src="${bg.dataUrl}" class="w-full h-full object-cover" />
-                      <span class="absolute bottom-0 inset-x-0 bg-[#16a34a]/90 text-[8px] font-extrabold text-white text-center">${en ? 'Saved' : 'هەڵگیراو'}</span>
-                    </button>
-                    <button type="button" title="${en ? 'Delete saved BG' : 'سڕینەوەی وێنە'}"
-                      onclick="event.stopPropagation(); deleteSavedGpBg('${bg.id}')"
-                      class="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-red-600 hover:bg-red-700 text-white text-[10px] font-black leading-none flex items-center justify-center shadow cursor-pointer border border-white">✕</button>
-                  </div>
-                `;
-              }).join('')}
-              <button type="button" onclick="clearActiveGpBgChoice('')"
-                class="w-16 h-16 shrink-0 rounded-xl border-2 ${!postState.gpCardImage && !savedStore.activeId ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} bg-[#0a0f12] text-[10px] font-bold text-slate-300 cursor-pointer">
-                ${en ? 'Dark' : 'تاریک'}
-              </button>
-              ${[
-                ['Ultimate', './assets/gp-ultimate.jpg'],
-                ['Premium', './assets/gp-premium.jpg'],
-                ['Essential', './assets/gp-essential.jpg']
-              ].map(([lbl, url]) => {
-                const act = !savedStore.activeId && postState.gpCardImage === url;
-                return `
-                  <button type="button" title="${lbl}" onclick="clearActiveGpBgChoice('${url}')"
-                    class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border-2 ${act ? 'border-[#107C10] ring-2 ring-[#107C10]/30' : 'border-[var(--border)]'} cursor-pointer">
-                    <img src="${url}" class="w-full h-full object-cover" />
-                    <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] font-bold text-white text-center">${lbl.slice(0,3)}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-
-          <!-- Background Darkness / Brightness Slider -->
-          <label class="block space-y-1 text-xs p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div class="flex items-center justify-between font-bold text-[var(--muted-foreground)]">
-              <span>${en ? 'BG BRIGHTNESS / DARKNESS' : 'ڕووناکی / تاریکی باکگراوند'}</span>
-              <span id="pmGpDarkReadout" class="tabular-nums text-[#16a34a]">${postState.gpBgDarkness ?? 68}%</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs">☀️</span>
-              <input type="range" min="0" max="95" value="${postState.gpBgDarkness ?? 68}"
-                oninput="postState.gpBgDarkness=Number(this.value); document.getElementById('pmGpDarkReadout').textContent=this.value+'%'; drawPostCanvas();"
-                class="flex-1 accent-[#107C10]" />
-              <span class="text-xs">🌙</span>
-            </div>
-          </label>
+          ${bgPickerBlock}
+        </div>
+      ` : isGpAll ? `
+        <div class="space-y-3.5">
+          ${studioStylePickerBlock}
+          ${bgPickerBlock}
+        </div>
+      ` : isCombo ? `
+        <div class="space-y-3.5">
+          ${studioStylePickerBlock}
+          ${coverSearchBlock}
+          ${bgPickerBlock}
         </div>
       ` : `
         <div class="space-y-3.5">
-          <!-- Platform Badge -->
           <div class="space-y-1.5">
             <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'Platform Badge' : 'لۆگۆی سەر وێنە'}</div>
             <div class="grid grid-cols-4 gap-2">
@@ -5667,35 +5908,12 @@
               <span class="text-xs text-[var(--muted-foreground)]">${state.customPostLogo ? (en ? 'Using saved logo ✓' : 'لۆگۆ پاشەکەوتکراوە ✓') : ''}</span>
             </div>
           </div>
-
-          <!-- Cover Search & 4-5 Covers Strip -->
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase">${en ? 'Cover Art (4–5 options)' : 'هەڵبژاردنی وێنە (٤–٥ دانە)'}</div>
-            <div class="flex gap-1.5">
-              <input id="pmSearchInput" dir="ltr" value="${esc(postState.title)}" placeholder="Search game on Xbox.com..."
-                onkeydown="if(event.key==='Enter'){event.preventDefault();searchPostCovers(null,false);}"
-                class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs" />
-              <button type="button" onclick="searchPostCovers(null, false)" class="h-10 px-4 rounded-xl xbox-btn text-xs font-bold cursor-pointer">🔎</button>
-            </div>
-            <div id="pmCoverStatus" class="text-xs text-[var(--muted-foreground)]"></div>
-            <div id="pmCoverStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-          </div>
-
-          <!-- Image Position Slider -->
-          <label class="block space-y-1 text-xs p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div class="flex justify-between font-bold text-[var(--muted-foreground)]">
-              <span>${en ? 'IMAGE POSITION' : 'شوێنی وێنە (چەپ ↔ ڕاست)'}</span>
-              <span id="pmPosReadout" class="tabular-nums text-[#16a34a]">${postState.posX}%</span>
-            </div>
-            <input type="range" min="0" max="100" value="${postState.posX}" oninput="postState.posX=Number(this.value); document.getElementById('pmPosReadout').textContent=this.value+'%'; drawPostCanvas();"
-              class="w-full accent-[#107C10]" />
-          </label>
+          ${coverSearchBlock}
         </div>
       `;
 
-      const textTabHtml = isGp ? `
+      const textTabHtml = isGpSingle ? `
         <div class="space-y-3">
-          <!-- Custom Logo Name & Badge -->
           <div class="grid grid-cols-3 gap-2">
             <label class="block space-y-1 text-xs">
               <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Main Logo' : 'ناوی سەرەکی'}</span>
@@ -5714,7 +5932,6 @@
             </label>
           </div>
 
-          <!-- Duration dropdown + editable text -->
           <div class="space-y-1.5 text-xs">
             <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'DURATION' : 'ماوە'}</span>
             <div class="grid grid-cols-2 gap-2">
@@ -5730,7 +5947,6 @@
             </div>
           </div>
 
-          <!-- Price Card -->
           <div class="space-y-2.5 p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
             <div class="flex items-center justify-between gap-2 text-xs">
               <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
@@ -5757,7 +5973,6 @@
             </div>
           </div>
 
-          <!-- Editable Bottom Description / Note -->
           <label class="block space-y-1 text-xs">
             <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'BOTTOM DESCRIPTION' : 'وەسف لە خوارەوە (Description)'}</span>
             <textarea rows="2" placeholder="${en ? 'e.g. 400+ games + Online + EA Play' : 'بۆ نموونە: ٤٠٠+ یاری + ئۆنلاین + EA Play'}"
@@ -5765,9 +5980,126 @@
               class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold resize-none">${esc(postState.gpDescription || '')}</textarea>
           </label>
         </div>
+      ` : isGpAll ? `
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block space-y-1 text-xs">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Main Title' : 'ناوی سەرەکی'}</span>
+              <input value="${esc(postState.gpMainLogoText || 'XBOX')}" dir="ltr" oninput="postState.gpMainLogoText=this.value; drawPostCanvas();"
+                class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-extrabold" />
+            </label>
+            <label class="block space-y-1 text-xs">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Subtitle' : 'ژێرناو'}</span>
+              <input value="${esc(postState.gpSubLogoText || 'GAME PASS')}" dir="ltr" oninput="postState.gpSubLogoText=this.value; drawPostCanvas();"
+                class="w-full h-10 px-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold" />
+            </label>
+          </div>
+
+          <!-- Duration + Account Tier auto-fill from store -->
+          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'AUTO-FILL FROM STORE PRICES' : 'هێنانی نرخ بە ئۆتۆماتیکی لە فرۆشگا'}</span>
+              <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; renderPostMakerTab();"
+                class="px-2.5 py-1 rounded-lg bg-[#16a34a] text-white font-extrabold text-[11px] cursor-pointer">${esc(postState.currency)}</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select onchange="syncGpAllFromStore(this.value, postState.gpAllTier); renderPostMakerTab();"
+                class="h-9 px-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
+                ${getGpDurations().map(d => `<option value="${esc(d.id)}" ${String(postState.gpAllDurId) === String(d.id) ? 'selected' : ''}>${esc(getGpDurLabel(d))}</option>`).join('')}
+              </select>
+              <div class="grid grid-cols-2 gap-1 text-[10px] font-extrabold">
+                <button type="button" onclick="syncGpAllFromStore(postState.gpAllDurId, 'home'); renderPostMakerTab();"
+                  class="py-1.5 rounded-lg border cursor-pointer ${(postState.gpAllTier || 'home') === 'home' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${en ? 'New Acc' : 'ئەکاونتی نوێ'}</button>
+                <button type="button" onclick="syncGpAllFromStore(postState.gpAllDurId, 'private'); renderPostMakerTab();"
+                  class="py-1.5 rounded-lg border cursor-pointer ${postState.gpAllTier === 'private' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${en ? 'Existing' : 'قەدیم'}</button>
+              </div>
+            </div>
+            <input value="${esc(postState.gpDurationLabel || '1 MONTH')}" dir="ltr" placeholder="1 MONTH"
+              oninput="postState.gpDurationLabel=this.value; drawPostCanvas();"
+              class="w-full h-9 px-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold" />
+          </div>
+
+          <!-- Editable 3 Plan Rows -->
+          <div class="space-y-2">
+            ${(postState.gpAllRows || []).map((r, i) => `
+              <div class="flex items-center gap-2 p-2 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+                <input type="checkbox" ${r.show !== false ? 'checked' : ''} onchange="postState.gpAllRows[${i}].show=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4 shrink-0" />
+                <input value="${esc(r.label)}" dir="ltr" oninput="postState.gpAllRows[${i}].label=this.value; drawPostCanvas();"
+                  class="w-28 h-9 px-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-extrabold uppercase" />
+                <input value="${esc(r.price)}" dir="ltr" placeholder="18,000" oninput="postState.gpAllRows[${i}].price=this.value; drawPostCanvas();"
+                  class="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-sm font-extrabold tabular-nums" />
+              </div>
+            `).join('')}
+          </div>
+
+          <label class="block space-y-1 text-xs">
+            <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'BOTTOM DESCRIPTION' : 'وەسف لە خوارەوە (Description)'}</span>
+            <textarea rows="2" placeholder="${en ? 'e.g. Full warranty — Instant activation' : 'بۆ نموونە: گەرەنتی تەواو • چالاککردنی خێرا'}"
+              oninput="postState.gpDescription=this.value; drawPostCanvas();"
+              class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold resize-none">${esc(postState.gpDescription || '')}</textarea>
+          </label>
+        </div>
+      ` : isCombo ? `
+        <div class="space-y-3">
+          <label class="block space-y-1 text-xs">
+            <span class="font-bold text-[var(--muted-foreground)]">${en ? 'GAME TITLE' : 'ناوی یاری'}</span>
+            <input value="${esc(postState.comboGameTitle || '')}" dir="ltr" oninput="postState.comboGameTitle=this.value; drawPostCanvas();"
+              class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-extrabold" />
+          </label>
+
+          <div class="space-y-1.5 text-xs">
+            <span class="font-bold text-[var(--muted-foreground)]">${en ? 'GAME PASS INCLUDED' : 'پاکێجی گەیم پاس لەگەڵیدا'}</span>
+            <input value="${esc(postState.comboBadge || '1 MONTH ULTIMATE')}" dir="ltr" oninput="postState.comboBadge=this.value; drawPostCanvas();"
+              class="w-full h-10 px-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-extrabold" />
+            <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold">
+              ${['1 MONTH ULTIMATE', '1 MONTH PREMIUM', '3 MONTHS ULTIMATE'].map(b => `
+                <button type="button" onclick="postState.comboBadge='${b}'; renderPostMakerTab();"
+                  class="py-1.5 px-1 rounded-lg border cursor-pointer truncate ${String(postState.comboBadge || '').toUpperCase() === b ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--background)]'}">${b.replace('MONTHS','M').replace('MONTH','M')}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2 p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1 text-xs">
+                <span class="font-bold text-[#16a34a]">${en ? 'COMBO PRICE' : 'نرخی کۆمبۆ'}</span>
+                <div class="flex rounded-xl overflow-hidden border border-[#107C10]/60 bg-[var(--card)]">
+                  <input value="${esc(postState.comboPrice || '')}" dir="ltr" placeholder="45,000" oninput="postState.comboPrice=this.value; drawPostCanvas();"
+                    class="flex-1 min-w-0 h-10 px-2.5 bg-transparent text-sm font-extrabold tabular-nums focus:outline-none" />
+                  <button type="button" onclick="postState.currency = postState.currency==='IQD' ? 'د.ع' : 'IQD'; this.textContent=postState.currency; drawPostCanvas();"
+                    class="px-2.5 h-10 bg-[#16a34a] text-white font-extrabold text-xs cursor-pointer">${esc(postState.currency)}</button>
+                </div>
+              </label>
+              <label class="block space-y-1 text-xs">
+                <span class="font-bold text-[var(--muted-foreground)]">${en ? 'OLD PRICE (Strike)' : 'نرخی پێشوو'}</span>
+                <input value="${esc(postState.comboOldPrice || '')}" dir="ltr" placeholder="75,000" oninput="postState.comboOldPrice=this.value; drawPostCanvas();"
+                  class="w-full h-10 px-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-sm font-bold tabular-nums" />
+              </label>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-bold">
+              <span class="text-[var(--muted-foreground)]">${en ? 'Size:' : 'قەبارە:'} <strong id="pmGpPriceSizeReadout" class="tabular-nums text-[#16a34a]">${postState.gpPriceSize ?? 78}px</strong></span>
+              <input type="range" min="44" max="108" value="${postState.gpPriceSize ?? 78}"
+                oninput="postState.gpPriceSize=Number(this.value); document.getElementById('pmGpPriceSizeReadout').textContent=this.value+'px'; drawPostCanvas();"
+                class="flex-1 accent-[#107C10]" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+              ${[['plain', en ? 'Plain' : 'سادە'], ['outline', en ? 'Outline' : 'چوارچێوە'], ['solid', en ? 'Solid' : 'پڕ']].map(([k, lbl]) => {
+                const act = (postState.gpPriceStyle || 'plain') === k;
+                return `<button type="button" onclick="postState.gpPriceStyle='${k}'; renderPostMakerTab();"
+                  class="py-1.5 rounded-lg border cursor-pointer ${act ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--card)]'}">${lbl}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <label class="block space-y-1 text-xs">
+            <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'BOTTOM DESCRIPTION' : 'وەسف لە خوارەوە (Description)'}</span>
+            <textarea rows="2" placeholder="${en ? 'e.g. Own or New Account • Full warranty' : 'بۆ نموونە: بۆ ئەکاونتی خۆت یان نوێ • گەرەنتی تەواو'}"
+              oninput="postState.gpDescription=this.value; drawPostCanvas();"
+              class="w-full p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-semibold resize-none">${esc(postState.gpDescription || '')}</textarea>
+          </label>
+        </div>
       ` : `
         <div class="space-y-3">
-          <!-- Title -->
           <label class="block space-y-1 text-xs">
             <span class="font-bold text-[var(--muted-foreground)]">${en ? 'TITLE TO SHOW' : 'ناوی یاری / پاکێج'}</span>
             <input value="${esc(postState.title)}" dir="ltr" oninput="postState.title=this.value; drawPostCanvas();"
@@ -5806,7 +6138,6 @@
             </div>
           `}
 
-          <!-- Toggles -->
           <div class="space-y-2 text-xs font-bold p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
             <label class="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" ${postState.showDiscount ? 'checked' : ''} onchange="postState.showDiscount=this.checked; drawPostCanvas();" class="accent-[#16a34a] w-4 h-4" />
@@ -5827,7 +6158,6 @@
           </div>
 
           ${postState.mode === 'game' ? `
-            <!-- Auto-publish to Homepage Xbox Games on Download -->
             <div class="rounded-2xl border border-[#107C10]/40 xbox-soft-bg p-3 space-y-2 text-xs">
               <label class="flex items-center gap-2 font-extrabold text-[#16a34a] cursor-pointer">
                 <input type="checkbox" ${postState.publishOnSave ? 'checked' : ''} onchange="postState.publishOnSave=this.checked;" class="accent-[#16a34a] w-4 h-4" />
@@ -5870,7 +6200,7 @@
         </div>
       `;
 
-      const fontTabHtml = isGp ? `
+      const fontTabHtml = isStudio ? `
         <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5 text-xs">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'TEXT STYLE & SIZE' : 'شێواز و قەبارەی نووسین (TEXT STYLE & SIZE)'}</span>
@@ -6003,13 +6333,13 @@
         <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] space-y-2.5 text-xs">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold text-[var(--muted-foreground)] uppercase">${en ? 'COLOR & THEMES' : 'ڕەنگ و ثیمەکان (Color & Themes)'}</span>
-            ${isGp ? `
+            ${isStudio ? `
               <button type="button" onclick="resetGpColors()" title="${en ? 'Reset Colors' : 'گەڕاندنەوەی ڕەنگەکان'}"
                 class="px-1.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:border-[#107C10] text-[10px] font-bold cursor-pointer">↺</button>
             ` : ''}
           </div>
 
-          ${isGp ? `
+          ${isStudio ? `
             <div class="grid grid-cols-4 gap-1.5">
               ${PM_GP_THEMES.map(t => {
                 const act = postState.gpActiveTheme === t.id;
@@ -6044,7 +6374,7 @@
           ` : ''}
 
           ${(() => {
-            const curVal = isGp ? getGpColorTargetValue() : (postState.colorHex || '#16a34a');
+            const curVal = isStudio ? getGpColorTargetValue() : (postState.colorHex || '#16a34a');
             return `
               <div class="grid grid-cols-10 gap-1.5">
                 ${PM_COLOR_SWATCHES.map(c => {
@@ -6069,7 +6399,7 @@
             `;
           })()}
 
-          ${isGp && ((postState.gpColorTarget || 'price') === 'price' || postState.gpColorTarget === 'price2') ? `
+          ${isStudio && ((postState.gpColorTarget || 'price') === 'price' || postState.gpColorTarget === 'price2') ? `
             <div class="pt-2 border-t border-[var(--border)] space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Price Fill Mode' : 'شێوازی ڕەنگی نرخ'}</span>
@@ -6104,7 +6434,7 @@
                 </div>
               ` : ''}
             </div>
-          ` : isGp && postState.gpColorTarget === 'bg' ? `
+          ` : isStudio && postState.gpColorTarget === 'bg' ? `
             <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
               <span class="text-[11px] font-bold text-[var(--muted-foreground)]">${en ? 'Dark Studio Base Colors' : 'ڕەنگی باکگراوندی تاریک'}</span>
               <div class="grid grid-cols-4 gap-1">
@@ -6117,7 +6447,7 @@
                 `).join('')}
               </div>
             </div>
-          ` : isGp && postState.gpColorTarget === 'glow' ? `
+          ` : isStudio && postState.gpColorTarget === 'glow' ? `
             <label class="block pt-2 border-t border-[var(--border)] space-y-1">
               <div class="flex justify-between text-[11px] font-bold text-[var(--muted-foreground)]">
                 <span>${en ? 'Spotlight / Glow Intensity' : 'توندی ڕووناکی / گڵۆو'}</span>
@@ -6127,7 +6457,7 @@
                 oninput="postState.gpGlowOpacity=Number(this.value); document.getElementById('pmGpGlowOpR').textContent=this.value+'%'; drawPostCanvas();"
                 class="w-full accent-[#107C10]" />
             </label>
-          ` : isGp && postState.gpColorTarget === 'line' ? `
+          ` : isStudio && postState.gpColorTarget === 'line' ? `
             <label class="block pt-2 border-t border-[var(--border)] space-y-1">
               <div class="flex justify-between text-[11px] font-bold text-[var(--muted-foreground)]">
                 <span>${en ? 'Lines & Corner Opacity' : 'ڕوونی هێڵ و گۆشەکان'}</span>
@@ -6146,36 +6476,57 @@
         : activeTab === 'color' ? colorTabHtml
         : styleTabHtml;
 
-      const tabDefs = isGp
+      const tabDefs = isStudio
         ? [['style', en ? '🎨 Style' : '🎨 ستایل'], ['text', en ? '✏️ Text & Price' : '✏️ دەق و نرخ'], ['font', en ? 'Aa Font' : 'Aa فۆنت'], ['color', en ? '🌈 Color' : '🌈 ڕەنگ']]
         : [['style', en ? '🎨 Cover' : '🎨 وێنە'], ['text', en ? '✏️ Text & Price' : '✏️ دەق و نرخ'], ['color', en ? '🌈 Color' : '🌈 ڕەنگ']];
 
+      const previewBoxClass = isStory
+        ? `aspect-[9/16] ${previewLg ? 'w-[186px] mx-auto' : 'w-[106px] sm:w-[122px] shrink-0'} lg:w-[270px] lg:mx-auto`
+        : `aspect-square ${previewLg ? 'w-full max-w-[300px] mx-auto' : 'w-[168px] sm:w-[204px] shrink-0'} lg:w-full lg:max-w-[440px] lg:mx-auto`;
+
       wrap.innerHTML = `
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 sm:p-5 space-y-3 sm:space-y-4">
-          <!-- Compact Studio Header -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
-            <div class="flex items-center gap-2 min-w-0">
-              <button type="button" onclick="goBackFromPostMaker()" class="h-8 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-extrabold cursor-pointer shrink-0">
-                ${en ? '← Back' : '→ گەڕانەوە'}
-              </button>
-              <div class="min-w-0">
-                <h2 class="text-sm sm:text-lg font-extrabold truncate">${en ? 'Post Studio (2K HD)' : 'پۆست مەیکەر (2K HD)'}</h2>
-                <p class="hidden sm:block text-xs text-[var(--muted-foreground)]">${en ? 'Create HD posts for Facebook, Instagram & WhatsApp.' : 'وێنەی HD ئامادە بۆ فەیسبووک، ئینستاگرام و واتسئەپ.'}</p>
+          <!-- Compact Studio Header + Aspect Toggle (1:1 / 9:16 Story) -->
+          <div class="space-y-2.5 pb-2.5 border-b border-[var(--border)]">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" onclick="goBackFromPostMaker()" class="h-8 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-extrabold cursor-pointer shrink-0">
+                  ${en ? '← Back' : '→ گەڕانەوە'}
+                </button>
+                <div class="min-w-0">
+                  <h2 class="text-sm sm:text-lg font-extrabold truncate">${en ? 'Post Studio (2K HD)' : 'پۆست مەیکەر (2K HD)'}</h2>
+                </div>
+              </div>
+              <!-- 1:1 Post vs 9:16 Story Switch -->
+              <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-0.5 gap-0.5 shrink-0 text-[10px] sm:text-[11px] font-extrabold">
+                <button type="button" onclick="postState.pmAspect='1:1'; renderPostMakerTab();"
+                  class="px-2 py-1 rounded-lg cursor-pointer ${!isStory ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">1:1 ${en ? 'Post' : 'پۆست'}</button>
+                <button type="button" onclick="postState.pmAspect='9:16'; renderPostMakerTab();"
+                  class="px-2 py-1 rounded-lg cursor-pointer ${isStory ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">9:16 ${en ? 'Story' : 'ستۆری'}</button>
               </div>
             </div>
-            <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-0.5 gap-0.5 shrink-0">
-              <button type="button" onclick="switchPostMakerMode('game');" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold cursor-pointer ${postState.mode==='game' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game' : 'یاری'}</button>
-              <button type="button" onclick="switchPostMakerMode('gp');" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold cursor-pointer ${postState.mode==='gp' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Game Pass' : 'گەیم پاس'}</button>
-              <button type="button" onclick="switchPostMakerMode('hs');" class="px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold cursor-pointer ${postState.mode==='hs' ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${en ? 'Home & Switch' : 'هۆم و سویچ'}</button>
+
+            <!-- 5 Studio Modes (Scrollable on narrow phones) -->
+            <div class="flex gap-1 overflow-x-auto no-scrollbar p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+              ${[
+                ['game', en ? 'Game' : 'یاری'],
+                ['gp', en ? 'Game Pass' : 'گەیم پاس'],
+                ['gpall', en ? 'GP List' : 'لیستی GP'],
+                ['combo', en ? 'Combo' : 'کۆمبۆ'],
+                ['hs', en ? 'Home & Switch' : 'هۆم و سویچ']
+              ].map(([m, lbl]) => `
+                <button type="button" onclick="switchPostMakerMode('${m}');"
+                  class="flex-1 min-w-[66px] px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold whitespace-nowrap cursor-pointer ${postState.mode === m ? 'xbox-btn' : 'text-[var(--muted-foreground)]'}">${lbl}</button>
+              `).join('')}
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-6 items-start">
-            <!-- Live Sticky Preview: ALWAYS AT TOP on mobile (zero scrolling needed!), sticky side-panel on desktop -->
+            <!-- Live Sticky Preview: ALWAYS AT TOP on mobile (zero scrolling needed!) -->
             <div class="order-1 lg:order-2 lg:col-span-5 sticky top-[57px] lg:top-20 z-20 -mx-3 px-3 py-2.5 lg:mx-0 lg:p-0 bg-[var(--card)]/95 lg:bg-transparent backdrop-blur lg:backdrop-blur-0 border-b border-[var(--border)] lg:border-0 shadow-sm lg:shadow-none">
               <div class="${previewLg ? 'flex flex-col gap-2.5' : 'flex items-center gap-3'} lg:flex-col lg:items-stretch lg:gap-3">
-                <div class="relative aspect-square ${previewLg ? 'w-full max-w-[300px] mx-auto' : 'w-[168px] sm:w-[204px] shrink-0'} lg:w-full lg:max-w-[440px] lg:mx-auto rounded-xl lg:rounded-2xl overflow-hidden border border-[var(--border)] shadow-md lg:shadow-lg bg-[#000000]">
-                  <canvas id="postMakerCanvas" dir="ltr" width="2160" height="2160" class="w-full h-full block"></canvas>
+                <div class="relative ${previewBoxClass} rounded-xl lg:rounded-2xl overflow-hidden border border-[var(--border)] shadow-md lg:shadow-lg bg-[#000000]">
+                  <canvas id="postMakerCanvas" dir="ltr" width="${isStory ? 2160 : 2160}" height="${isStory ? 3840 : 2160}" class="w-full h-full block"></canvas>
                   <button type="button" onclick="postState.pmPreviewLarge=!postState.pmPreviewLarge; renderPostMakerTab();"
                     title="${previewLg ? (en ? 'Compact preview' : 'بچووککردنەوە') : (en ? 'Enlarge preview' : 'گەورەکردن')}"
                     class="lg:hidden absolute top-1.5 end-1.5 px-2 py-1 rounded-lg bg-black/70 text-white text-[10px] font-bold backdrop-blur cursor-pointer">
@@ -6186,7 +6537,7 @@
                 <!-- Always-reachable Quick Actions -->
                 <div class="${previewLg ? 'grid grid-cols-3 gap-1.5 w-full max-w-[300px] mx-auto' : 'flex-1 min-w-0 flex flex-col gap-1.5'} lg:grid lg:grid-cols-3 lg:gap-2 lg:w-full lg:max-w-[440px] lg:mx-auto">
                   <button type="button" onclick="savePostImage()" class="py-2 px-2.5 rounded-xl xbox-btn text-[11px] sm:text-xs font-extrabold cursor-pointer truncate">
-                    ⬇ ${en ? 'Save HD' : 'داگرتن HD'}
+                    ⬇ ${isStory ? (en ? 'Save Story HD' : 'داگرتن ستۆری') : (en ? 'Save HD' : 'داگرتن HD')}
                   </button>
                   <button type="button" onclick="copyPostImage()" class="py-2 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-[11px] sm:text-xs font-bold cursor-pointer truncate">
                     📋 ${en ? 'Copy Img' : 'کۆپی وێنە'}
@@ -6194,7 +6545,7 @@
                   <button type="button" onclick="copyText(buildPostCaptionText(), isEn() ? 'Caption copied!' : 'کاپشن کۆپیکرا!')" class="py-2 px-2.5 rounded-xl xbox-soft-bg text-[#16a34a] text-[11px] sm:text-xs font-bold cursor-pointer truncate">
                     📝 ${en ? 'Caption' : 'کاپشن'}
                   </button>
-                  ${isGp ? `
+                  ${isStudio ? `
                     <button type="button" onclick="publishGpPosterToHome()"
                       class="col-span-3 py-2 px-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] sm:text-xs font-extrabold cursor-pointer shadow-sm truncate">
                       🚀 ${en ? 'Publish to Homepage' : 'دانان لە پەڕەی سەرەتا'}
@@ -6204,9 +6555,26 @@
               </div>
             </div>
 
-            <!-- Clean Segmented Editor Tabs (right below sticky preview on mobile!) -->
+            <!-- Saved Presets Strip + Clean Segmented Editor Tabs -->
             <div class="order-2 lg:order-1 lg:col-span-7 space-y-3 min-w-0">
-              <div class="grid ${isGp ? 'grid-cols-4' : 'grid-cols-3'} gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+              <!-- Feature #1: Saved Templates / Presets -->
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <button type="button" onclick="saveCurrentPmPreset()"
+                  class="h-8 px-3 rounded-xl border border-[#107C10]/50 xbox-soft-bg text-[#16a34a] text-[11px] font-extrabold shrink-0 cursor-pointer">
+                  💾 ${en ? 'Save Preset' : 'سەیڤ تێمپلێت'}
+                </button>
+                ${presetsList.length ? presetsList.map(pr => `
+                  <div class="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--background)] shrink-0 overflow-hidden">
+                    <button type="button" onclick="applyPmPreset('${pr.id}')" class="h-8 px-2.5 text-[11px] font-bold hover:text-[#16a34a] cursor-pointer whitespace-nowrap">
+                      ★ ${esc(pr.name)}
+                    </button>
+                    <button type="button" onclick="deletePmPreset('${pr.id}')" title="${en ? 'Delete' : 'سڕینەوە'}"
+                      class="h-8 px-1.5 text-[10px] font-bold text-red-500 hover:bg-red-500/10 cursor-pointer border-s border-[var(--border)]">✕</button>
+                  </div>
+                `).join('') : `<span class="text-[11px] text-[var(--muted-foreground)] whitespace-nowrap">${en ? 'Save your style & reuse in 1 tap' : 'دیزاینەکەت سەیڤ بکە و بە یەک کلیک بەکاری بێنەوە'}</span>`}
+              </div>
+
+              <div class="grid ${isStudio ? 'grid-cols-4' : 'grid-cols-3'} gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]">
                 ${tabDefs.map(([k, lbl]) => `
                   <button type="button" onclick="postState.pmActiveTab='${k}'; renderPostMakerTab();"
                     class="py-2 px-1 rounded-lg text-[11px] sm:text-xs font-extrabold cursor-pointer transition truncate ${activeTab === k ? 'xbox-btn shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${lbl}</button>
@@ -6250,11 +6618,13 @@
       const canvas = document.getElementById('postMakerCanvas');
       if (!canvas) return;
       const gen = ++_pmDrawGen;
+      const isStory = postState.pmAspect === '9:16';
+      const isStudioMode = postState.mode === 'gp' || postState.mode === 'gpall' || postState.mode === 'combo';
       const fam = postState.gpFontFamily || 'Cairo';
       const wgt = String(postState.gpFontWeight || '900');
       try {
         if (document.fonts) {
-          if (postState.mode === 'gp' && document.fonts.load) {
+          if (isStudioMode && document.fonts.load) {
             await Promise.race([
               document.fonts.load(`${wgt} 72px "${fam}"`),
               new Promise(r => setTimeout(r, 900))
@@ -6265,18 +6635,19 @@
       } catch (_) {}
       if (gen !== _pmDrawGen) return;
       const ctx = canvas.getContext('2d');
-      if (canvas.width !== 2160 || canvas.height !== 2160) {
-        canvas.width = 2160;
-        canvas.height = 2160;
+      const W = 1080, H = isStory ? 1920 : 1080;
+      const targetCw = W * 2, targetCh = H * 2;
+      if (canvas.width !== targetCw || canvas.height !== targetCh) {
+        canvas.width = targetCw;
+        canvas.height = targetCh;
       }
       ctx.setTransform(2, 0, 0, 2, 0, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.direction = 'ltr';
-      const W = 1080, H = 1080;
       ctx.clearRect(0, 0, W, H);
 
-      if (postState.mode === 'gp') {
+      if (isStudioMode) {
         const accent = postState.gpAccent || '#f8fafc';
         const bgUrl = postState.gpCardImage || '';
         const tpl = postState.gpTemplate || 'editorial';
@@ -6296,7 +6667,6 @@
         const darkPct = Math.max(0, Math.min(95, Number(postState.gpBgDarkness ?? 68))) / 100;
 
         if (tpl === 'editorial') {
-          // Minimal Editorial Spotlight HD (crisp matte base + soft radial spotlight)
           if (gpBgImg && darkPct < 0.94) {
             const iw = gpBgImg.naturalWidth || gpBgImg.width;
             const ih = gpBgImg.naturalHeight || gpBgImg.height;
@@ -6310,8 +6680,7 @@
             ctx.restore();
           }
 
-          // Smooth soft radial spotlight matching user glow color & intensity
-          const spot = ctx.createRadialGradient(W / 2, H * 0.44, 40, W / 2, H * 0.46, 560);
+          const spot = ctx.createRadialGradient(W / 2, H * 0.44, 40, W / 2, H * 0.46, isStory ? 840 : 560);
           spot.addColorStop(0, hexToRgba(glowColor, glowAlpha));
           spot.addColorStop(0.42, hexToRgba(glowColor, glowAlpha * 0.4));
           spot.addColorStop(0.76, hexToRgba(bgBase, 0.55));
@@ -6319,7 +6688,6 @@
           ctx.fillStyle = spot;
           ctx.fillRect(0, 0, W, H);
 
-          // Optional delicate editorial corner bracket ticks (┌ ┐ └ ┘)
           if (postState.gpShowCorners !== false && lineAlpha > 0) {
             const m = 58, len = 62;
             ctx.strokeStyle = hexToRgba(lineColor, lineAlpha);
@@ -6333,20 +6701,16 @@
             ctx.stroke();
           }
         } else {
-          // Side Art Strips (Design 1): darkened desaturated vertical game-art strips on left & right edges
           const stripAlpha = Math.max(0, Math.min(0.95, 1 - darkPct * 0.8));
-
           if (gpBgImg && stripAlpha > 0.01) {
             const iw = gpBgImg.naturalWidth || gpBgImg.width;
             const ih = gpBgImg.naturalHeight || gpBgImg.height;
             const sc = Math.max(W / iw, H / ih);
             const dw = iw * sc, dh = ih * sc;
-            const dx = (W - dw) / 2, dyImg = (H - dh) / 2;
-
             ctx.save();
             ctx.globalAlpha = stripAlpha;
             try { ctx.filter = 'grayscale(82%) contrast(1.12)'; } catch (_) {}
-            ctx.drawImage(gpBgImg, dx, dyImg, dw, dh);
+            ctx.drawImage(gpBgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
             try { ctx.filter = 'none'; } catch (_) {}
             ctx.restore();
 
@@ -6377,8 +6741,8 @@
             ctx.fillRect(0, 0, W, H);
           }
 
-          // Restrained halo directly behind the Xbox sphere
-          const rg = ctx.createRadialGradient(W / 2, 268, 18, W / 2, 268, 260);
+          const haloY = isStory ? H * 0.34 : 268;
+          const rg = ctx.createRadialGradient(W / 2, haloY, 18, W / 2, haloY, isStory ? 340 : 260);
           rg.addColorStop(0, hexToRgba(glowColor, glowAlpha));
           rg.addColorStop(0.55, hexToRgba(glowColor, glowAlpha * 0.4));
           rg.addColorStop(1, hexToRgba(bgBase, 0));
@@ -6386,24 +6750,9 @@
           ctx.fillRect(0, 0, W, H);
         }
 
-        // Dynamic vertical spacing anchor
-        const vSp = Math.max(0.8, Math.min(1.25, Number(postState.gpLineSpacing ?? 100) / 100));
-        const mapY = (baseY) => Math.round(540 + (baseY - 540) * vSp);
-
-        // Official Crisp Xbox Sphere Logo (supports custom tint via source-in offscreen canvas)
-        const rawXboxLogo = await loadCanvasImg('./assets/xbox-logo-white.png');
-        if (gen !== _pmDrawGen) return;
-        const xboxLogoImg = getTintedXboxLogo(rawXboxLogo, postState.gpLogoTint || '#ffffff');
-        const sx = W / 2, sy = mapY(264), sr = 86;
-        if (xboxLogoImg) {
-          ctx.save();
-          ctx.shadowColor = glowAlpha > 0.12 && (postState.gpLogoTint || '#ffffff').toLowerCase() !== '#ffffff'
-            ? hexToRgba(postState.gpLogoTint, 0.45)
-            : 'rgba(0,0,0,0.5)';
-          ctx.shadowBlur = 22;
-          ctx.drawImage(xboxLogoImg, sx - sr, sy - sr, sr * 2, sr * 2);
-          ctx.restore();
-        }
+        // Dynamic vertical spacing anchor (centered identically on 1:1 and smoothly expanded on 9:16 Story)
+        const vSp = Math.max(0.8, Math.min(1.25, Number(postState.gpLineSpacing ?? 100) / 100)) * (isStory ? 1.24 : 1);
+        const mapY = (baseY) => Math.round(H / 2 + (baseY - 540) * vSp);
 
         // Typography & effect helpers
         const gpFont = `"${fam}", "Cairo", "Tajawal", system-ui, sans-serif`;
@@ -6472,7 +6821,295 @@
           ctx.direction = 'ltr';
         };
 
-        // Main Logo Word ("XBOX" — editable)
+        const makeGradFill = (bx, by, bw, bh) => {
+          if (!postState.gpPriceGrad) return accent;
+          const ang = postState.gpPriceGradAngle || 'h';
+          const g = ang === 'v'
+            ? ctx.createLinearGradient(bx + bw / 2, by, bx + bw / 2, by + bh)
+            : ang === 'd'
+              ? ctx.createLinearGradient(bx, by, bx + bw, by + bh)
+              : ctx.createLinearGradient(bx, by + bh / 2, bx + bw, by + bh / 2);
+          g.addColorStop(0, accent);
+          g.addColorStop(1, postState.gpPriceGradEnd || '#94a3b8');
+          return g;
+        };
+
+        const drawBottomDesc = (base1to1Y = 934) => {
+          const descRaw = String(postState.gpDescription || '').trim();
+          if (!descRaw) return;
+          const isRtlDesc = isRtlTxt(descRaw);
+          ctx.direction = isRtlDesc ? 'rtl' : 'ltr';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+          const dSize = Math.round(28 * Math.min(1.18, Math.max(0.75, gpScale)) * descSc);
+          ctx.font = `${lightW} ${dSize}px ${gpFont}`;
+          const maxLineW = 700;
+          const wrapped = [];
+          descRaw.split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
+            let cur = '';
+            line.split(/\s+/).forEach(w => {
+              const test = cur ? `${cur} ${w}` : w;
+              if (ctx.measureText(test).width > maxLineW && cur) { wrapped.push(cur); cur = w; }
+              else cur = test;
+            });
+            if (cur) wrapped.push(cur);
+          });
+          const linesToDraw = wrapped.slice(0, 2);
+          const anchorY = isStory ? (H - (linesToDraw.length === 2 ? 210 : 172)) : (linesToDraw.length === 2 ? base1to1Y : base1to1Y + 26);
+          linesToDraw.forEach((ln, idx) => {
+            drawStyledTxt(ln, W / 2, anchorY + idx * (dSize + 12), postState.gpDescColor || 'rgba(203, 213, 225, 0.9)', dSize, postState.gpDescColor || accent, 0);
+          });
+        };
+
+        const rawXboxLogo = await loadCanvasImg('./assets/xbox-logo-white.png');
+        if (gen !== _pmDrawGen) return;
+        const xboxLogoImg = getTintedXboxLogo(rawXboxLogo, postState.gpLogoTint || '#ffffff');
+
+        // ---- MODE: ALL-IN-ONE GAME PASS PRICE CARD (gpall) ----
+        if (postState.mode === 'gpall') {
+          if (xboxLogoImg) {
+            const sr = isStory ? 74 : 58;
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+            ctx.shadowBlur = 20;
+            ctx.drawImage(xboxLogoImg, W / 2 - sr, mapY(188) - sr, sr * 2, sr * 2);
+            ctx.restore();
+          }
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+          const mainWord = fmtCase(postState.gpMainLogoText || 'XBOX');
+          const mSize = Math.round(92 * gpScale * titleSc);
+          ctx.font = `${mainW} ${mSize}px ${gpFont}`;
+          drawStyledTxt(mainWord, W / 2, mapY(336), postState.gpTitleColor || '#ffffff', mSize, postState.gpTitleColor || accent, 0);
+
+          const subWord = fmtCase(postState.gpSubLogoText || 'GAME PASS');
+          const sSize = Math.round(44 * gpScale * subSc);
+          ctx.font = `${subW} ${sSize}px ${gpFont}`;
+          drawStyledTxt(subWord, W / 2, mapY(396), postState.gpSubColor || '#f8fafc', sSize, postState.gpSubColor || accent, 2);
+
+          // Flanking hairline + Duration
+          const durLbl = fmtCase(postState.gpDurationLabel || '1 MONTH');
+          const durSize = Math.round(28 * gpScale * durSc);
+          ctx.font = `${lightW} ${durSize}px ${gpFont}`;
+          if ('letterSpacing' in ctx && !isRtlTxt(durLbl)) ctx.letterSpacing = `${Math.max(-2, trackPx)}px`;
+          const dwText = ctx.measureText(durLbl).width;
+          if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+          const dy = mapY(468);
+          drawStyledTxt(durLbl, W / 2, dy, postState.gpDescColor || 'rgba(203,213,225,0.9)', durSize, postState.gpDescColor || accent, 0);
+          const lGap = dwText / 2 + 28;
+          if (lineAlpha > 0 && W / 2 - lGap > 150) {
+            ctx.strokeStyle = hexToRgba(lineColor, Math.min(1, lineAlpha * 1.15));
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(148, dy - 9); ctx.lineTo(W / 2 - lGap, dy - 9);
+            ctx.moveTo(W / 2 + lGap, dy - 9); ctx.lineTo(W - 148, dy - 9);
+            ctx.stroke();
+          }
+
+          // Clean Frameless Rows (Essential / Premium / Ultimate)
+          const rows = (postState.gpAllRows || []).filter(r => r.show !== false).slice(0, 4);
+          const rowStartY = mapY(548);
+          const rowH = isStory ? 132 : (rows.length >= 4 ? 90 : 114);
+          const leftX = 148, rightX = W - 148;
+          rows.forEach((row, idx) => {
+            const ry = rowStartY + idx * rowH;
+            if (idx > 0 && lineAlpha > 0) {
+              ctx.strokeStyle = hexToRgba(lineColor, Math.max(0.08, lineAlpha * 0.72));
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(leftX, ry); ctx.lineTo(rightX, ry);
+              ctx.stroke();
+            }
+            const midY = ry + rowH / 2 + 4;
+            const rLabel = fmtCase(row.label || '');
+            const isUlt = /ultimate/i.test(rLabel);
+            const lblSz = Math.round(38 * gpScale * badgeSc);
+            ctx.font = `${subW} ${lblSz}px ${gpFont}`;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            if (isUlt) {
+              ctx.fillStyle = accent;
+              ctx.beginPath();
+              ctx.arc(leftX + 8, midY - 1, 7, 0, Math.PI * 2);
+              ctx.fill();
+              drawStyledTxt(rLabel, leftX + 28, midY, postState.gpBadgeColor || '#ffffff', lblSz, accent, 3);
+            } else {
+              drawStyledTxt(rLabel, leftX + 6, midY, postState.gpBadgeColor || 'rgba(241,245,249,0.88)', lblSz, accent, 3);
+            }
+
+            const pStr = `${String(row.price || '0').trim()} ${postState.currency || 'د.ع'}`;
+            const pSz = Math.round((isUlt ? 54 : 48) * Math.min(1.2, Math.max(0.75, gpScale)));
+            ctx.font = `${mainW} ${pSz}px ${gpFont}`;
+            const pw = ctx.measureText(pStr).width;
+            ctx.textAlign = 'right';
+            const pFill = isUlt ? makeGradFill(rightX - pw, midY - pSz / 2, pw, pSz) : (postState.gpPriceGrad ? makeGradFill(rightX - pw, midY - pSz / 2, pw, pSz) : accent);
+            drawStyledTxt(pStr, rightX - 4, midY, pFill, pSz, accent, 0);
+          });
+          ctx.textBaseline = 'alphabetic';
+          ctx.textAlign = 'center';
+          drawBottomDesc(934);
+          return;
+        }
+
+        // ---- MODE: GAME + GAME PASS COMBO POSTER (combo) ----
+        if (postState.mode === 'combo') {
+          const coverUrl = postState.covers[postState.selectedCoverIdx]?.url || '';
+          const cImg = await loadCanvasImg(coverUrl);
+          if (gen !== _pmDrawGen) return;
+
+          // Subtle header: Xbox logo + "COMBO OFFER"
+          if (xboxLogoImg) {
+            const sr = isStory ? 44 : 34;
+            ctx.drawImage(xboxLogoImg, W / 2 - sr, mapY(118) - sr, sr * 2, sr * 2);
+          }
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'alphabetic';
+          const hdrLbl = fmtCase('GAME + GAME PASS COMBO');
+          const hdrSz = Math.round(24 * gpScale * subSc);
+          ctx.font = `${subW} ${hdrSz}px ${gpFont}`;
+          drawStyledTxt(hdrLbl, W / 2, mapY(184), postState.gpDescColor || 'rgba(203,213,225,0.86)', hdrSz, accent, 3);
+
+          // Sleek rounded Hero Game Cover Frame
+          const frameW = isStory ? 640 : 480;
+          const frameH = isStory ? 440 : 318;
+          const fx = (W - frameW) / 2;
+          const fy = mapY(226);
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.68)';
+          ctx.shadowBlur = 34;
+          drawRoundRect(ctx, fx, fy, frameW, frameH, 26);
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          drawRoundRect(ctx, fx, fy, frameW, frameH, 26);
+          ctx.clip();
+          if (cImg) {
+            const iw = cImg.naturalWidth || cImg.width;
+            const ih = cImg.naturalHeight || cImg.height;
+            const sc = Math.max(frameW / iw, frameH / ih);
+            const dw = iw * sc, dh = ih * sc;
+            const dx = fx - Math.max(0, dw - frameW) * (postState.posX / 100);
+            const dy = fy - Math.max(0, dh - frameH) * 0.25;
+            ctx.drawImage(cImg, dx, dy, dw, dh);
+          } else {
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(fx, fy, frameW, frameH);
+            ctx.fillStyle = 'rgba(255,255,255,0.35)';
+            ctx.font = `700 28px ${gpFont}`;
+            ctx.fillText('Search game cover', W / 2, fy + frameH / 2);
+          }
+          ctx.restore();
+
+          // Delicate hairline border around cover frame
+          if (lineAlpha > 0) {
+            drawRoundRect(ctx, fx, fy, frameW, frameH, 26);
+            ctx.strokeStyle = hexToRgba(lineColor, Math.min(1, lineAlpha * 1.1));
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          // Clean "+" circular badge overlapping bottom center of cover
+          const plusY = fy + frameH;
+          ctx.save();
+          ctx.fillStyle = bgBase;
+          ctx.beginPath();
+          ctx.arc(W / 2, plusY, 30, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = accent;
+          ctx.font = `900 40px ${gpFont}`;
+          ctx.textBaseline = 'middle';
+          ctx.fillText('+', W / 2, plusY + 2);
+          ctx.restore();
+
+          // Game Title + Game Pass Badge (frameless)
+          const gTitle = fmtCase(postState.comboGameTitle || 'XBOX GAME');
+          let gSz = Math.round(46 * gpScale * titleSc);
+          ctx.font = `${mainW} ${gSz}px ${gpFont}`;
+          while (gSz > 26 && ctx.measureText(gTitle).width > W - 180) { gSz -= 2; ctx.font = `${mainW} ${gSz}px ${gpFont}`; }
+          ctx.textBaseline = 'alphabetic';
+          drawStyledTxt(gTitle, W / 2, plusY + (isStory ? 90 : 76), postState.gpTitleColor || '#ffffff', gSz, accent, 0);
+
+          const gpBadge = fmtCase(postState.comboBadge || '1 MONTH ULTIMATE');
+          const gbSz = Math.round(30 * gpScale * badgeSc);
+          ctx.font = `${subW} ${gbSz}px ${gpFont}`;
+          drawStyledTxt(gpBadge, W / 2, plusY + (isStory ? 142 : 122), postState.gpBadgeColor || '#e2e8f0', gbSz, accent, 3);
+
+          // Optional Old Price Strikethrough
+          const oldP = String(postState.comboOldPrice || '').trim();
+          let comboPriceTop = plusY + (isStory ? 196 : 162);
+          if (oldP) {
+            const oldStr = `${oldP} ${postState.currency || 'د.ع'}`;
+            const oSz = Math.round(28 * gpScale);
+            ctx.font = `${lightW} ${oSz}px ${gpFont}`;
+            const ow = ctx.measureText(oldStr).width;
+            ctx.fillStyle = 'rgba(148,163,184,0.78)';
+            ctx.fillText(oldStr, W / 2, comboPriceTop + 8);
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(W / 2 - ow / 2 - 8, comboPriceTop);
+            ctx.lineTo(W / 2 + ow / 2 + 8, comboPriceTop);
+            ctx.stroke();
+            comboPriceTop += 34;
+          }
+
+          // Combo Price (Solid/Outline/Plain + Gradient!)
+          const cTxt = String(postState.comboPrice || '').trim();
+          if (postState.gpShowPrice !== false && cTxt) {
+            const fullPrice = `${cTxt} ${postState.currency || 'د.ع'}`;
+            const pSize = Math.max(44, Math.min(108, Number(postState.gpPriceSize ?? 78)));
+            const pStyle = postState.gpPriceStyle || 'plain';
+            ctx.font = `${mainW} ${pSize}px ${gpFont}`;
+            const tw = ctx.measureText(fullPrice).width;
+            if (pStyle === 'plain') {
+              ctx.textBaseline = 'middle';
+              drawStyledTxt(fullPrice, W / 2, comboPriceTop + pSize * 0.62, makeGradFill(W / 2 - tw / 2, comboPriceTop, tw, pSize), pSize, accent, 0);
+              ctx.textBaseline = 'alphabetic';
+            } else if (pStyle === 'outline') {
+              const pw = Math.min(W - 220, Math.max(300, tw + 72));
+              const ph = Math.round(pSize * 1.38);
+              const fObj = makeGradFill(W / 2 - pw / 2, comboPriceTop, pw, ph);
+              drawRoundRect(ctx, W / 2 - pw / 2, comboPriceTop, pw, ph, 18);
+              ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fill();
+              ctx.strokeStyle = fObj; ctx.lineWidth = 3.5; ctx.stroke();
+              ctx.textBaseline = 'middle';
+              drawStyledTxt(fullPrice, W / 2, comboPriceTop + ph / 2 + 2, postState.gpTitleColor || '#ffffff', pSize, accent, 0);
+              ctx.textBaseline = 'alphabetic';
+            } else {
+              const pw = Math.min(W - 220, Math.max(300, tw + 72));
+              const ph = Math.round(pSize * 1.38);
+              drawRoundRect(ctx, W / 2 - pw / 2, comboPriceTop, pw, ph, 20);
+              ctx.fillStyle = makeGradFill(W / 2 - pw / 2, comboPriceTop, pw, ph); ctx.fill();
+              ctx.textBaseline = 'middle';
+              ctx.shadowBlur = 0;
+              ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
+              ctx.fillText(fullPrice, W / 2, comboPriceTop + ph / 2 + 2);
+              ctx.textBaseline = 'alphabetic';
+            }
+          }
+
+          drawBottomDesc(944);
+          return;
+        }
+
+        // ---- MODE: SINGLE GAME PASS POSTER (gp) ----
+        const sx = W / 2, sy = mapY(264), sr = 86;
+        if (xboxLogoImg) {
+          ctx.save();
+          ctx.shadowColor = glowAlpha > 0.12 && (postState.gpLogoTint || '#ffffff').toLowerCase() !== '#ffffff'
+            ? hexToRgba(postState.gpLogoTint, 0.45)
+            : 'rgba(0,0,0,0.5)';
+          ctx.shadowBlur = 22;
+          ctx.drawImage(xboxLogoImg, sx - sr, sy - sr, sr * 2, sr * 2);
+          ctx.restore();
+        }
+
         const mainWord = fmtCase(postState.gpMainLogoText || 'XBOX');
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
@@ -6486,7 +7123,6 @@
         if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
         drawStyledTxt(mainWord, W / 2, mapY(466), postState.gpTitleColor || '#ffffff', mSize, postState.gpTitleColor || accent, 0);
 
-        // Subtitle ("GAME PASS" — editable)
         const subWord = fmtCase(postState.gpSubLogoText || 'GAME PASS');
         let sSize = Math.round(56 * gpScale * subSc);
         ctx.font = `${subW} ${sSize}px ${gpFont}`;
@@ -6498,7 +7134,6 @@
         if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
         drawStyledTxt(subWord, W / 2, mapY(540), postState.gpSubColor || '#f8fafc', sSize, postState.gpSubColor || accent, 0);
 
-        // Frameless wide-tracked Plan Label ("ULTIMATE" / "PREMIUM" / "ESSENTIAL" / "PC" — NO border box)
         const badgeWord = fmtCase(postState.gpBadgeText || 'ULTIMATE');
         const bFontSize = Math.round(36 * gpScale * badgeSc);
         ctx.font = `${subW} ${bFontSize}px ${gpFont}`;
@@ -6507,7 +7142,6 @@
           : badgeWord;
         drawStyledTxt(badgeDisplay, W / 2, mapY(608), postState.gpBadgeColor || 'rgba(255,255,255,0.92)', bFontSize, postState.gpBadgeColor || accent, 4);
 
-        // Flanking Hairline Lines + Duration ("── 1 MONTH ──")
         const durLbl = fmtCase(postState.gpDurationLabel || '1 MONTH');
         const durSize = Math.round(30 * gpScale * durSc);
         ctx.font = `${lightW} ${durSize}px ${gpFont}`;
@@ -6521,14 +7155,11 @@
         const lineGap = dwText / 2 + 28;
         if (lineAlpha > 0 && W / 2 - lineGap > 240) {
           ctx.beginPath();
-          ctx.moveTo(252, dy - 10);
-          ctx.lineTo(W / 2 - lineGap, dy - 10);
-          ctx.moveTo(W / 2 + lineGap, dy - 10);
-          ctx.lineTo(W - 252, dy - 10);
+          ctx.moveTo(252, dy - 10); ctx.lineTo(W / 2 - lineGap, dy - 10);
+          ctx.moveTo(W / 2 + lineGap, dy - 10); ctx.lineTo(W - 252, dy - 10);
           ctx.stroke();
         }
 
-        // Clean Big Price (supports Solid & Gradient fills!)
         const pTxt = String(postState.priceText || '').trim();
         const priceY = mapY(746);
         if (postState.gpShowPrice !== false && pTxt) {
@@ -6537,44 +7168,26 @@
           const pStyle = postState.gpPriceStyle || 'plain';
           ctx.font = `${mainW} ${pSize}px ${gpFont}`;
           const textW = ctx.measureText(fullPrice).width;
-          const makePriceFill = (bx, by, bw, bh) => {
-            if (!postState.gpPriceGrad) return accent;
-            const ang = postState.gpPriceGradAngle || 'h';
-            const g = ang === 'v'
-              ? ctx.createLinearGradient(W / 2, by, W / 2, by + bh)
-              : ang === 'd'
-                ? ctx.createLinearGradient(bx, by, bx + bw, by + bh)
-                : ctx.createLinearGradient(bx, by + bh / 2, bx + bw, by + bh / 2);
-            g.addColorStop(0, accent);
-            g.addColorStop(1, postState.gpPriceGradEnd || '#94a3b8');
-            return g;
-          };
 
           if (pStyle === 'plain') {
-            const fillObj = makePriceFill(W / 2 - textW / 2, priceY, textW, pSize);
             ctx.textBaseline = 'middle';
-            drawStyledTxt(fullPrice, W / 2, priceY + pSize * 0.68, fillObj, pSize, accent, 0);
+            drawStyledTxt(fullPrice, W / 2, priceY + pSize * 0.68, makeGradFill(W / 2 - textW / 2, priceY, textW, pSize), pSize, accent, 0);
             ctx.textBaseline = 'alphabetic';
           } else if (pStyle === 'outline') {
             const pw = Math.min(W - 240, Math.max(320, textW + 76));
             const ph = Math.round(pSize * 1.42);
-            const fillObj = makePriceFill(W / 2 - pw / 2, priceY, pw, ph);
+            const fillObj = makeGradFill(W / 2 - pw / 2, priceY, pw, ph);
             drawRoundRect(ctx, W / 2 - pw / 2, priceY, pw, ph, 18);
-            ctx.fillStyle = 'rgba(0,0,0,0.28)';
-            ctx.fill();
-            ctx.strokeStyle = fillObj;
-            ctx.lineWidth = 3.5;
-            ctx.stroke();
+            ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fill();
+            ctx.strokeStyle = fillObj; ctx.lineWidth = 3.5; ctx.stroke();
             ctx.textBaseline = 'middle';
             drawStyledTxt(fullPrice, W / 2, priceY + ph / 2 + 2, postState.gpTitleColor || '#ffffff', pSize, accent, 0);
             ctx.textBaseline = 'alphabetic';
           } else {
             const pw = Math.min(W - 240, Math.max(320, textW + 76));
             const ph = Math.round(pSize * 1.42);
-            const fillObj = makePriceFill(W / 2 - pw / 2, priceY, pw, ph);
             drawRoundRect(ctx, W / 2 - pw / 2, priceY, pw, ph, 20);
-            ctx.fillStyle = fillObj;
-            ctx.fill();
+            ctx.fillStyle = makeGradFill(W / 2 - pw / 2, priceY, pw, ph); ctx.fill();
             ctx.textBaseline = 'middle';
             ctx.shadowBlur = 0;
             ctx.fillStyle = isLightHex(accent) ? '#0f172a' : '#ffffff';
@@ -6583,37 +7196,7 @@
           }
         }
 
-        // Bottom Description (NO Muhamad Ahmad watermark)
-        const descRaw = String(postState.gpDescription || '').trim();
-        if (descRaw) {
-          const isRtlDesc = isRtlTxt(descRaw);
-          ctx.direction = isRtlDesc ? 'rtl' : 'ltr';
-          const dSize = Math.round(28 * Math.min(1.18, Math.max(0.75, gpScale)) * descSc);
-          ctx.font = `${lightW} ${dSize}px ${gpFont}`;
-
-          const maxLineW = 660;
-          const explicitLines = descRaw.split('\n').map(l => l.trim()).filter(Boolean);
-          const wrapped = [];
-          explicitLines.forEach(line => {
-            const words = line.split(/\s+/);
-            let cur = '';
-            words.forEach(w => {
-              const test = cur ? `${cur} ${w}` : w;
-              if (ctx.measureText(test).width > maxLineW && cur) {
-                wrapped.push(cur);
-                cur = w;
-              } else {
-                cur = test;
-              }
-            });
-            if (cur) wrapped.push(cur);
-          });
-          const linesToDraw = wrapped.slice(0, 2);
-          const baseBottomY = linesToDraw.length === 2 ? 934 : 960;
-          linesToDraw.forEach((ln, idx) => {
-            drawStyledTxt(ln, W / 2, baseBottomY + idx * (dSize + 12), postState.gpDescColor || 'rgba(203, 213, 225, 0.9)', dSize, postState.gpDescColor || accent, 0);
-          });
-        }
+        drawBottomDesc(934);
         return;
       }
 
@@ -6841,7 +7424,9 @@
       }
       try {
         const a = document.createElement('a');
-        a.download = `${xboxSlugify(postState.title || 'post')}-2160x2160-HD.png`;
+        const fnameBase = postState.mode === 'combo' ? `${postState.comboGameTitle || 'combo'}-combo` : (postState.mode === 'gpall' ? `game-pass-prices-${postState.gpDurationLabel || ''}` : (postState.title || 'post'));
+        const dimTag = postState.pmAspect === '9:16' ? '2160x3840-STORY-HD' : '2160x2160-HD';
+        a.download = `${xboxSlugify(fnameBase)}-${dimTag}.png`;
         a.href = canvas.toDataURL('image/png');
         a.click();
         showToast(published
