@@ -386,39 +386,27 @@
     </section>
 
     <!-- ==================== VIEW: GAME PASS ==================== -->
-    <section id="view-gamepass" class="hidden space-y-5 animate-in">
+    <section id="view-gamepass" class="hidden space-y-4 animate-in">
       <!-- Published Game Pass Poster Banner (from Post Maker) -->
       <div id="gpSectionPosterBanner" class="hidden"></div>
 
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div class="space-y-1">
-            <h1 class="text-2xl sm:text-3xl font-extrabold" data-i18n="gpTitle">پاکێجەکانی Xbox Game Pass</h1>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] max-w-2xl" data-i18n="gpDesc">
-              ٤ جۆری گەیم پاس بەردەستە: Ultimate، Premium، Essential و PC — جۆرەکەت هەڵبژێرە تا نرخ و وێنەکەی بە ئاسانی ببینیت.
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold" data-i18n="gpTitle">Xbox Game Pass</h1>
+            <p class="text-xs text-[var(--muted-foreground)]" data-i18n="gpDesc">
+              Ultimate • Premium • Essential • PC — جۆر و ماوە هەڵبژێرە.
             </p>
           </div>
-          <!-- Duration Switch (auto-hidden when viewing PC only) -->
-          <div class="flex flex-wrap sm:inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1 self-start max-w-full overflow-x-auto no-scrollbar" id="gpDurationBar"></div>
+          <!-- Duration Switch (auto-hidden on PC only) -->
+          <div class="flex sm:inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 gap-1 self-start max-w-full overflow-x-auto no-scrollbar" id="gpDurationBar"></div>
         </div>
 
         <!-- Clean 4-Plan Filter Tabs -->
-        <div id="gpPlanFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
-
-        <!-- Account Type Explanation (New vs Own/Existing) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <div class="p-3 rounded-xl border border-[#107C10]/35 xbox-soft-bg">
-            <div class="font-extrabold text-[#16a34a] mb-0.5" data-i18n="gpNewAccTitle">ئەکاونتی نوێ (هەرزانتر)</div>
-            <div class="text-[var(--muted-foreground)]" data-i18n="gpNewAccDesc">گەیم پاس لەسەر ئەکاونتێکی نوێ بە هەرزانترین نرخ و گەرەنتی تەواو.</div>
-          </div>
-          <div class="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
-            <div class="font-extrabold text-[var(--foreground)] mb-0.5" data-i18n="gpOldAccTitle">ئەکاونتی قەدیم / بۆ ناو ئەکاونتی خۆت</div>
-            <div class="text-[var(--muted-foreground)]" data-i18n="gpOldAccDesc">چالاککردن ڕاستەوخۆ لەسەر ئەکاونتی خۆت بە گەرەنتی تەواو.</div>
-          </div>
-        </div>
+        <div id="gpPlanFilterBar" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
       </div>
 
-      <div id="gamePassPlansGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      <div id="gamePassPlansGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
     <!-- ==================== VIEW: GIFT CARDS ==================== -->
@@ -803,6 +791,19 @@
     </div>
   </div>
 
+  <!-- ==================== GAME PASS IMAGE STUDIO & SAVED GALLERY MODAL ==================== -->
+  <div id="gpImgStudioModal" role="dialog" aria-modal="true" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="closeGpImgStudio()" class="absolute inset-0 bg-black/70 backdrop-blur-xs"></div>
+    <div class="relative w-full sm:max-w-lg max-h-[94vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-2xl animate-in">
+      <div class="sticky top-0 z-20 flex items-center justify-between gap-2 px-4 py-3 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
+        <h3 id="gpImgStudioTitle" class="font-extrabold text-sm sm:text-base truncate">🎨 دروستکردنی وێنەی Game Pass</h3>
+        <button type="button" onclick="closeGpImgStudio()" aria-label="Close"
+          class="w-8 h-8 rounded-full border border-[var(--border)] hover:border-[#107C10] flex items-center justify-center cursor-pointer shrink-0">✕</button>
+      </div>
+      <div id="gpImgStudioBody" class="p-3.5 sm:p-4 space-y-3"></div>
+    </div>
+  </div>
+
   <!-- ==================== CART & CHECKOUT DRAWER ==================== -->
   <div id="cartDrawer" class="hidden fixed inset-0 z-50 flex justify-end">
     <div onclick="closeCart()" class="absolute inset-0 bg-black/60 backdrop-blur-xs"></div>
@@ -937,6 +938,84 @@
       const map = loadGpPlanImages();
       delete map[String(planId)];
       try { localStorage.setItem(GP_PLAN_IMAGES_KEY, JSON.stringify(map)); } catch {}
+    }
+
+    const GP_SAVED_DESIGNS_KEY = 'muhamad_ahmad_gp_designs_v1';
+
+    function loadSavedGpDesigns() {
+      try {
+        const raw = localStorage.getItem(GP_SAVED_DESIGNS_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(x => x && x.id && x.dataUrl) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function addSavedGpDesign(canvasEl, label) {
+      if (!canvasEl) return null;
+      try {
+        const off = document.createElement('canvas');
+        off.width = 960; off.height = 960;
+        const octx = off.getContext('2d');
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = 'high';
+        const cw = canvasEl.width, ch = canvasEl.height;
+        if (cw === ch) {
+          octx.drawImage(canvasEl, 0, 0, 960, 960);
+        } else {
+          const sq = Math.min(cw, ch);
+          octx.fillStyle = '#000000';
+          octx.fillRect(0, 0, 960, 960);
+          octx.drawImage(canvasEl, Math.round((cw - sq) / 2), Math.round((ch - sq) / 2), sq, sq, 0, 0, 960, 960);
+        }
+        const dataUrl = off.toDataURL('image/jpeg', 0.82);
+        const list = loadSavedGpDesigns();
+        if (list.length >= 12) {
+          showToast(isEn() ? 'Max 12 saved images — delete one (✕) first.' : 'زۆرترین ١٢ وێنە سەیڤ دەکرێت — سەرەتا دانەیەک بسڕەوە (✕).');
+          return null;
+        }
+        const item = {
+          id: 'ds_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+          label: String(label || 'Game Pass').slice(0, 28),
+          dataUrl,
+          savedAt: Date.now()
+        };
+        list.unshift(item);
+        localStorage.setItem(GP_SAVED_DESIGNS_KEY, JSON.stringify(list));
+        return item;
+      } catch {
+        showToast(isEn() ? 'Storage full — delete an old saved image first.' : 'شوێنی هەڵگرتن پڕە — سەرەتا وێنەیەکی کۆن بسڕەوە.');
+        return null;
+      }
+    }
+
+    function deleteSavedGpDesign(id) {
+      const ok = confirm(isEn() ? 'Delete this saved image?' : 'ئەم وێنە سەیڤکراوە بسڕیتەوە؟');
+      if (!ok) return;
+      const next = loadSavedGpDesigns().filter(x => x.id !== id);
+      try { localStorage.setItem(GP_SAVED_DESIGNS_KEY, JSON.stringify(next)); } catch {}
+      if (_gpImgStudioState) renderGpImgStudioBody();
+      if (_gpEditState) renderGpEditModalBody();
+      showToast(isEn() ? 'Saved image deleted.' : 'وێنەکە سڕایەوە.');
+    }
+
+    function applySavedDesignToPlan(designId, planId) {
+      const d = loadSavedGpDesigns().find(x => x.id === designId);
+      if (!d) return;
+      if (_gpEditState && _gpEditState.planId === planId) {
+        _gpEditState.pendingImg = d.dataUrl;
+        _gpEditState.resetImg = false;
+        renderGpEditModalBody();
+        showToast(isEn() ? 'Selected! Tap Save Changes.' : 'هەڵبژێردرا — کلیکی «پاشەکەوتکردن» بکە.');
+        return;
+      }
+      if (saveGpPlanImage(planId, d.dataUrl)) {
+        renderGamePass();
+        renderAdminGamePassEditor();
+        showToast(isEn() ? 'Image applied to plan!' : 'وێنەکە لەسەر پاکێجەکە دانرا!');
+      }
     }
 
     const DEFAULT_GP_PC_OFFERS = {
@@ -1650,8 +1729,8 @@
         why4Desc: 'هەنگاو بە هەنگاو لە واتسئەپ و مەسنجەر لەگەڵتین تا یارییەکە دادەبەزێت.',
         faqTitle: 'پرسیارە باوەکان',
         faqSub: 'وەڵامی ئەو پرسیارانەی زۆرترین جار لە فەیسبووک دەکرێن',
-        gpTitle: 'پاکێجەکانی Xbox Game Pass',
-        gpDesc: 'ماوەی بەشداریکردن و جۆری ئەکتیڤکردن هەڵبژێرە. نرخەکان بە دیناری عێراقی (د.ع) و بە گەرەنتی تەواوی ماوەکەیە.',
+        gpTitle: 'Xbox Game Pass',
+        gpDesc: 'Ultimate • Premium • Essential • PC — جۆر و ماوە هەڵبژێرە.',
         tierHomeTitle: 'ئەکاونتی هۆم (هەرزانترین)',
         tierHomeDesc: 'یارییەکان لەسەر ئەکاونتی سەرەکی خۆت دەکەیتەوە بە تەواوی گەرەنتی.',
         tierPrivateTitle: 'ئەکاونتی تایبەت (بە ئیمەیڵی خۆت)',
@@ -1807,8 +1886,8 @@
         why4Desc: 'Step-by-step help on WhatsApp & Messenger until your game works.',
         faqTitle: 'Frequently Asked Questions',
         faqSub: 'Answers to the most common questions from our customers',
-        gpTitle: 'Xbox Game Pass Plans',
-        gpDesc: 'Select your duration and activation type. Prices are in Iraqi Dinar (IQD) with full-period warranty.',
+        gpTitle: 'Xbox Game Pass',
+        gpDesc: 'Ultimate • Premium • Essential • PC — Pick plan & duration.',
         tierHomeTitle: 'Home Account (Cheapest)',
         tierHomeDesc: 'Play on your main account with full warranty coverage.',
         tierPrivateTitle: 'Private Account (Your Email)',
@@ -3572,49 +3651,44 @@
         `;
 
         return `
-          <div class="rounded-2xl border ${plan.popular ? 'ring-2 ring-[#107C10]/35' : ''} bg-[var(--card)] overflow-hidden flex flex-col" style="border-color: ${esc(acc)}${plan.popular ? '' : '80'};">
+          <div class="rounded-2xl border ${plan.popular ? 'ring-1 ring-[#107C10]/30 border-[#107C10]/60' : 'border-[var(--border)]'} bg-[var(--card)] overflow-hidden flex flex-col">
             ${gpImg ? `
-              <div class="relative aspect-square w-full max-h-[380px] overflow-hidden bg-black">
+              <div class="relative aspect-square w-full max-h-[340px] overflow-hidden bg-black">
                 <img src="${esc(gpImg)}" alt="${esc(plan.name)}" class="w-full h-full object-cover" loading="lazy" />
-                ${badge ? `<span class="absolute top-3 end-3 px-2.5 py-1 rounded-lg text-xs font-bold shadow-lg" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
-                ${canEdit ? `
-                  <button type="button" onclick="openGpEditModal('${esc(plan.id)}')"
-                    class="absolute top-3 start-3 px-3 py-1.5 rounded-xl bg-black/75 hover:bg-black text-white text-xs font-extrabold backdrop-blur shadow cursor-pointer border border-white/20">
-                    ✏️ ${en ? 'Edit' : 'دەستکاری'}
-                  </button>
-                ` : ''}
               </div>
             ` : ''}
-            <div class="p-4 sm:p-5 flex flex-col gap-3.5 flex-1">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  ${gpImg ? `<img src="${esc(gpImg)}" alt="" class="w-11 h-11 rounded-xl object-cover border border-[var(--border)] shrink-0" />` : makeGpLogoSVG(plan, 'w-12 h-12')}
-                  <div class="min-w-0">
-                    <h2 class="text-lg sm:text-xl font-extrabold leading-tight" dir="ltr">${esc(plan.name)}</h2>
-                    <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(tagline)}</p>
-                  </div>
+            <div class="p-4 flex flex-col gap-3 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h2 class="text-lg font-extrabold leading-tight" dir="ltr">${esc(plan.name)}</h2>
+                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5 line-clamp-1">${esc(tagline)}</p>
                 </div>
-                ${(!gpImg && badge) ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
+                ${badge ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0" style="background-color: ${esc(acc)}; color: ${badgeFg};">${esc(badge)}</span>` : ''}
               </div>
 
               ${pricesHtml}
 
+              ${features.length ? `
+                <details class="pt-1 text-xs text-[var(--muted-foreground)]">
+                  <summary class="cursor-pointer font-semibold hover:text-[var(--foreground)] select-none">${en ? 'Details' : 'زانیاری زیاتر'}</summary>
+                  <ul class="space-y-1 pt-2">
+                    ${features.map(f => `<li class="flex items-start gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${esc(f)}</span></li>`).join('')}
+                  </ul>
+                </details>
+              ` : ''}
+
               ${canEdit ? `
-                <div class="flex gap-2 pt-1">
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)] mt-auto">
                   <button type="button" onclick="openGpEditModal('${esc(plan.id)}')"
-                    class="flex-1 py-2 px-3 rounded-xl border border-[#107C10]/45 xbox-soft-bg text-[#16a34a] text-xs font-extrabold cursor-pointer">
-                    ✏️ ${en ? 'Edit Price & Image' : 'دەستکاری نرخ و وێنە'}
+                    class="py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-extrabold cursor-pointer">
+                    ✏️ ${en ? 'Edit Price' : 'دەستکاری نرخ'}
                   </button>
-                  <button type="button" onclick="openGpInPostMaker('${esc(plan.id)}', '${esc(isPc ? '3' : gpDuration)}')"
-                    class="py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[#107C10] text-xs font-bold cursor-pointer">
-                    🎨 ${en ? 'Post' : 'پۆستەر'}
+                  <button type="button" onclick="openGpImgStudio('${esc(plan.id)}')"
+                    class="py-2 px-3 rounded-xl xbox-btn text-xs font-extrabold cursor-pointer">
+                    🎨 ${en ? 'Edit Image' : 'دەستکاری وێنە'}
                   </button>
                 </div>
               ` : ''}
-
-              <ul class="space-y-1.5 text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] mt-auto">
-                ${features.map(f => `<li class="flex items-start gap-2"><span class="text-[#16a34a] font-bold">✓</span><span>${esc(f)}</span></li>`).join('')}
-              </ul>
             </div>
           </div>
         `;
@@ -3702,27 +3776,47 @@
 
       const durs = getGpDurations().filter(d => !(_gpEditState.planId === 'gp-core' && String(d.id) === '20d'));
 
+      const savedDesigns = loadSavedGpDesigns();
       body.innerHTML = `
         <!-- Poster Image Editor -->
-        <div class="flex items-center gap-3.5 p-3 rounded-2xl border border-[var(--border)] bg-[var(--background)]">
-          <div class="w-24 h-24 rounded-xl overflow-hidden bg-black border border-[var(--border)] shrink-0">
-            ${imgSrc ? `<img src="${esc(imgSrc)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400">No img</div>`}
-          </div>
-          <div class="flex-1 min-w-0 space-y-2">
-            <div class="text-xs font-extrabold">${en ? 'Plan Poster / Image' : 'وێنەی پاکێج'}</div>
-            <div class="flex flex-wrap gap-1.5">
-              <label class="px-3 py-1.5 rounded-lg xbox-btn text-xs font-bold cursor-pointer">
-                ↑ ${en ? 'Upload Image' : 'بارکردنی وێنە'}
-                <input type="file" accept="image/*" class="hidden" onchange="handleGpEditImgUpload(this)" />
-              </label>
-              <button type="button" onclick="resetGpEditImg()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-bold cursor-pointer">
-                ↺ ${en ? 'Default' : 'بنەڕەتی'}
-              </button>
-              <button type="button" onclick="const pid=_gpEditState.planId; closeGpEditModal(); openGpInPostMaker(pid, '1');" class="px-2.5 py-1.5 rounded-lg xbox-soft-bg text-[#16a34a] text-xs font-bold cursor-pointer">
-                🎨 ${en ? 'Post Maker' : 'پۆست مەیکەر'}
-              </button>
+        <div class="p-3 rounded-2xl border border-[var(--border)] bg-[var(--background)] space-y-2.5">
+          <div class="flex items-center gap-3">
+            <div class="w-20 h-20 rounded-xl overflow-hidden bg-black border border-[var(--border)] shrink-0">
+              ${imgSrc ? `<img src="${esc(imgSrc)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400">No img</div>`}
+            </div>
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="text-xs font-extrabold">${en ? 'Plan Image' : 'وێنەی پاکێج'}</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="const pid=_gpEditState.planId; closeGpEditModal(); openGpImgStudio(pid);" class="px-3 py-1.5 rounded-lg xbox-btn text-xs font-extrabold cursor-pointer">
+                  🎨 ${en ? 'Create / Edit' : 'دروستکردنی وێنە'}
+                </button>
+                <label class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-bold cursor-pointer">
+                  ↑ ${en ? 'Upload' : 'بارکردن'}
+                  <input type="file" accept="image/*" class="hidden" onchange="handleGpEditImgUpload(this)" />
+                </label>
+                <button type="button" onclick="resetGpEditImg()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-bold cursor-pointer">
+                  ↺ ${en ? 'Default' : 'بنەڕەتی'}
+                </button>
+              </div>
             </div>
           </div>
+          ${savedDesigns.length ? `
+            <div class="space-y-1 pt-2 border-t border-[var(--border)]">
+              <div class="text-[10px] font-bold text-[var(--muted-foreground)]">${en ? 'Saved Images (tap to use)' : 'وێنە سەیڤکراوەکانت (کلیک بکە بۆ بەکارهێنان)'}</div>
+              <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5 pt-1">
+                ${savedDesigns.map(d => `
+                  <div class="relative w-14 h-14 shrink-0">
+                    <button type="button" title="${esc(d.label)}" onclick="applySavedDesignToPlan('${d.id}', '${esc(_gpEditState.planId)}')"
+                      class="w-full h-full rounded-lg overflow-hidden border-2 ${imgSrc === d.dataUrl ? 'border-[#16a34a] ring-2 ring-[#16a34a]/40' : 'border-[var(--border)]'} cursor-pointer block">
+                      <img src="${d.dataUrl}" class="w-full h-full object-cover" />
+                    </button>
+                    <button type="button" onclick="event.stopPropagation(); deleteSavedGpDesign('${d.id}')"
+                      class="absolute -top-1.5 -end-1.5 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-black flex items-center justify-center shadow cursor-pointer">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
         </div>
 
         <!-- Name / Badge / Tagline -->
@@ -3872,6 +3966,408 @@
       renderAdminGamePassEditor();
       closeGpEditModal();
       showToast(isEn() ? `Saved ${plan.name}!` : `گۆڕانکارییەکانی ${plan.name} پاشەکەوتکران!`);
+    }
+
+    // ---------- SIMPLE INLINE GAME PASS IMAGE STUDIO & SAVED GALLERY ----------
+    let _gpImgStudioState = null;
+    let _gpMiniDrawGen = 0;
+
+    function openGpImgStudio(planId) {
+      if (!hasPerm('editPrices')) return;
+      const plan = getGpPlans().find(p => p.id === planId) || getGpPlans()[0];
+      if (!plan) return;
+      const modal = document.getElementById('gpImgStudioModal');
+      if (!modal) return;
+      const id = String(plan.id || '');
+      const nm = String(plan.name || '').toLowerCase();
+      const badge = id === 'gp-pc' || /\bpc\b/.test(nm) ? 'PC'
+        : (id === 'gp-core' || nm.includes('essential') || nm.includes('core')) ? 'ESSENTIAL'
+        : (id === 'gp-standard' || nm.includes('premium') || nm.includes('standard')) ? 'PREMIUM'
+        : 'ULTIMATE';
+      const defaultDur = id === 'gp-pc' ? '4 / 8 / 12 MONTHS' : (findGpDurLabel(gpDuration) || '1 MONTH').toUpperCase();
+      const defaultPrice = id === 'gp-pc' ? '26,000' : String(Math.round((plan.prices?.[gpDuration]?.home || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      const savedBg = getActiveSavedGpBg();
+      const themeId = badge === 'PC' ? 'cyan' : badge === 'PREMIUM' ? 'gold' : badge === 'ESSENTIAL' ? 'silver' : 'obsidian';
+      const themeObj = PM_GP_THEMES.find(t => t.id === themeId) || PM_GP_THEMES[0];
+
+      _gpImgStudioState = {
+        planId: plan.id,
+        planName: plan.name,
+        template: 'editorial',
+        showCorners: true,
+        themeId: themeObj.id,
+        bgColor: themeObj.bg,
+        glowColor: themeObj.glow || (badge === 'PC' ? '#38bdf8' : '#ffffff'),
+        glowOp: themeObj.glowOp ?? 14,
+        accent: themeObj.accent,
+        badgeText: badge,
+        subText: 'GAME PASS',
+        durText: defaultDur,
+        priceText: defaultPrice,
+        showPrice: false,
+        descText: '',
+        font: 'Cairo',
+        bgUrl: savedBg ? savedBg.dataUrl : (id === 'gp-pc' ? './assets/gp-pc.jpg' : (id === 'gp-standard' ? './assets/gp-premium.jpg' : id === 'gp-core' ? './assets/gp-essential.jpg' : './assets/gp-ultimate.jpg')),
+        darkness: 76
+      };
+      renderGpImgStudioBody();
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGpImgStudio() {
+      const modal = document.getElementById('gpImgStudioModal');
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      _gpImgStudioState = null;
+    }
+
+    function setGpStudioTheme(themeId) {
+      if (!_gpImgStudioState) return;
+      const t = PM_GP_THEMES.find(x => x.id === themeId);
+      if (!t) return;
+      _gpImgStudioState.themeId = t.id;
+      _gpImgStudioState.bgColor = t.bg;
+      _gpImgStudioState.glowColor = t.glow || '#ffffff';
+      _gpImgStudioState.glowOp = t.glowOp ?? 12;
+      _gpImgStudioState.accent = t.accent;
+      renderGpImgStudioBody();
+    }
+
+    async function handleGpStudioBgUpload(input) {
+      const file = input.files?.[0];
+      if (!file || !_gpImgStudioState) return;
+      input.value = '';
+      try {
+        const dataUrl = await compressImageFileToDataUrl(file, 1280, 0.82);
+        const store = loadSavedGpBgs();
+        if (store.items.length < 6) {
+          const item = { id: 'bg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), dataUrl, name: (file.name || 'BG').slice(0, 24), savedAt: Date.now() };
+          store.items.unshift(item);
+          store.activeId = item.id;
+          saveSavedGpBgs(store);
+        }
+        _gpImgStudioState.bgUrl = dataUrl;
+        renderGpImgStudioBody();
+        showToast(isEn() ? 'Background uploaded & saved!' : 'باکگراوند بارکرا و سەیڤکرا!');
+      } catch {
+        showToast(isEn() ? 'Could not read image.' : 'نەتوانرا وێنەکە بخوێندرێتەوە.');
+      }
+    }
+
+    function setGpStudioSavedBg(idx) {
+      if (!_gpImgStudioState) return;
+      const item = loadSavedGpBgs().items[idx];
+      if (!item || !item.dataUrl) return;
+      _gpImgStudioState.bgUrl = item.dataUrl;
+      renderGpImgStudioBody();
+    }
+
+    function saveGpStudioToGallery() {
+      const canvas = document.getElementById('gpMiniStudioCanvas');
+      if (!canvas || !_gpImgStudioState) return;
+      const lbl = `${_gpImgStudioState.badgeText || 'GP'} ${_gpImgStudioState.themeId || ''}`.trim();
+      const saved = addSavedGpDesign(canvas, lbl);
+      if (saved) {
+        renderGpImgStudioBody();
+        showToast(isEn() ? 'Saved to your gallery!' : 'وێنەکە بە سەرکەوتوویی سەیڤکرا!');
+      }
+    }
+
+    function applyGpStudioToPlan() {
+      const canvas = document.getElementById('gpMiniStudioCanvas');
+      if (!canvas || !_gpImgStudioState) return;
+      try {
+        const off = document.createElement('canvas');
+        off.width = 1080; off.height = 1080;
+        const octx = off.getContext('2d');
+        octx.imageSmoothingEnabled = true;
+        octx.imageSmoothingQuality = 'high';
+        octx.drawImage(canvas, 0, 0, 1080, 1080);
+        const dataUrl = off.toDataURL('image/jpeg', 0.85);
+        if (saveGpPlanImage(_gpImgStudioState.planId, dataUrl)) {
+          gpPlanFilter = _gpImgStudioState.planId;
+          renderGamePass();
+          renderAdminGamePassEditor();
+          showToast(isEn() ? `Updated ${_gpImgStudioState.planName} image!` : `وێنەی ${_gpImgStudioState.planName} نوێکرایەوە!`);
+          closeGpImgStudio();
+        }
+      } catch {
+        showToast(isEn() ? 'Could not export image — pick a local BG.' : 'نەتوانرا وێنەکە دەربهێنرێت.');
+      }
+    }
+
+    function downloadGpStudioPng() {
+      const canvas = document.getElementById('gpMiniStudioCanvas');
+      if (!canvas || !_gpImgStudioState) return;
+      try {
+        const a = document.createElement('a');
+        a.download = `${xboxSlugify(_gpImgStudioState.planName || 'game-pass')}-2160x2160-HD.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast(isEn() ? 'Saved HD PNG!' : 'وێنەی HD داگیرا!');
+      } catch {
+        showToast(isEn() ? 'Could not download.' : 'نەتوانرا دابگیرێت.');
+      }
+    }
+
+    function renderGpImgStudioBody() {
+      const body = document.getElementById('gpImgStudioBody');
+      const titleEl = document.getElementById('gpImgStudioTitle');
+      if (!body || !_gpImgStudioState) return;
+      const st = _gpImgStudioState;
+      const en = isEn();
+      if (titleEl) titleEl.textContent = en ? `🎨 Image: ${st.planName}` : `🎨 وێنەی ${st.planName}`;
+      const savedDesigns = loadSavedGpDesigns();
+      const savedBgs = loadSavedGpBgs().items;
+
+      body.innerHTML = `
+        <!-- Sticky Compact HD Preview + 3 Clear Actions -->
+        <div class="sticky top-[57px] z-10 -mx-3.5 px-3.5 py-2 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] flex items-center gap-3">
+          <div class="w-[144px] h-[144px] shrink-0 rounded-xl overflow-hidden border border-[var(--border)] shadow bg-black">
+            <canvas id="gpMiniStudioCanvas" width="2160" height="2160" class="w-full h-full block"></canvas>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+            <button type="button" onclick="saveGpStudioToGallery()" class="py-2 px-2.5 rounded-xl border border-[#107C10]/60 xbox-soft-bg text-[#16a34a] text-xs font-extrabold cursor-pointer">
+              💾 ${en ? 'Save Image' : 'سەیڤکردن'}
+            </button>
+            <button type="button" onclick="applyGpStudioToPlan()" class="py-2 px-2.5 rounded-xl xbox-btn text-xs font-extrabold cursor-pointer">
+              ✅ ${en ? 'Use on Plan' : 'دانان لەسەر پاکێج'}
+            </button>
+            <button type="button" onclick="downloadGpStudioPng()" class="py-1.5 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[11px] font-bold cursor-pointer">
+              ⬇ ${en ? 'Download HD' : 'داگرتن HD'}
+            </button>
+          </div>
+        </div>
+
+        <!-- Simple 1-Screen Style Controls -->
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div class="grid grid-cols-2 gap-1.5 flex-1">
+              <button type="button" onclick="_gpImgStudioState.template='editorial'; renderGpImgStudioBody();"
+                class="py-1.5 rounded-xl border font-extrabold cursor-pointer ${st.template === 'editorial' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--background)]'}">✦ ${en ? 'Minimal HD' : 'مینیماڵ HD'}</button>
+              <button type="button" onclick="_gpImgStudioState.template='strips'; renderGpImgStudioBody();"
+                class="py-1.5 rounded-xl border font-extrabold cursor-pointer ${st.template === 'strips' ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--background)]'}">▦ ${en ? 'Side Strips' : 'شریتی یاری'}</button>
+            </div>
+            ${st.template === 'editorial' ? `
+              <label class="inline-flex items-center gap-1 font-bold shrink-0 cursor-pointer">
+                <input type="checkbox" ${st.showCorners ? 'checked' : ''} onchange="_gpImgStudioState.showCorners=this.checked; drawGpMiniStudio();" class="accent-[#16a34a] w-3.5 h-3.5" />
+                <span>${en ? 'Ticks' : 'گۆشە'}</span>
+              </label>
+            ` : ''}
+          </div>
+
+          <!-- 8 One-Tap Color Themes -->
+          <div class="space-y-1">
+            <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Color Theme' : 'ڕەنگ و ثیم'}</span>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${PM_GP_THEMES.map(t => `
+                <button type="button" onclick="setGpStudioTheme('${t.id}')"
+                  class="flex items-center justify-center gap-1 py-1.5 rounded-lg border text-[10px] font-extrabold cursor-pointer ${st.themeId === t.id ? 'border-[#107C10] xbox-soft-bg text-[#16a34a]' : 'border-[var(--border)] bg-[var(--background)]'}">
+                  <span class="w-3 h-3 rounded-full border border-white/25" style="background:linear-gradient(135deg,${t.accent},${t.bg})"></span>
+                  <span>${t.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Background Strip + Upload + Darkness -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Background' : 'باکگراوند'}</span>
+              <label class="px-2.5 py-1 rounded-lg border border-[#107C10]/50 xbox-soft-bg text-[#16a34a] text-[11px] font-extrabold cursor-pointer">
+                ↑ ${en ? 'Upload BG' : 'وێنەی خۆت'}
+                <input type="file" accept="image/*" class="hidden" onchange="handleGpStudioBgUpload(this)" />
+              </label>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button type="button" onclick="_gpImgStudioState.bgUrl=''; renderGpImgStudioBody();"
+                class="w-12 h-12 shrink-0 rounded-lg border-2 ${!st.bgUrl ? 'border-[#107C10]' : 'border-[var(--border)]'} bg-black text-[9px] font-bold text-slate-300 cursor-pointer">${en ? 'Dark' : 'تاریک'}</button>
+              ${savedBgs.map((b, i) => `
+                <button type="button" onclick="setGpStudioSavedBg(${i})"
+                  class="w-12 h-12 shrink-0 rounded-lg overflow-hidden border-2 ${st.bgUrl === b.dataUrl ? 'border-[#107C10]' : 'border-[var(--border)]'} cursor-pointer"><img src="${b.dataUrl}" class="w-full h-full object-cover" /></button>
+              `).join('')}
+              ${[['./assets/gp-ultimate.jpg','Ult'], ['./assets/gp-premium.jpg','Pre'], ['./assets/gp-essential.jpg','Ess'], ['./assets/gp-pc.jpg','PC']].map(([u, l]) => `
+                <button type="button" onclick="_gpImgStudioState.bgUrl='${u}'; renderGpImgStudioBody();"
+                  class="relative w-12 h-12 shrink-0 rounded-lg overflow-hidden border-2 ${st.bgUrl === u ? 'border-[#107C10]' : 'border-[var(--border)]'} cursor-pointer"><img src="${u}" class="w-full h-full object-cover" /><span class="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] text-white text-center">${l}</span></button>
+              `).join('')}
+            </div>
+            <input type="range" min="15" max="95" value="${st.darkness}" oninput="_gpImgStudioState.darkness=Number(this.value); drawGpMiniStudio();" class="w-full accent-[#107C10]" />
+          </div>
+
+          <!-- Simple Text Fields -->
+          <div class="grid grid-cols-2 gap-2">
+            <label class="space-y-1">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Plan Label' : 'ناوی پاکێج'}</span>
+              <input dir="ltr" value="${esc(st.badgeText)}" oninput="_gpImgStudioState.badgeText=this.value; drawGpMiniStudio();"
+                class="w-full h-9 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-extrabold" />
+            </label>
+            <label class="space-y-1">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Duration / Line' : 'ماوە / دێڕ'}</span>
+              <input dir="ltr" value="${esc(st.durText)}" oninput="_gpImgStudioState.durText=this.value; drawGpMiniStudio();"
+                class="w-full h-9 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-bold" />
+            </label>
+            <label class="space-y-1">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Font' : 'فۆنت'}</span>
+              <select onchange="_gpImgStudioState.font=this.value; drawGpMiniStudio();" class="w-full h-9 px-2 rounded-lg bg-[var(--background)] border border-[var(--border)] font-bold">
+                ${['Cairo','Montserrat','Oswald','Bebas Neue','Anton','Orbitron','Rajdhani','Inter','Cinzel','Tajawal','Vazirmatn','Readex Pro','Noto Kufi Arabic'].map(f => `<option value="${f}" ${st.font === f ? 'selected' : ''}>${f}</option>`).join('')}
+              </select>
+            </label>
+            <label class="space-y-1">
+              <div class="flex items-center justify-between font-bold text-[var(--muted-foreground)]">
+                <span>${en ? 'Price' : 'نرخ'}</span>
+                <input type="checkbox" ${st.showPrice ? 'checked' : ''} onchange="_gpImgStudioState.showPrice=this.checked; drawGpMiniStudio();" class="accent-[#16a34a] w-3.5 h-3.5" />
+              </div>
+              <input dir="ltr" value="${esc(st.priceText)}" oninput="_gpImgStudioState.priceText=this.value; drawGpMiniStudio();"
+                class="w-full h-9 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-extrabold tabular-nums" />
+            </label>
+            <label class="space-y-1 col-span-2">
+              <span class="font-bold text-[var(--muted-foreground)]">${en ? 'Bottom Note (optional)' : 'تێبینی خوارەوە (ئارەزوومەندانە)'}</span>
+              <input value="${esc(st.descText)}" placeholder="${en ? 'e.g. Full warranty • Instant delivery' : 'بۆ نموونە: گەرەنتی تەواو • چالاککردنی خێرا'}"
+                oninput="_gpImgStudioState.descText=this.value; drawGpMiniStudio();"
+                class="w-full h-9 px-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-semibold" />
+            </label>
+          </div>
+
+          <!-- Saved Images Gallery -->
+          <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-[var(--muted-foreground)]">💾 ${en ? `Saved Images (${savedDesigns.length}/12)` : `وێنە سەیڤکراوەکانت (${savedDesigns.length}/12)`}</span>
+              <button type="button" onclick="const pid=_gpImgStudioState.planId; closeGpImgStudio(); openGpInPostMaker(pid, '1');" class="text-[11px] font-bold text-[#16a34a] hover:underline cursor-pointer">
+                ${en ? 'Full Post Maker →' : 'Post Maker تەواو ←'}
+              </button>
+            </div>
+            ${savedDesigns.length ? `
+              <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 pt-1">
+                ${savedDesigns.map(d => `
+                  <div class="relative w-16 h-16 shrink-0">
+                    <button type="button" title="${esc(d.label)}" onclick="applySavedDesignToPlan('${d.id}', '${esc(st.planId)}'); closeGpImgStudio();"
+                      class="w-full h-full rounded-xl overflow-hidden border border-[var(--border)] hover:border-[#16a34a] cursor-pointer block">
+                      <img src="${d.dataUrl}" class="w-full h-full object-cover" />
+                    </button>
+                    <button type="button" onclick="event.stopPropagation(); deleteSavedGpDesign('${d.id}');"
+                      class="absolute -top-1.5 -end-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center shadow cursor-pointer border border-white">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="text-[11px] text-[var(--muted-foreground)]">${en ? 'Tap "Save Image" above to keep any design you like.' : 'کلیکی «سەیڤکردن» بکە تا هەر دیزاینێکت بە دڵە لێرە هەڵبگیرێت.'}</div>`}
+          </div>
+        </div>
+      `;
+      drawGpMiniStudio();
+    }
+
+    async function drawGpMiniStudio() {
+      const canvas = document.getElementById('gpMiniStudioCanvas');
+      const st = _gpImgStudioState;
+      if (!canvas || !st) return;
+      const gen = ++_gpMiniDrawGen;
+      try {
+        if (document.fonts && document.fonts.load) {
+          await Promise.race([document.fonts.load(`900 72px "${st.font}"`), new Promise(r => setTimeout(r, 800))]);
+        }
+      } catch (_) {}
+      if (gen !== _gpMiniDrawGen || !_gpImgStudioState) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = 2160; canvas.height = 2160;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      const W = 1080, H = 1080;
+      ctx.fillStyle = st.bgColor || '#000000';
+      ctx.fillRect(0, 0, W, H);
+
+      const bgImg = st.bgUrl ? await loadCanvasImg(st.bgUrl) : null;
+      if (gen !== _gpMiniDrawGen) return;
+      const darkPct = Math.max(0, Math.min(95, st.darkness)) / 100;
+
+      if (st.template === 'editorial') {
+        if (bgImg && darkPct < 0.94) {
+          const sc = Math.max(W / (bgImg.naturalWidth || 1), H / (bgImg.naturalHeight || 1));
+          const dw = bgImg.naturalWidth * sc, dh = bgImg.naturalHeight * sc;
+          ctx.save(); ctx.globalAlpha = Math.max(0, (1 - darkPct) * 0.65);
+          try { ctx.filter = 'grayscale(85%) contrast(1.08)'; } catch (_) {}
+          ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          try { ctx.filter = 'none'; } catch (_) {}
+          ctx.restore();
+        }
+        const spot = ctx.createRadialGradient(W / 2, H * 0.44, 40, W / 2, H * 0.46, 560);
+        spot.addColorStop(0, hexToRgba(st.glowColor, Math.max(0.08, st.glowOp / 100)));
+        spot.addColorStop(0.45, hexToRgba(st.glowColor, Math.max(0.03, st.glowOp / 250)));
+        spot.addColorStop(1, hexToRgba(st.bgColor, 0.98));
+        ctx.fillStyle = spot; ctx.fillRect(0, 0, W, H);
+        if (st.showCorners) {
+          const m = 58, ln = 62;
+          ctx.strokeStyle = 'rgba(255,255,255,0.24)'; ctx.lineWidth = 2.5; ctx.lineCap = 'square';
+          ctx.beginPath();
+          ctx.moveTo(m, m + ln); ctx.lineTo(m, m); ctx.lineTo(m + ln, m);
+          ctx.moveTo(W - m - ln, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + ln);
+          ctx.moveTo(m, H - m - ln); ctx.lineTo(m, H - m); ctx.lineTo(m + ln, H - m);
+          ctx.moveTo(W - m - ln, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - ln);
+          ctx.stroke();
+        }
+      } else {
+        if (bgImg) {
+          const sc = Math.max(W / (bgImg.naturalWidth || 1), H / (bgImg.naturalHeight || 1));
+          const dw = bgImg.naturalWidth * sc, dh = bgImg.naturalHeight * sc;
+          ctx.save(); ctx.globalAlpha = Math.max(0.05, 1 - darkPct * 0.8);
+          try { ctx.filter = 'grayscale(82%) contrast(1.12)'; } catch (_) {}
+          ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          try { ctx.filter = 'none'; } catch (_) {}
+          ctx.restore();
+          ctx.fillStyle = st.bgColor;
+          ctx.fillRect(106, 0, 18, H); ctx.fillRect(236, 0, 608, H); ctx.fillRect(956, 0, 18, H);
+          const tb = ctx.createLinearGradient(0, 0, 0, H);
+          tb.addColorStop(0, hexToRgba(st.bgColor, 0.96)); tb.addColorStop(0.45, hexToRgba(st.bgColor, 0.25)); tb.addColorStop(1, hexToRgba(st.bgColor, 0.99));
+          ctx.fillStyle = tb; ctx.fillRect(0, 0, W, H);
+        }
+        const rg = ctx.createRadialGradient(W / 2, 268, 18, W / 2, 268, 260);
+        rg.addColorStop(0, hexToRgba(st.glowColor, 0.3)); rg.addColorStop(1, hexToRgba(st.bgColor, 0));
+        ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+      }
+
+      const rawLogo = await loadCanvasImg('./assets/xbox-logo-white.png');
+      if (gen !== _gpMiniDrawGen) return;
+      if (rawLogo) {
+        const logo = getTintedXboxLogo(rawLogo, st.accent === '#f8fafc' ? '#ffffff' : st.accent);
+        ctx.drawImage(logo || rawLogo, W / 2 - 86, 264 - 86, 172, 172);
+      }
+
+      const gpF = `"${st.font}", "Cairo", system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#ffffff'; ctx.font = `900 116px ${gpF}`;
+      ctx.fillText('XBOX', W / 2, 472);
+      ctx.fillStyle = '#f1f5f9'; ctx.font = `800 54px ${gpF}`;
+      ctx.fillText(String(st.subText || 'GAME PASS').toUpperCase(), W / 2, 548);
+      ctx.fillStyle = st.accent || '#f8fafc'; ctx.font = `800 38px ${gpF}`;
+      const badgeStr = String(st.badgeText || 'ULTIMATE').toUpperCase();
+      ctx.fillText(badgeStr.split('').join('\u2009'), W / 2, 622);
+
+      const durStr = String(st.durText || '').toUpperCase();
+      if (durStr) {
+        ctx.font = `700 30px ${gpF}`;
+        const dw = ctx.measureText(durStr).width;
+        ctx.fillStyle = 'rgba(203,213,225,0.92)';
+        ctx.fillText(durStr, W / 2, 718);
+        ctx.strokeStyle = 'rgba(148,163,184,0.34)'; ctx.lineWidth = 2;
+        if (W / 2 - (dw / 2 + 26) > 220) {
+          ctx.beginPath();
+          ctx.moveTo(220, 708); ctx.lineTo(W / 2 - dw / 2 - 26, 708);
+          ctx.moveTo(W / 2 + dw / 2 + 26, 708); ctx.lineTo(W - 220, 708);
+          ctx.stroke();
+        }
+      }
+      if (st.showPrice && st.priceText) {
+        ctx.fillStyle = st.accent || '#f8fafc';
+        ctx.font = `900 76px ${gpF}`;
+        ctx.fillText(`${st.priceText} ${postState.currency || 'د.ع'}`, W / 2, 822);
+      }
+      if (st.descText) {
+        const isRtl = /[\u0600-\u06FF]/.test(st.descText);
+        ctx.direction = isRtl ? 'rtl' : 'ltr';
+        ctx.fillStyle = 'rgba(203,213,225,0.9)'; ctx.font = `700 28px ${gpF}`;
+        ctx.fillText(st.descText.slice(0, 62), W / 2, 956);
+        ctx.direction = 'ltr';
+      }
     }
 
     // ---------- CART & CHECKOUT ----------
@@ -6044,6 +6540,19 @@
       }
     }
 
+    function savePostMakerDesignToGallery() {
+      const canvas = document.getElementById('postMakerCanvas');
+      if (!canvas) return;
+      const lbl = postState.mode === 'gpall' ? 'GP All List'
+        : postState.mode === 'combo' ? (postState.comboGameTitle || 'Combo')
+        : postState.mode === 'gp' ? (postState.gpBadgeText || 'Game Pass')
+        : (postState.title || 'Poster');
+      const saved = addSavedGpDesign(canvas, lbl);
+      if (saved) {
+        showToast(isEn() ? 'Saved to your gallery!' : 'وێنەکە لە گەلەری وێنە سەیڤکراوەکانت هەڵگیرا!');
+      }
+    }
+
     function removeFeaturedGpPoster() {
       if (!hasPerm('editPrices')) return;
       delete state.settings.featuredGpPoster;
@@ -7086,10 +7595,16 @@
                     📝 ${en ? 'Caption' : 'کاپشن'}
                   </button>
                   ${isStudio ? `
-                    <button type="button" onclick="publishGpPosterToHome()"
-                      class="col-span-3 py-2 px-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] sm:text-xs font-extrabold cursor-pointer shadow-sm truncate">
-                      🚀 ${en ? 'Publish to Game Pass' : 'دانان لە بەشی Game Pass'}
-                    </button>
+                    <div class="col-span-3 grid grid-cols-2 gap-1.5">
+                      <button type="button" onclick="savePostMakerDesignToGallery()"
+                        class="py-2 px-2.5 rounded-xl border border-[#107C10]/60 xbox-soft-bg text-[#16a34a] text-[11px] sm:text-xs font-extrabold cursor-pointer truncate">
+                        💾 ${en ? 'Save Image' : 'سەیڤ وێنە'}
+                      </button>
+                      <button type="button" onclick="publishGpPosterToHome()"
+                        class="py-2 px-2.5 rounded-xl bg-[#16a34a] hover:bg-[#15803d] text-white text-[11px] sm:text-xs font-extrabold cursor-pointer shadow-sm truncate">
+                        🚀 ${en ? 'Publish to GP' : 'دانان لە Game Pass'}
+                      </button>
+                    </div>
                   ` : ''}
                 </div>
               </div>
